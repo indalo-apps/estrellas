@@ -1,0 +1,60 @@
+<a class="saltar" href="#principal">Saltar al contenido</a>
+<header class="cab" id="cab">
+ <button class="volver" id="volver" hidden><span aria-hidden="true">‹</span> <span id="volver-t">Inicio</span><span class="sr-only" id="volver-sr"></span></button>
+ <a class="marca" id="marca" href="#inicio" aria-label="Estrellas, inicio"><svg viewBox="-12 -12 24 24" aria-hidden="true"><use href="#ic-estrella"/></svg><span>Estrellas</span></a>
+ <span class="hueco"></span>
+ <button class="redondo" id="btn-ajustes" aria-label="Ajustes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 12h4M12 12h8M4 17h12M20 17h0"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="17" r="2"/></svg></button>
+</header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <g id="ic-estrella" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M0-10 2.9-4 9.5-3.1 4.8 1.5 5.9 8.1 0 5 -5.9 8.1 -4.8 1.5 -9.5-3.1 -2.9-4Z"/><circle r="2.6"/></g>
+</defs></svg>
+<main id="principal" tabindex="-1"></main>
+<footer class="pie"><button class="enlace" id="btn-version">Ajustes · Versión</button></footer>
+
+<div class="dlg" id="dlg-ajustes" hidden role="dialog" aria-modal="true" aria-labelledby="aj-tit">
+ <div class="hoja">
+  <button class="x" id="aj-x" aria-label="Cerrar">✕</button>
+  <h2 id="aj-tit">Ajustes</h2>
+  <div class="grupo"><h3>Apariencia</h3>
+   <p>Tamaño de letra</p><div class="ops" data-op="letra" role="group" aria-label="Tamaño de letra"><button data-val="normal">Normal</button><button data-val="grande">Grande</button><button data-val="muy-grande">Muy grande</button></div>
+   <p class="mt">Tema</p><div class="ops" data-op="tema" role="group" aria-label="Tema"><button data-val="auto">Automático</button><button data-val="claro">Claro</button><button data-val="oscuro">Oscuro</button></div></div>
+  <div class="grupo"><h3>Instalar en el móvil</h3>
+   <div class="ops"><button id="aj-instalar">📲 Cómo añadirla a la pantalla de inicio</button></div></div>
+  <div class="grupo"><h3>Acerca de</h3>
+   <div class="acerca"><img src="icon-192.png" alt=""><div><b>Estrellas</b><br><span class="muted">Estrellas islámicas con regla y compás</span><br><span class="muted">Versión <span id="aj-ver"></span></span></div></div>
+   <p class="mt">Creada por <b>Carlos Moreno Otto</b>.</p>
+   <p class="muted">© 2026 Carlos Moreno Otto. Todos los derechos reservados. Uso personal y educativo gratuito.</p>
+   <div class="ops mt"><button id="aj-contacto">✉️ Contacto y sugerencias</button><button id="aj-privacidad">🔒 Privacidad</button></div></div>
+  <div class="grupo"><h3>El libro</h3>
+   <p>Los siete dibujos y el orden de sus pasos siguen el libro de <b>Eric Broug</b>:</p>
+   <ul class="libros"><li><i>Draw Islamic Geometric Star Patterns</i> («Dibuja estrellas geométricas islámicas»). Edición del autor, 2014 (edición revisada de 2015).</li></ul>
+   <p class="muted">Los dibujos y los textos de la app están rehechos a partir de las construcciones del libro; no se ha copiado ninguna imagen. Para saber más, la School of Islamic Geometric Design de Eric Broug (sigd.org) tiene plantillas, cursos y otros libros suyos.</p></div>
+  <div class="grupo"><h3>Aviso</h3>
+   <p>Esta app es una ayuda para practicar el dibujo geométrico y puede contener errores. En caso de error o duda, la fuente fiable es el libro <i>Draw Islamic Geometric Star Patterns</i>, de Eric Broug.</p></div>
+  <div class="grupo"><h3>Versión</h3>
+   <p>Versión <b id="aj-ver2"></b>. Se actualiza sola cuando hay una versión nueva.</p>
+   <div class="ops"><button id="aj-buscar">🔄 Buscar actualizaciones</button><button id="aj-novedades">Ver novedades</button></div>
+   <p class="muted mt" id="aj-upd-msg" role="status" aria-live="polite"></p></div>
+  <button class="listo" id="aj-cerrar">Listo</button>
+ </div>
+</div>
+<div class="dlg" id="dlg-privacidad" hidden role="dialog" aria-modal="true" aria-labelledby="priv-tit">
+ <div class="hoja">
+  <button class="x" id="priv-x" aria-label="Cerrar">✕</button>
+  <h2 id="priv-tit">Privacidad</h2>
+  <p>Estrellas <b>no recoge ningún dato personal</b>. No hay cuentas, ni anuncios, ni compras, ni estadísticas de uso, ni rastreo.</p>
+  <p>Lo que coloreas, el paso en que vas y tus ajustes se guardan <b>solo en este dispositivo</b> (en el almacenamiento del navegador) y no se envían a nadie. Si borras los datos del navegador o desinstalas la app, se borran también.</p>
+  <p class="muted">La app, con sus tipos de letra, se descarga de GitHub Pages (GitHub, Inc.), que como cualquier servidor web recibe la dirección IP al abrirla. Después funciona sin conexión.</p>
+  <button class="listo" id="priv-cerrar">Volver a Ajustes</button>
+ </div>
+</div>
+<div class="dlg" id="dlg-novedades" hidden role="dialog" aria-modal="true" aria-labelledby="nov-titulo">
+ <div class="hoja">
+  <button class="x" id="nov-x" aria-label="Cerrar">✕</button>
+  <h2 id="nov-titulo">Novedades</h2>
+  <div id="nov-lista" aria-live="polite"></div>
+  <button class="listo" id="nov-cerrar">Entendido</button>
+ </div>
+</div>
+<div class="barra-act" id="barra-act" hidden role="status">Actualizando a la versión nueva…</div>
+<p class="sr-only" id="anuncio" aria-live="polite"></p>

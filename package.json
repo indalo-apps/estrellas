@@ -1,0 +1,15 @@
+{
+  "name": "estrellas",
+  "private": true,
+  "description": "Estrellas · Estrellas islámicas con regla y compás. La app se publica en un solo index.html, que se construye desde src/.",
+  "scripts": {
+    "construir": "node herramientas/construir.js",
+    "geometria": "node pruebas/geometria.js",
+    "test": "node herramientas/construir.js --ver && node pruebas/geometria.js && node pruebas/con-servidor.js pruebas/navegador.js pruebas/usabilidad.js",
+    "version": "node herramientas/version.js"
+  },
+  "devDependencies": {
+    "axe-core": "^4.10.0",
+    "playwright": "^1.48.0"
+  }
+}

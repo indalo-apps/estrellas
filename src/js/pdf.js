@@ -1,0 +1,48 @@
+/* ===== PDF vectorial de una página, sin librerías (funciona sin conexión) =====
+   PDFS.pagina(anchoCm, altoCm) devuelve un lienzo con linea(), circulo(), texto() y blob(). Unidades en cm, origen arriba a la izquierda. */
+const PDFS = (function () {
+  const PT = 72 / 2.54;
+  function pagina(wcm, hcm) {
+    const ops = [], W = wcm * PT, H = hcm * PT;
+    const X = x => (x * PT).toFixed(2), Y = y => (H - y * PT).toFixed(2);
+    let gris = -1, ancho = -1, tr = null;
+    const estilo = (g, w, rayas) => {
+      if (g !== gris) { ops.push(`${g} G`); gris = g; }
+      if (w !== ancho) { ops.push(`${(w * PT / 10).toFixed(2)} w`); ancho = w; }
+      const t = rayas ? `[${rayas.map(v => (v * PT / 10).toFixed(1)).join(' ')}] 0 d` : '[] 0 d';
+      if (t !== tr) { ops.push(t); tr = t; }
+    };
+    return {
+      // g: gris de 0 (negro) a 1 (blanco); w: grosor en mm
+      linea(x1, y1, x2, y2, g = 0, w = 0.25, rayas) { estilo(g, w, rayas); ops.push(`${X(x1)} ${Y(y1)} m ${X(x2)} ${Y(y2)} l S`); },
+      circulo(cx, cy, r, g = 0, w = 0.25, rayas) {
+        estilo(g, w, rayas); const k = 0.5523 * r;
+        ops.push(`${X(cx + r)} ${Y(cy)} m ` +
+          `${X(cx + r)} ${Y(cy + k)} ${X(cx + k)} ${Y(cy + r)} ${X(cx)} ${Y(cy + r)} c ` +
+          `${X(cx - k)} ${Y(cy + r)} ${X(cx - r)} ${Y(cy + k)} ${X(cx - r)} ${Y(cy)} c ` +
+          `${X(cx - r)} ${Y(cy - k)} ${X(cx - k)} ${Y(cy - r)} ${X(cx)} ${Y(cy - r)} c ` +
+          `${X(cx + k)} ${Y(cy - r)} ${X(cx + r)} ${Y(cy - k)} ${X(cx + r)} ${Y(cy)} c S`);
+      },
+      // Texto en Helvetica (WinAnsi: vale para las letras del español)
+      texto(x, y, t, pt = 9, g = 0.25) {
+        const s = Array.from(t).map(ch => { const c = ch.charCodeAt(0); if (ch === '(' || ch === ')' || ch === '\\') return '\\' + ch; if (c < 128) return ch; if (c < 256) return '\\' + c.toString(8).padStart(3, '0'); return ch === '·' ? '\\267' : '?'; }).join('');
+        ops.push(`BT /F1 ${pt} Tf ${g} g ${X(x)} ${Y(y)} Td (${s}) Tj ET`);
+      },
+      blob() {
+        const cont = ops.join('\n'), objs = [
+          '<< /Type /Catalog /Pages 2 0 R >>',
+          '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+          `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W.toFixed(2)} ${H.toFixed(2)}] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>`,
+          '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
+          `<< /Length ${cont.length} >>\nstream\n${cont}\nendstream`];
+        let out = '%PDF-1.4\n', off = [];
+        objs.forEach((o, i) => { off.push(out.length); out += `${i + 1} 0 obj\n${o}\nendobj\n`; });
+        const xref = out.length;
+        out += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n` + off.map(o => String(o).padStart(10, '0') + ' 00000 n \n').join('');
+        out += `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
+        return new Blob([out], { type: 'application/pdf' });
+      }
+    };
+  }
+  return { pagina };
+})();

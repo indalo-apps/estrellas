@@ -1,0 +1,378 @@
+/* ===== Estrellas · pantallas (© 2026 Carlos Moreno Otto) ===== */
+(function () {
+  const $ = id => document.getElementById(id), main = $('principal');
+  const store = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
+  const EST = store.get('estrellas-v1', {}); EST.p = EST.p || {};
+  const guardar = () => store.set('estrellas-v1', EST);
+  const PP = id => EST.p[id] || (EST.p[id] = { paso: 0, colores: {}, lineas: 'tinta' });
+  const porId = id => PATRONES.find(p => p.id === id);
+  const DIF = ['', 'Fácil', 'Media', 'Difícil'], PUN = ['', '●○○', '●●○', '●●●'];
+  const REDUCIR = matchMedia('(prefers-reduced-motion: reduce)');
+  const TACTIL = matchMedia('(pointer: coarse)').matches;
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const cm = v => v.toFixed(1).replace('.', ',') + ' cm';
+  const anunciar = t => { const a = $('anuncio'); a.textContent = ''; setTimeout(() => a.textContent = t, 40); };
+  window.ESTRELLAS = { ocupado: () => false };
+
+  // ---------- Dibujo en SVG ----------
+  const f = v => (+v).toFixed(4);
+  function el(e, cls, extra) {
+    extra = extra || '';
+    if (e.t === 'l') return `<line class="${cls}" x1="${f(e.a.x)}" y1="${f(-e.a.y)}" x2="${f(e.b.x)}" y2="${f(-e.b.y)}"${extra}/>`;
+    if (e.t === 'c') return `<circle class="${cls}" cx="${f(e.c.x)}" cy="${f(-e.c.y)}" r="${f(e.r)}"${extra}/>`;
+    return `<${e.z ? 'polygon' : 'polyline'} class="${cls}" points="${e.v.map(p => f(p.x) + ',' + f(-p.y)).join(' ')}"${extra}/>`;
+  }
+  const VB = '-1.17 -1.17 2.34 2.34';
+  function capas(pat, i, o) {
+    o = o || {};
+    const pasos = pat.pasos, cur = pasos[i] || {}, anim = o.anim && !REDUCIR.matches ? ' pathLength="1"' : '';
+    let c = '', t = '';
+    for (let k = 0; k < i; k++) { if (o.lapiz !== false) (pasos[k].cons || []).forEach(e => c += el(e, 'c0')); (pasos[k].tinta || []).forEach(e => t += el(e, 't0')); }
+    if (cur.fin) { if (o.lapiz === false) c = ''; return c + t; }
+    let c1 = '', t1 = '';
+    (cur.cons || []).forEach(e => c1 += el(e, 'c1' + (anim ? ' nuevo' : ''), anim));
+    (cur.tinta || []).forEach(e => t1 += el(e, 't1' + (anim ? ' nuevo' : ''), anim));
+    let m = '';
+    (cur.cuadros || []).forEach(q => m += `<rect class="mc" x="${f(q.x - .028)}" y="${f(-q.y - .028)}" width=".056" height=".056"/>`);
+    (cur.compas || []).forEach(q => m += `<circle class="mc" cx="${f(q.x)}" cy="${f(-q.y)}" r=".04"/><circle class="mp" cx="${f(q.x)}" cy="${f(-q.y)}" r=".012"/>`);
+    return c + c1 + t + t1 + m;
+  }
+  const tintaFinal = pat => { let t = ''; pat.pasos.forEach(p => (p.tinta || []).forEach(e => t += el(e, 't0'))); return t; };
+  const miniCache = {};
+  function mini(pat) {
+    if (!miniCache[pat.id]) miniCache[pat.id] = `<svg class="dib" viewBox="${VB}" aria-hidden="true" style="--d-tinta:currentColor"><circle cx="0" cy="0" r="1" fill="none" stroke="var(--line)" stroke-width="1" vector-effect="non-scaling-stroke"/>${tintaFinal(pat).replace(/class="t0"/g, 'class="t0" style="stroke-width:1.6"')}</svg>`;
+    return miniCache[pat.id];
+  }
+
+  // ---------- Cabecera y rutas ----------
+  const cab = $('cab');
+  try { new ResizeObserver(() => document.documentElement.style.setProperty('--cab', cab.offsetHeight + 'px')).observe(cab); } catch (e) { }
+  function cabecera(volver) {
+    $('volver').hidden = !volver; $('marca').hidden = !!volver;
+    if (volver) { $('volver-t').textContent = volver.t; $('volver-sr').textContent = ''; $('volver').setAttribute('aria-label', 'Volver a ' + volver.t); $('volver').onclick = () => { location.hash = volver.h; }; }
+  }
+  function ruta() {
+    const h = location.hash.replace(/^#/, ''), m = h.match(/^e\/([\w-]+)(?:\/(trazar|colorear|papel))?$/);
+    if (m && porId(m[1])) verEstrella(porId(m[1]), m[2] || 'trazar'); else verInicio();
+    const h1 = main.querySelector('h1'); if (h1) { h1.tabIndex = -1; if (ruta.antes) h1.focus({ preventScroll: true }); }
+    ruta.antes = true;
+  }
+  addEventListener('hashchange', () => { window.scrollTo(0, 0); ruta(); });
+
+  // ---------- Inicio ----------
+  function hechos(id) {
+    const p = EST.p[id] || {}, o = [];
+    if (p.trazada) o.push('✓ Trazada'); if (pintado(id)) o.push('✓ Coloreada'); if (p.enPapel) o.push('✓ En papel');
+    return o.length ? `<span class="hechos">${o.map(x => `<span>${x}</span>`).join('')}</span>` : '';
+  }
+  const pintado = id => { const p = EST.p[id]; return !!(p && p.colores && Object.keys(p.colores).length); };
+  function verInicio() {
+    cabecera(null); document.title = 'Estrellas';
+    const u = EST.ultimo && porId(EST.ultimo.id);
+    const ETAPA = { trazar: 'Trazar', colorear: 'Colorear', papel: 'En papel' };
+    main.innerHTML = `
+      <section class="banda"><div><h1>Estrellas</h1><p>Siete estrellas islámicas de Bagdad, El Cairo, Konya, Delhi, Damasco y Fez, paso a paso, con regla y compás. Del libro de Eric Broug.</p></div>${mini(PATRONES[0]).replace('class="dib"', 'class="dib" style="--d-tinta:var(--accent-t);color:var(--accent-t)"')}</section>
+      ${u ? `<a class="seguir" href="#e/${u.id}/${EST.ultimo.etapa}">${mini(u)}<span><small>Seguir donde lo dejaste</small><b>${esc(u.nombre)}</b> · ${ETAPA[EST.ultimo.etapa] || 'Trazar'}${EST.ultimo.etapa === 'trazar' && PP(u.id).paso ? `, paso ${PP(u.id).paso} de ${u.pasos.length}` : ''}</span></a>` : ''}
+      <h2>Las siete estrellas</h2>
+      <ul class="galeria">${PATRONES.map(p => `<li><a class="tarjeta" href="#e/${p.id}/trazar">${mini(p)}<span><b><span class="num">${p.n}</span>${esc(p.nombre)}</b><span class="lugar">${esc(p.lugar)}, ${esc(p.ciudad)} · ${esc(p.fecha)}</span>
+        <span class="datos"><span>${p.pasos.length} pasos</span><span>Círculo en ${p.div} partes</span><span><span aria-hidden="true">${PUN[p.dificultad]}</span> ${DIF[p.dificultad]}</span></span>${hechos(p.id)}</span></a></li>`).join('')}</ul>
+      <section class="consejos"><h2>Antes de empezar</h2>
+        <ul><li><b>Qué necesitas:</b> compás, regla, lápiz, goma y un rotulador o lápiz de color para el dibujo final.</li>
+        <li><b>Cada estrella tiene tres etapas:</b> trazarla paso a paso, colorearla en la pantalla y pasarla al papel con las medidas de tu hoja.</li>
+        <li><b>Líneas de lápiz y de rotulador:</b> primero se hacen las líneas de construcción, finas y a lápiz; luego se repasan con rotulador los tramos que forman el dibujo.</li>
+        <li><b>Todo se hace uniendo cruces:</b> ninguna línea va «a ojo»; siempre va de un cruce a otro. Los cuadraditos marcan los cruces importantes y el círculo con punto, dónde pinchar el compás.</li>
+        <li><b>Si no quieres dividir la circunferencia a mano,</b> imprime la plantilla del paso 1 desde «En papel».</li></ul></section>`;
+  }
+
+  // ---------- Una estrella ----------
+  let pantalla = null;
+  function verEstrella(pat, etapa) {
+    cabecera({ t: 'Inicio', h: '#inicio' }); document.title = pat.nombre + ' · Estrellas';
+    EST.ultimo = { id: pat.id, etapa }; guardar();
+    const ET = [['trazar', 'Trazar'], ['colorear', 'Colorear'], ['papel', 'En papel']];
+    main.innerHTML = `
+      <div class="ficha">${mini(pat)}<div><h1>${esc(pat.nombre)}</h1><p>${esc(pat.lugar)}, ${esc(pat.ciudad)} · ${esc(pat.fecha)}</p></div></div>
+      ${etapa === 'trazar' ? `<p class="intro">${esc(pat.intro)}</p>` : ''}
+      <div class="etapas" role="tablist" aria-label="Etapas">${ET.map(([k, t], i) => `<button role="tab" aria-selected="${k === etapa}" data-et="${k}"><span class="n">${i + 1}</span>${t}</button>`).join('')}</div>
+      <div id="etapa" role="tabpanel"></div>`;
+    main.querySelectorAll('[data-et]').forEach(b => b.onclick = () => { if (b.dataset.et !== etapa) { history.replaceState(null, '', '#e/' + pat.id + '/' + b.dataset.et); verEstrella(pat, b.dataset.et); main.querySelector('[aria-selected="true"]').focus(); } });
+    pantalla = etapa;
+    if (etapa === 'trazar') trazar(pat); else if (etapa === 'colorear') colorear(pat); else papel(pat);
+  }
+
+  // Dibujo fijo arriba en el móvil (como mucho un tercio de la pantalla)
+  function fijar(lz) {
+    const poner = () => document.documentElement.style.setProperty('--fijo', (lz.classList.contains('fijo') && getComputedStyle(lz).position === 'sticky' ? lz.offsetHeight : 0) + 'px');
+    try { new ResizeObserver(poner).observe(lz); } catch (e) { } poner();
+  }
+
+  // ---------- 1 · Trazar ----------
+  function trazar(pat) {
+    const st = PP(pat.id), N = pat.pasos.length;
+    let pos = Math.min(st.paso || 0, N), lapiz = st.lapiz !== false;
+    $('etapa').innerHTML = `
+      <div class="cz">
+        <div class="lienzo fijo" id="lz"><svg class="dib" id="dib" viewBox="${VB}" role="img"></svg></div>
+        <div class="panel">
+          <section class="tarj" aria-labelledby="paso-t">
+            <div class="cuenta"><h2 id="paso-t" tabindex="-1" style="margin:0"></h2><span id="paso-n"></span></div>
+            <div class="puntos" id="puntos" aria-hidden="true">${'<i></i>'.repeat(N + 1)}</div>
+            <p class="texto-paso" id="paso-txt" aria-live="polite"></p>
+            <div class="nav"><button id="ant">‹ Anterior</button><button class="prim" id="sig">Siguiente ›</button></div>
+            ${TACTIL ? '<p class="muted" style="margin:8px 0 0">También puedes deslizar el dibujo a un lado o al otro.</p>' : ''}
+          </section>
+          <section class="tarj" id="ley-t"><h3 style="margin-top:0">Cómo leer el dibujo</h3>
+            <ul class="leyenda">
+              <li><svg viewBox="0 0 34 16" aria-hidden="true"><line x1="0" y1="8" x2="34" y2="8" stroke="var(--d-cons)" stroke-width="1"/></svg>Líneas de lápiz ya trazadas (finas y grises)</li>
+              <li><svg viewBox="0 0 34 16" aria-hidden="true"><line x1="0" y1="8" x2="34" y2="8" stroke="var(--d-tinta)" stroke-width="3"/></svg>Tramos ya repasados con rotulador (gruesos)</li>
+              <li><svg viewBox="0 0 34 16" aria-hidden="true"><line x1="0" y1="8" x2="34" y2="8" stroke="var(--d-act)" stroke-width="4"/></svg>Lo de este paso (en azul y más grueso)</li>
+              <li><svg viewBox="0 0 34 16" aria-hidden="true"><rect x="10" y="1" width="14" height="14" fill="none" stroke="var(--d-marca)" stroke-width="2"/></svg>Cruce importante por donde pasa la línea</li>
+              <li><svg viewBox="0 0 34 16" aria-hidden="true"><circle cx="17" cy="8" r="7" fill="none" stroke="var(--d-marca)" stroke-width="2"/><circle cx="17" cy="8" r="2" fill="var(--d-marca)"/></svg>Dónde pinchar el compás</li>
+            </ul>
+            <label class="fila mt" id="fila-lapiz" hidden><input type="checkbox" id="ver-lapiz"> Ver las líneas de lápiz</label>
+            <label class="fila" id="fila-hecho" hidden><input type="checkbox" id="hecho-papel"> Lo he dibujado en papel</label>
+          </section>
+          <section class="tarj" id="med-paso" hidden></section>
+        </div>
+      </div>`;
+    const dib = $('dib'), lz = $('lz'); fijar(lz);
+    $('ver-lapiz').checked = lapiz;
+    $('ver-lapiz').onchange = e => { lapiz = st.lapiz = e.target.checked; guardar(); pintar(false); };
+    $('hecho-papel').checked = !!st.enPapel; $('hecho-papel').onchange = e => { st.enPapel = e.target.checked; guardar(); };
+    function pintar(anim) {
+      const objetivo = pos === 0, p = pat.pasos[pos - 1] || {}, fin = !!p.fin;
+      dib.innerHTML = objetivo ? `<circle cx="0" cy="0" r="1" fill="none" stroke="var(--d-cons)" stroke-width="1" vector-effect="non-scaling-stroke"/>${tintaFinal(pat)}` : capas(pat, pos - 1, { anim, lapiz: fin ? lapiz : true });
+      dib.setAttribute('aria-label', objetivo ? `${pat.nombre} terminada: el objetivo` : `Paso ${pos} de ${N}: ${p.txt}`);
+      $('paso-t').textContent = objetivo ? '★ El objetivo' : fin ? '✓ Terminado' : `Paso ${pos}`;
+      $('paso-n').textContent = objetivo ? `${N} pasos` : `${pos} de ${N}`;
+      $('paso-txt').textContent = objetivo ? 'Así queda la estrella terminada. Ten a mano compás, regla, lápiz y un rotulador, y pulsa «Empezar».' : p.txt;
+      $('puntos').querySelectorAll('i').forEach((x, k) => x.className = k === pos ? 'a' : k < pos ? 'y' : '');
+      $('ant').disabled = pos === 0;
+      $('sig').textContent = objetivo ? 'Empezar ›' : fin ? 'Siguiente: colorear ›' : 'Siguiente ›';
+      $('fila-lapiz').hidden = !fin; $('fila-hecho').hidden = !fin;
+      // Medidas en cm de este paso, si se ha elegido papel
+      const m = medidasPaso(pat, pos - 1);
+      $('med-paso').hidden = !m; if (m) $('med-paso').innerHTML = `<h3 style="margin-top:0">Medidas para tu papel</h3><ul class="medidas">${m}</ul><p class="muted" style="margin:6px 0 0">Con el papel elegido en «En papel».</p>`;
+      if (fin && !st.trazada) { st.trazada = true; }
+      st.paso = pos; guardar();
+    }
+    const ir = (d, foco) => {
+      if (d > 0 && pos === N) { location.hash = '#e/' + pat.id + '/colorear'; return; }
+      const n = Math.max(0, Math.min(N, pos + d)); if (n === pos) return; pos = n; pintar(d > 0);
+      // Que el texto del paso nuevo quede a la vista (bajo el dibujo fijo)
+      const t = $('paso-t'), r = t.getBoundingClientRect(), fijo = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--fijo')) || 0;
+      if (r.top < (cab.offsetHeight + fijo) || r.bottom > innerHeight) t.scrollIntoView({ block: 'start', behavior: REDUCIR.matches ? 'auto' : 'smooth' });
+      if (foco) t.focus({ preventScroll: true });
+    };
+    $('ant').onclick = () => ir(-1); $('sig').onclick = () => ir(1);
+    let x0 = null, y0 = null;
+    lz.addEventListener('touchstart', e => { if (e.touches.length === 1) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; } else x0 = null; }, { passive: true });
+    lz.addEventListener('touchend', e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null; if (Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(dy)) ir(dx < 0 ? 1 : -1); }, { passive: true });
+    teclas = e => { if (pantalla !== 'trazar' || document.querySelector('.dlg:not([hidden])') || /INPUT|SELECT|TEXTAREA/.test((document.activeElement || {}).tagName)) return; if (e.key === 'ArrowRight') { ir(1); e.preventDefault(); } else if (e.key === 'ArrowLeft') { ir(-1); e.preventDefault(); } };
+    pintar(false);
+  }
+  let teclas = null; addEventListener('keydown', e => teclas && teclas(e));
+
+  // ---------- 2 · Colorear ----------
+  const PALETAS = [
+    { n: 'Azulejo', c: [['Blanco hueso', '#f4eddc'], ['Azul cobalto', '#1f4e9c'], ['Turquesa', '#2a9d8f'], ['Ocre', '#d9a441'], ['Verde', '#3f7d3a'], ['Negro', '#222120']] },
+    { n: 'Tierra', c: [['Marfil', '#f2e8d0'], ['Arena', '#d8b98a'], ['Terracota', '#b85a35'], ['Oliva', '#7a7a3a'], ['Marrón', '#5b3a24'], ['Granate', '#7d2330']] },
+    { n: 'Noche', c: [['Crema', '#efe3c2'], ['Oro', '#c9a13b'], ['Azul noche', '#1b2a4a'], ['Pizarra', '#4a5866'], ['Azul cielo', '#7fa7d6'], ['Granate', '#8a2a3a']] },
+    { n: 'Claros y oscuros', c: [['Blanco', '#ffffff'], ['Gris muy claro', '#dcdcdc'], ['Gris claro', '#b0b0b0'], ['Gris medio', '#7d7d7d'], ['Gris oscuro', '#4a4a4a'], ['Negro', '#1a1a1a']] }];
+  const LINEAS = { tinta: ['Negras', '#1f1d1a'], blanca: ['Blancas', '#ffffff'], oro: ['Doradas', '#b8902f'] };
+  function svgColor(pat, cols, lin, sel) {
+    const { caras } = CARAS.calcular(pat), L = LINEAS[lin] || LINEAS.tinta;
+    return `<rect x="-1.17" y="-1.17" width="2.34" height="2.34" fill="none"/>` +
+      caras.map((c, i) => `<path class="cara${i === sel ? ' sel' : ''}" data-i="${i}" d="M${c.v.map(p => f(p.x) + ' ' + f(-p.y)).join('L')}Z" fill="${cols[i] || '#fffdf8'}"/>`).join('') +
+      `<g style="--d-tinta:${L[1]}">${tintaFinal(pat)}</g>` + (pat.marco === 'hexagono' ? '' : `<circle cx="0" cy="0" r="1" fill="none" stroke="${L[1]}" stroke-width="1.5" vector-effect="non-scaling-stroke"/>`);
+  }
+  function colorear(pat) {
+    const st = PP(pat.id), { caras } = CARAS.calcular(pat);
+    st.colores = st.colores || {}; let pal = st.paleta || 0, col = st.color || PALETAS[pal].c[1][1], sel = -1, deshacer = [];
+    const igual = () => st.igual !== false;
+    $('etapa').innerHTML = `
+      <div class="cz">
+        <div class="lienzo fijo" id="lz"><svg class="dib" id="dib" viewBox="${VB}" role="application" tabindex="0" aria-label="Dibujo para colorear: ${caras.length} piezas. Toca una pieza para pintarla con el color elegido. Con el teclado, flechas para elegir pieza e Intro para pintarla." aria-describedby="col-estado"></svg>
+          <div class="sobre"><button class="redondo" id="desh" aria-label="Deshacer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button></div></div>
+        <div class="panel">
+          <section class="tarj"><h2 style="margin-top:0">Elige un color y toca las piezas</h2>
+            <p class="muted" id="col-estado" aria-live="polite" style="margin:0 0 8px"></p>
+            <div class="ops" role="group" aria-label="Paleta" id="paletas">${PALETAS.map((p, i) => `<button data-p="${i}">${p.n}</button>`).join('')}</div>
+            <div class="muestras mt" role="group" aria-label="Colores" id="muestras"></div>
+            <label class="fila mt"><input type="checkbox" id="igual"> Pintar a la vez todas las piezas iguales</label>
+          </section>
+          <section class="tarj"><h3 style="margin-top:0">Más opciones</h3>
+            <div class="ops"><button id="probar">🎲 Probar colores</button><button id="borrar">Borrar colores</button></div>
+            <p class="mt" style="margin-bottom:4px">Líneas</p><div class="ops" role="group" aria-label="Color de las líneas" id="lineas">${Object.entries(LINEAS).map(([k, v]) => `<button data-l="${k}">${v[0]}</button>`).join('')}</div>
+            <div class="ops mt"><button id="bajar">⬇️ Guardar imagen</button><button class="prim" id="a-papel">Siguiente: en papel ›</button></div>
+            <p class="msg" id="col-msg" role="status" aria-live="polite"></p>
+          </section>
+        </div>
+      </div>`;
+    const dib = $('dib'); fijar($('lz'));
+    $('igual').checked = igual(); $('igual').onchange = e => { st.igual = e.target.checked; guardar(); };
+    const nombreDe = hex => { for (const p of PALETAS) for (const [n, h] of p.c) if (h === hex) return n; return 'color'; };
+    function muestras() {
+      $('paletas').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.p === pal));
+      $('muestras').innerHTML = PALETAS[pal].c.map(([n, h]) => `<button data-c="${h}" aria-pressed="${h === col}"><i style="background:${h}"></i>${n}</button>`).join('');
+      $('lineas').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === (st.lineas || 'tinta')));
+    }
+    function pintar() { dib.innerHTML = svgColor(pat, st.colores, st.lineas, sel); const n = Object.keys(st.colores).length; $('col-estado').textContent = `Color: ${nombreDe(col)}. ${n ? `Pintadas ${n} de ${caras.length} piezas.` : 'Aún no has pintado ninguna pieza.'}`; $('desh').disabled = !deshacer.length; }
+    function pintarPieza(i) {
+      deshacer.push(JSON.stringify(st.colores)); if (deshacer.length > 40) deshacer.shift();
+      const g = caras[i].g; caras.forEach((c, k) => { if (k === i || (igual() && c.g === g)) st.colores[k] = col; });
+      guardar(); pintar();
+    }
+    $('paletas').onclick = e => { const b = e.target.closest('button'); if (!b) return; pal = st.paleta = +b.dataset.p; col = st.color = PALETAS[pal].c[1][1]; guardar(); muestras(); pintar(); };
+    $('muestras').onclick = e => { const b = e.target.closest('button'); if (!b) return; col = st.color = b.dataset.c; guardar(); muestras(); pintar(); };
+    $('lineas').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.lineas = b.dataset.l; guardar(); muestras(); pintar(); };
+    dib.addEventListener('click', e => { const p = e.target.closest('.cara'); if (p) { sel = -1; pintarPieza(+p.dataset.i); } });
+    dib.addEventListener('keydown', e => {
+      if (/^Arrow/.test(e.key)) { e.preventDefault(); sel = sel < 0 ? 0 : (sel + (e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1) + caras.length) % caras.length; pintar(); anunciar(`Pieza ${sel + 1} de ${caras.length}${st.colores[sel] ? ', pintada de ' + nombreDe(st.colores[sel]) : ', sin pintar'}`); }
+      else if ((e.key === 'Enter' || e.key === ' ') && sel >= 0) { e.preventDefault(); pintarPieza(sel); anunciar(`Pieza ${sel + 1} pintada de ${nombreDe(col)}`); }
+    });
+    dib.addEventListener('blur', () => { if (sel >= 0) { sel = -1; pintar(); } });
+    $('desh').onclick = () => { if (!deshacer.length) return; st.colores = JSON.parse(deshacer.pop()); guardar(); pintar(); };
+    $('borrar').onclick = () => { deshacer.push(JSON.stringify(st.colores)); st.colores = {}; guardar(); pintar(); };
+    $('probar').onclick = () => {
+      deshacer.push(JSON.stringify(st.colores));
+      const c = PALETAS[pal].c.map(x => x[1]).sort(() => Math.random() - .5), n = CARAS.calcular(pat).ngrupos, porG = [];
+      for (let g = 0; g < n; g++) porG[g] = c[g % c.length];
+      st.colores = {}; caras.forEach((x, k) => st.colores[k] = porG[x.g]); guardar(); pintar();
+    };
+    $('bajar').onclick = async () => {
+      $('col-msg').textContent = 'Preparando la imagen…';
+      try { const b = await imagen(pat, svgColor(pat, st.colores, st.lineas, -1)); $('col-msg').textContent = await entregar(b, `estrella-${pat.id}.png`); } catch (e) { $('col-msg').textContent = 'No se ha podido crear la imagen.'; }
+    };
+    $('a-papel').onclick = () => { location.hash = '#e/' + pat.id + '/papel'; };
+    muestras(); pintar();
+  }
+  // SVG → PNG de 2000 px (con los colores escritos, sin variables)
+  function imagen(pat, cuerpo) {
+    const css = getComputedStyle(document.documentElement), v = n => css.getPropertyValue(n).trim();
+    const s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${VB}" width="2000" height="2000"><rect x="-1.17" y="-1.17" width="2.34" height="2.34" fill="#fffdf8"/>` +
+      cuerpo.replace(/var\(--d-tinta\)/g, v('--d-tinta')).replace(/class="t0"/g, 'fill="none" stroke-width="0.012" stroke-linejoin="round" stroke="currentColor" class="t0"')
+        .replace(/<g style="--d-tinta:([^"]+)">/, '<g style="color:$1">').replace(/vector-effect="non-scaling-stroke"/g, '').replace(/stroke-width="1.5"/g, 'stroke-width="0.008"') + '</svg>';
+    return new Promise((ok, mal) => {
+      const img = new Image(); img.onload = () => { const c = document.createElement('canvas'); c.width = c.height = 2000; const x = c.getContext('2d'); x.drawImage(img, 0, 0, 2000, 2000); c.toBlob(b => b ? ok(b) : mal(), 'image/png'); };
+      img.onerror = mal; img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
+    });
+  }
+  async function entregar(blob, nombre) {
+    const file = new File([blob], nombre, { type: blob.type });
+    if (TACTIL && navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file] }); return 'Listo.'; } catch (e) { if (e.name === 'AbortError') return ''; } }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nombre; a.textContent = nombre; a.hidden = true; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+    return 'Descargado: ' + nombre;
+  }
+
+  // ---------- 3 · En papel ----------
+  const PAPELES = { A5: [14.8, 21], A4: [21, 29.7], A3: [29.7, 42] };
+  const papelElegido = () => Object.assign({ p: 'A4', o: 'v', m: 2, w: 30, h: 30 }, EST.papel || {});
+  function medidas(pat) {
+    const P = papelElegido(); let [w, h] = P.p === 'medida' ? [+P.w || 30, +P.h || 30] : PAPELES[P.p];
+    if (P.p !== 'medida' && P.o === 'h') [w, h] = [h, w];
+    const m = Math.max(0, +P.m || 0), R = Math.max(0, (Math.min(w, h) - 2 * m) / 2 / 1.1);
+    return { w, h, m, R, cx: w / 2, cy: h / 2, P };
+  }
+  // Aberturas del compás de cada paso (las circunferencias de los pasos, salvo la de partida)
+  function compases(pat) {
+    const o = [];
+    pat.pasos.forEach((p, k) => { if (k === 0) return; const rs = [...new Set((p.cons || []).filter(e => e.t === 'c').map(e => e.r.toFixed(6)))]; rs.forEach(r => o.push([k + 1, +r])); });
+    return o;
+  }
+  function medidasPaso(pat, k) {
+    if (!EST.papel || k < 0) return '';
+    const M = medidas(pat), p = pat.pasos[k];
+    if (k === 0) return `<li><span>Radio de la circunferencia</span><b>${cm(M.R)}</b></li><li><span>Centro: desde el borde izquierdo</span><b>${cm(M.cx)}</b></li><li><span>Centro: desde el borde de arriba</span><b>${cm(M.cy)}</b></li>`;
+    const rs = [...new Set((p.cons || []).filter(e => e.t === 'c').map(e => e.r.toFixed(6)))];
+    return rs.map(r => `<li><span>Abertura del compás</span><b>${cm(+r * M.R)}</b></li>`).join('');
+  }
+  function papel(pat) {
+    const P = papelElegido(), st = PP(pat.id);
+    $('etapa').innerHTML = `
+      <div class="cz">
+        <div class="panel" style="order:2">
+          <section class="tarj"><h2 style="margin-top:0">Tu papel</h2>
+            <p style="margin:0 0 4px">Tamaño</p><div class="ops" role="group" aria-label="Tamaño del papel" id="pp">${['A5', 'A4', 'A3', 'medida'].map(k => `<button data-v="${k}">${k === 'medida' ? 'A medida' : k}</button>`).join('')}</div>
+            <div class="campos mt" id="pmed"><label class="campo">Ancho (cm)<input type="number" id="pw" min="5" max="200" step="0.1" inputmode="decimal"></label><label class="campo">Alto (cm)<input type="number" id="ph" min="5" max="200" step="0.1" inputmode="decimal"></label></div>
+            <div id="pori"><p class="mt" style="margin-bottom:4px">Orientación</p><div class="ops" role="group" aria-label="Orientación" id="po"><button data-v="v">Vertical</button><button data-v="h">Horizontal</button></div></div>
+            <label class="campo mt">Margen alrededor (cm)<input type="number" id="pm" min="0" max="20" step="0.5" inputmode="decimal"></label>
+          </section>
+          <section class="tarj"><h2 style="margin-top:0">Medidas para dibujarla</h2><ul class="medidas" id="lista"></ul></section>
+          <section class="tarj"><h2 style="margin-top:0">Plantilla a tamaño real</h2>
+            <p class="muted" style="margin-top:0">Un PDF de tu papel para imprimir al 100 % (sin «ajustar a la página»). Lleva una raya de 5 cm para comprobar la escala.</p>
+            <div class="ops" role="group" aria-label="Qué lleva la plantilla" id="pq"><button data-v="inicio">Circunferencia dividida (paso 1)</button><button data-v="lapiz">Todas las líneas de lápiz</button><button data-v="dibujo">Dibujo terminado en gris</button></div>
+            <div class="ops mt"><button class="prim" id="pdf">📄 Descargar el PDF</button></div>
+            <p class="msg" id="pdf-msg" role="status" aria-live="polite"></p>
+            <label class="fila"><input type="checkbox" id="hecho"> Lo he dibujado en papel</label>
+          </section>
+        </div>
+        <div class="lienzo" style="order:1"><div class="papel-vista" id="vista"></div></div>
+      </div>`;
+    let que = st.plantilla || 'inicio';
+    $('pw').value = P.w; $('ph').value = P.h; $('pm').value = P.m;
+    $('hecho').checked = !!st.enPapel; $('hecho').onchange = e => { st.enPapel = e.target.checked; guardar(); };
+    const cambiar = (k, v) => { EST.papel = Object.assign(papelElegido(), { [k]: v }); guardar(); pintar(); };
+    $('pp').onclick = e => { const b = e.target.closest('button'); if (b) cambiar('p', b.dataset.v); };
+    $('po').onclick = e => { const b = e.target.closest('button'); if (b) cambiar('o', b.dataset.v); };
+    $('pq').onclick = e => { const b = e.target.closest('button'); if (b) { que = st.plantilla = b.dataset.v; guardar(); pintar(); } };
+    [['pw', 'w'], ['ph', 'h'], ['pm', 'm']].forEach(([id, k]) => $(id).oninput = e => { const v = parseFloat(String(e.target.value).replace(',', '.')); if (!isNaN(v)) cambiar(k, v); });
+    function pintar() {
+      const M = medidas(pat), Q = M.P;
+      $('pp').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === Q.p));
+      $('po').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === Q.o));
+      $('pq').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === que));
+      $('pmed').hidden = Q.p !== 'medida'; $('pori').hidden = Q.p === 'medida';
+      const ok = M.R > 0.5;
+      $('lista').innerHTML = ok ? [
+        ['Papel', `${cm(M.w).replace(' cm', '')} × ${cm(M.h)}`],
+        ['Radio de la circunferencia de partida', cm(M.R)],
+        ['Centro: desde el borde izquierdo', cm(M.cx)],
+        ['Centro: desde el borde de arriba', cm(M.cy)],
+        ...(pat.marco === 'hexagono' ? [['Lado del hexágono del borde (igual al radio)', cm(M.R)]] : []),
+        ...compases(pat).map(([k, r]) => [`Paso ${k}: abertura del compás`, cm(r * M.R)])
+      ].map(([a, b]) => `<li><span>${a}</span><b>${b}</b></li>`).join('') : '<li>El margen es demasiado grande para este papel.</li>';
+      $('pdf').disabled = !ok;
+      // Vista del papel a escala
+      const s = 300 / Math.max(M.w, M.h), W = M.w * s, H = M.h * s, cx = M.cx * s, cy = M.cy * s, R = M.R * s;
+      const g = ok ? capasPapel(pat, que) : '';
+      $('vista').innerHTML = `<svg viewBox="-4 -4 ${W + 8} ${H + 8}" width="${W + 8}" height="${H + 8}" role="img" aria-label="Vista del papel ${Q.p === 'medida' ? 'a medida' : Q.p}, con la circunferencia de radio ${cm(M.R)}">
+        <rect x="0" y="0" width="${W}" height="${H}" fill="#fff" stroke="#8a8478"/>
+        <rect x="${M.m * s}" y="${M.m * s}" width="${Math.max(0, W - 2 * M.m * s)}" height="${Math.max(0, H - 2 * M.m * s)}" fill="none" stroke="#b9b2a5" stroke-dasharray="4 3"/>
+        ${ok ? `<g transform="translate(${cx} ${cy}) scale(${R})" style="--d-cons:#a39d91;--d-tinta:#1f1d1a" class="dib">${g}</g>
+        <line x1="${cx}" y1="${cy}" x2="${cx - R * 0.7071}" y2="${cy - R * 0.7071}" stroke="#b3261e" stroke-width="1.5"/>
+        <path d="M${cx - 6} ${cy}h12M${cx} ${cy - 6}v12" stroke="#b3261e" stroke-width="1.5"/>
+        <text x="${cx - R * 0.36}" y="${cy - R * 0.36 - 8}" font-size="13" font-family="Inter,sans-serif" fill="#b3261e" text-anchor="middle" transform="rotate(45 ${cx - R * 0.36} ${cy - R * 0.36 - 8})" paint-order="stroke" stroke="#fff" stroke-width="4">R ${cm(M.R)}</text>` : ''}
+      </svg>`;
+    }
+    $('pdf').onclick = async () => {
+      const M = medidas(pat), doc = PDFS.pagina(M.w, M.h), X = p => M.cx + p.x * M.R, Y = p => M.cy - p.y * M.R;
+      const poner = (e, g, w) => {
+        if (e.t === 'l') doc.linea(X(e.a), Y(e.a), X(e.b), Y(e.b), g, w);
+        else if (e.t === 'c') doc.circulo(X(e.c), Y(e.c), e.r * M.R, g, w);
+        else for (let i = 0; i < e.v.length - (e.z ? 0 : 1); i++) { const a = e.v[i], b = e.v[(i + 1) % e.v.length]; doc.linea(X(a), Y(a), X(b), Y(b), g, w); }
+      };
+      const ps = pat.pasos;
+      if (que === 'inicio') (ps[0].cons || []).forEach(e => poner(e, 0.45, 0.25));
+      else if (que === 'lapiz') ps.forEach(p => (p.cons || []).forEach(e => poner(e, 0.6, 0.2)));
+      else { (ps[0].cons || []).forEach(e => poner(e, 0.8, 0.15)); ps.forEach(p => (p.tinta || []).forEach(e => poner(e, 0.6, 0.35))); }
+      doc.linea(M.cx - 0.3, M.cy, M.cx + 0.3, M.cy, 0, 0.3); doc.linea(M.cx, M.cy - 0.3, M.cx, M.cy + 0.3, 0, 0.3);
+      const yb = M.h - Math.max(0.6, Math.min(M.m, 2) / 2);
+      doc.linea(1, yb, 6, yb, 0, 0.4); doc.linea(1, yb - 0.15, 1, yb + 0.15, 0, 0.4); doc.linea(6, yb - 0.15, 6, yb + 0.15, 0, 0.4);
+      doc.texto(6.3, yb + 0.12, '5 cm', 8);
+      doc.texto(1, Math.max(0.7, Math.min(M.m, 2) / 2 + 0.2), `${pat.nombre} · radio ${cm(M.R)} · Estrellas (libro de Eric Broug)`, 8);
+      $('pdf-msg').textContent = await entregar(doc.blob(), `estrella-${pat.id}-${M.P.p}.pdf`);
+    };
+    pintar();
+  }
+  function capasPapel(pat, que) {
+    const ps = pat.pasos, ch = s => s.replace(/class="t0"/g, 'class="t0" style="stroke-width:1.2"');
+    if (que === 'inicio') return (ps[0].cons || []).map(e => el(e, 'c0')).join('');
+    if (que === 'lapiz') return ps.flatMap(p => (p.cons || []).map(e => el(e, 'c0'))).join('');
+    return (ps[0].cons || []).map(e => el(e, 'c0')).join('') + ch(tintaFinal(pat));
+  }
+
+  window.ESTRELLAS.ocupado = () => false;
+  window.ESTRELLAS.ruta = ruta;
+  ruta.antes = false; ruta();
+})();

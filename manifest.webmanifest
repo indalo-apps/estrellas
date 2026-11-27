@@ -1,0 +1,19 @@
+{
+  "name": "Estrellas · Estrellas islámicas con regla y compás",
+  "short_name": "Estrellas",
+  "description": "Aprende a dibujar con regla y compás siete estrellas islámicas de Bagdad, El Cairo, Konya, Delhi, Damasco y Fez: trazar, colorear y pasar al papel.",
+  "start_url": "./",
+  "scope": "./",
+  "id": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f6f2ea",
+  "theme_color": "#24466e",
+  "lang": "es",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-1024.png", "sizes": "1024x1024", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

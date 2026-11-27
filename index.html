@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!--
+  Estrellas · Estrellas islámicas con regla y compás (a partir del libro de Eric Broug)
+  © 2026 Carlos Moreno Otto. Todos los derechos reservados.
+-->
+<meta name="app-version" content="1.0">
+<meta name="theme-color" content="#24466e" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#13171d" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Estrellas">
+<meta name="author" content="Carlos Moreno Otto">
+<meta name="copyright" content="© 2026 Carlos Moreno Otto. Todos los derechos reservados.">
+<meta name="description" content="Aprende a dibujar con regla y compás siete estrellas islámicas de Bagdad, El Cairo, Konya, Delhi, Damasco y Fez: trazar, colorear y pasar al papel.">
+<title>Estrellas</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="152x152" href="icon-152.png">
+<link rel="apple-touch-icon" sizes="167x167" href="icon-167.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Estrellas · Estrellas islámicas con regla y compás">
+<meta property="og:description" content="Siete estrellas islámicas paso a paso, con regla y compás: trazar, colorear y pasar al papel.">
+<meta property="og:url" content="https://indalo-apps.github.io/estrellas/">
+<meta property="og:image" content="https://indalo-apps.github.io/estrellas/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="preload" href="fonts/cormorant-garamond-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* ===== Estrellas · estilos (© 2026 Carlos Moreno Otto) ===== */
+@font-face{font-family:"Inter";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/inter-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Inter";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/inter-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Inter";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/inter-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Inter";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/inter-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Cormorant Garamond";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/cormorant-garamond-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Cormorant Garamond";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/cormorant-garamond-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Cormorant Garamond";font-style:italic;font-weight:500;font-display:swap;src:url(fonts/cormorant-garamond-latin-500-italic.woff2) format("woff2")}
+:root{--paper:#f6f2ea;--ink:#1f1d1a;--muted:#5c574f;--line:#d8d0c1;--card:#fffdf8;--accent:#24466e;--accent-t:#fff;--btn:#fff;--btn-on:#1f1d1a;--btn-on-t:#fff;--suave:#efe8db;
+  --d-cons:#a39d91;--d-tinta:#1f1d1a;--d-act:#1c5bc8;--d-marca:#b3261e;--d-fondo:#fffdf8;--esc:1;color-scheme:light}
+:root[data-tema="oscuro"]{--paper:#13171d;--ink:#ece7dc;--muted:#aaa499;--line:#303845;--card:#1b2129;--accent:#93b5ea;--accent-t:#0d1a2c;--btn:#232b35;--btn-on:#ece7dc;--btn-on-t:#13171d;--suave:#232b35;
+  --d-cons:#5f6876;--d-tinta:#ece7dc;--d-act:#7fb0ff;--d-marca:#ff8a80;--d-fondo:#1b2129;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-tema="claro"]){--paper:#13171d;--ink:#ece7dc;--muted:#aaa499;--line:#303845;--card:#1b2129;--accent:#93b5ea;--accent-t:#0d1a2c;--btn:#232b35;--btn-on:#ece7dc;--btn-on-t:#13171d;--suave:#232b35;
+  --d-cons:#5f6876;--d-tinta:#ece7dc;--d-act:#7fb0ff;--d-marca:#ff8a80;--d-fondo:#1b2129;color-scheme:dark}}
+:root[data-letra="grande"]{--esc:1.14}:root[data-letra="muy-grande"]{--esc:1.3}
+@media (pointer:coarse){:root{--esc:var(--esc-sis,1.2)}:root[data-letra="grande"]{--esc:calc(var(--esc-sis,1.2) * 1.15)}:root[data-letra="muy-grande"]{--esc:calc(var(--esc-sis,1.2) * 1.3)}}
+*{box-sizing:border-box}
+html{scroll-padding-top:calc(var(--cab,60px) + var(--fijo,0px) + 8px)}
+body{margin:0;background:var(--paper);color:var(--ink);font:calc(14px * var(--esc))/1.5 Inter,system-ui,sans-serif;padding:0 env(safe-area-inset-right) calc(env(safe-area-inset-bottom) + var(--ik-alto,0px)) env(safe-area-inset-left);-webkit-text-size-adjust:100%}
+[hidden]{display:none!important}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.saltar{position:absolute;left:8px;top:-60px;background:var(--accent);color:var(--accent-t);padding:10px 14px;border-radius:8px;z-index:100}
+.saltar:focus{top:8px}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid #e0a100;outline-offset:2px}
+h1:focus,h2:focus,main:focus{outline:none}
+button{font:inherit;color:var(--ink);background:var(--btn);border:1px solid var(--line);border-radius:10px;padding:8px 14px;min-height:44px;min-width:44px;cursor:pointer}
+button.prim{background:var(--accent);color:var(--accent-t);border-color:var(--accent);font-weight:600}
+button[aria-pressed="true"],button.on{background:var(--btn-on);color:var(--btn-on-t);border-color:var(--btn-on);font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+.enlace{background:none;border:0;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.muted{color:var(--muted)}
+.mt{margin-top:10px}
+/* Cabecera en una fila */
+.cab{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;padding:calc(6px + env(safe-area-inset-top)) 14px 6px;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.cab .hueco{flex:1}
+.volver{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:none;border:0;color:var(--accent);font-weight:600;padding:8px 6px}
+.marca{display:flex;align-items:center;gap:8px;color:var(--ink);text-decoration:none;font:600 calc(22px * var(--esc))/1 "Cormorant Garamond",Georgia,serif;min-height:44px}
+.marca svg{width:26px;height:26px;color:var(--accent)}
+.redondo{border-radius:50%;width:44px;height:44px;padding:0;display:grid;place-items:center}
+.redondo svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+main{max-width:1180px;margin:0 auto;padding:14px 16px 30px}
+.pie{text-align:center;padding:8px 0 24px}
+h1{font:600 calc(32px * var(--esc))/1.1 "Cormorant Garamond",Georgia,serif;margin:6px 0 4px}
+h2{font:600 calc(24px * var(--esc))/1.15 "Cormorant Garamond",Georgia,serif;margin:18px 0 8px}
+h3{font-size:calc(15px * var(--esc));margin:14px 0 6px}
+/* Portada */
+.banda{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;background:var(--accent);color:var(--accent-t);border-radius:18px;padding:18px 20px;margin-top:6px}
+.banda h1{margin:0}
+.banda p{margin:6px 0 0;opacity:.92;max-width:560px}
+.banda svg{width:110px;height:110px}
+@media (max-width:520px){.banda{grid-template-columns:1fr}.banda svg{display:none}}
+.seguir{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:14px 0 0;color:var(--ink);text-decoration:none;min-height:56px}
+.seguir svg{width:48px;height:48px;flex:none}
+.seguir small{display:block;color:var(--muted)}
+.galeria{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:14px;margin:0;padding:0;list-style:none}
+.tarjeta{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;color:var(--ink);text-decoration:none;height:100%}
+.tarjeta:hover{border-color:var(--accent)}
+.tarjeta svg{width:96px;height:96px}
+.tarjeta b{display:block;font:600 calc(19px * var(--esc))/1.15 "Cormorant Garamond",Georgia,serif}
+.tarjeta .lugar{color:var(--muted);display:block;overflow-wrap:anywhere}
+.datos{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:4px;color:var(--muted);font-size:calc(13px * var(--esc))}
+.hechos{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:4px;font-size:calc(12.5px * var(--esc))}
+.hechos span{border:1px solid var(--line);border-radius:20px;padding:1px 8px}
+.num{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:12px;background:var(--suave);font-weight:700;font-size:calc(12px * var(--esc));margin-right:6px;vertical-align:1px}
+.consejos{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 16px 12px;margin-top:18px}
+.consejos ul{padding-left:20px;margin:6px 0}
+/* Ficha de una estrella */
+.ficha{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center}
+.ficha svg{width:64px;height:64px}
+.ficha h1{margin:0}
+.ficha p{margin:2px 0 0;color:var(--muted)}
+.intro{margin:10px 0 0;max-width:720px}
+.etapas{display:flex;gap:6px;margin:14px 0 10px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.etapas::-webkit-scrollbar{display:none}
+.etapas button{flex:none;border-radius:22px;padding:8px 14px;white-space:nowrap;font-size:min(calc(14px * var(--esc)),20px)}
+.etapas .n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:11px;background:var(--suave);color:var(--ink);font-size:12px;font-weight:700;margin-right:6px}
+.etapas button[aria-selected="true"]{background:var(--btn-on);color:var(--btn-on-t);border-color:var(--btn-on);font-weight:600}
+.etapas button[aria-selected="true"] .n{background:var(--btn-on-t);color:var(--btn-on)}
+/* Lienzo y panel */
+.cz{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
+@media (min-width:761px){.cz{grid-template-columns:minmax(0,1fr) minmax(300px,380px)}.lienzo{position:sticky;top:calc(var(--cab,60px) + 10px)}.lienzo svg.dib{max-height:calc(100vh - var(--cab,60px) - 40px)}}
+.lienzo{background:var(--d-fondo);border:1px solid var(--line);border-radius:14px;padding:8px;position:relative;touch-action:pan-y}
+.lienzo svg.dib{display:block;width:100%;height:auto;margin:0 auto;aspect-ratio:1}
+@media (max-width:760px) and (orientation:portrait){
+  .lienzo.fijo{position:sticky;top:var(--cab,60px);z-index:5;box-shadow:0 8px 18px -12px rgba(0,0,0,.45)}
+  .lienzo.fijo svg.dib{max-height:calc(36vh - 30px);width:auto;max-width:100%}
+}
+.panel{min-width:0}
+.tarj{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.tarj h2{margin-top:0}
+.cuenta{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--muted);font-size:calc(13px * var(--esc))}
+.puntos{display:flex;flex-wrap:wrap;gap:3px;margin:8px 0}
+.puntos i{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--muted)}
+.puntos i.y{background:var(--muted)}
+.puntos i.a{background:var(--d-act);border-color:var(--d-act);transform:scale(1.35)}
+.texto-paso{font-size:calc(16px * var(--esc));margin:8px 0 12px;min-height:3em}
+.nav{display:grid;grid-template-columns:1fr 1.4fr;gap:8px}
+.nav button{min-height:48px}
+.leyenda{display:grid;gap:6px;margin:4px 0 0;padding:0;list-style:none;font-size:calc(13px * var(--esc));color:var(--muted)}
+.leyenda li{display:flex;align-items:center;gap:8px}
+.leyenda svg{width:34px;height:16px;flex:none;overflow:visible}
+.ops{display:flex;flex-wrap:wrap;gap:6px}
+.fila{display:flex;align-items:center;gap:10px;min-height:44px}
+.fila input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--accent)}
+label.fila{cursor:pointer}
+.campo{display:grid;gap:4px}
+.campo input,.campo select{font:inherit;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--btn);color:var(--ink);width:100%}
+.campos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+/* Dibujo */
+.dib .c0{stroke:var(--d-cons);stroke-width:1}
+.dib .t0{stroke:var(--d-tinta);stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}
+.dib .c1{stroke:var(--d-act);stroke-width:2.6;stroke-linecap:round}
+.dib .t1{stroke:var(--d-act);stroke-width:4;stroke-linejoin:round;stroke-linecap:round}
+.dib .c0,.dib .t0,.dib .c1,.dib .t1{fill:none;vector-effect:non-scaling-stroke}
+.dib .mc{fill:none;stroke:var(--d-marca);stroke-width:2;vector-effect:non-scaling-stroke}
+.dib .mp{fill:var(--d-marca)}
+@media (prefers-reduced-motion:no-preference){.dib .nuevo{stroke-dasharray:1;stroke-dashoffset:1;animation:trazo 1.1s ease-out forwards}@keyframes trazo{to{stroke-dashoffset:0}}}
+.dib .cara{stroke:none;cursor:pointer}
+.dib .cara.sel{stroke:var(--d-act);stroke-width:4;vector-effect:non-scaling-stroke}
+/* Colorear */
+.muestras{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:6px}
+.muestras button{display:flex;align-items:center;gap:8px;text-align:left;padding:6px 8px;font-size:calc(13px * var(--esc))}
+.muestras i{width:26px;height:26px;border-radius:6px;border:1px solid rgba(0,0,0,.25);flex:none}
+.muestras button[aria-pressed="true"]{outline:3px solid var(--accent);outline-offset:1px;background:var(--btn);color:var(--ink)}
+.muestras button[aria-pressed="true"]::after{content:"✓";margin-left:auto;font-weight:700}
+.sobre{position:absolute;right:12px;top:12px;display:flex;gap:6px}
+.sobre button{background:var(--card)}
+/* En papel */
+.papel-vista{display:flex;justify-content:center;background:var(--suave);border-radius:12px;padding:12px}
+.papel-vista svg{max-width:100%;max-height:60vh;height:auto}
+.medidas{margin:6px 0 0;padding:0;list-style:none}
+.medidas li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.medidas li:first-child{border-top:0}
+.medidas b{white-space:nowrap}
+.msg{min-height:1.4em;color:var(--muted)}
+/* Ventanas */
+.dlg{position:fixed;inset:0;z-index:50;background:rgba(10,15,20,.55);display:flex;align-items:flex-end;justify-content:center}
+@media (min-width:640px){.dlg{align-items:center;padding:20px}}
+.hoja{position:relative;background:var(--card);color:var(--ink);width:100%;max-width:520px;max-height:90vh;overflow:auto;border-radius:18px 18px 0 0;padding:22px 20px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.25)}
+@media (min-width:640px){.hoja{border-radius:18px}}
+@media (prefers-reduced-motion:no-preference){.hoja{animation:sube .22s ease-out}@keyframes sube{from{transform:translateY(30px);opacity:0}}}
+.hoja h2{margin:0 50px 6px 0}
+.hoja .x{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;padding:0}
+.grupo{border-top:1px solid var(--line);padding:6px 0 12px}
+.grupo:first-of-type{border-top:0}
+.grupo p{margin:4px 0}
+.acerca{display:flex;gap:12px;align-items:center}
+.acerca img{width:56px;height:56px;border-radius:12px}
+.libros{margin:6px 0;padding-left:20px}
+.listo{width:100%;margin-top:10px}
+#nov-lista h4{margin:12px 0 4px}
+#nov-lista ul{margin:0;padding-left:20px}
+.barra-act{position:fixed;left:0;right:0;top:0;z-index:80;background:var(--accent);color:var(--accent-t);text-align:center;padding:calc(10px + env(safe-area-inset-top)) 10px 10px;font-weight:600}
+@media print{.cab,.pie,.etapas{display:none}}
+</style>
+<style>:root{--ik-accent:#24466e}</style>
+<style>
+/* ===== Kit común: ayuda para instalar y aviso amarillo ===== */
+.ik-bg{position:fixed;inset:0;z-index:9999;background:rgba(10,15,25,.55);display:flex;align-items:flex-end;justify-content:center;padding:0}
+@media (min-width:640px){.ik-bg{align-items:center;padding:20px}}
+.ik-sheet{position:relative;background:#fff;color:#1b2430;width:100%;max-width:520px;max-height:88vh;overflow:auto;border-radius:22px 22px 0 0;padding:22px 20px calc(18px + env(safe-area-inset-bottom));font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:left;box-shadow:0 -10px 40px rgba(0,0,0,.25)}
+@media (min-width:640px){.ik-sheet{border-radius:22px}}
+.ik-sheet h2{margin:0;font-size:20px;line-height:1.2}
+.ik-sheet p{margin:12px 0 0}
+.ik-head{display:flex;align-items:center;gap:12px;padding-right:40px}
+.ik-head img{width:56px;height:56px;border-radius:13px;flex:none}
+.ik-muted{color:#5b6573;font-size:14px}
+.ik-nota{background:#eef3fa;border-radius:12px;padding:8px 12px;font-size:14px}
+.ik-steps{margin:12px 0 0;padding:0;list-style:none;counter-reset:ik}
+.ik-steps li{counter-increment:ik;position:relative;padding:8px 0 8px 40px;border-top:1px solid #e8ecf1}
+.ik-steps li:first-child{border-top:0}
+.ik-steps li::before{content:counter(ik);position:absolute;left:0;top:7px;width:28px;height:28px;border-radius:50%;background:var(--ik-accent,#1d5fc4);color:#fff;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center}
+.ik-ic{width:20px;height:20px;vertical-align:-4px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;color:var(--ik-accent,#1d5fc4)}
+.ik-ic circle{fill:currentColor}
+.ik-kbd{display:inline-block;border:1px solid #c9d1db;border-bottom-width:2px;border-radius:6px;padding:0 6px;font-weight:600;font-size:14px}
+.ik-nav{margin-top:16px}
+.ik-btn{appearance:none;border:0;border-radius:12px;min-height:44px;padding:10px 16px;font:inherit;font-weight:700;background:var(--ik-accent,#1d5fc4);color:#fff;cursor:pointer}
+.ik-nav .ik-btn{width:100%}
+.ik-ghost{background:#eef3fa;color:var(--ik-accent,#1d5fc4);min-height:36px;padding:6px 12px;font-size:14px;margin-top:6px}
+.ik-btn:focus-visible,.ik-x:focus-visible,.ik-bx:focus-visible{outline:3px solid #ffbf47;outline-offset:2px}
+.ik-btn:disabled{opacity:.6}
+.ik-x{position:absolute;top:12px;right:12px;width:44px;height:44px;border:0;border-radius:50%;background:#eef1f5;color:#1b2430;font-size:18px;cursor:pointer}
+.ik-banner{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));z-index:9000;width:calc(100% - 24px);max-width:520px;display:flex;align-items:center;gap:10px;background:#ffe066;color:#2b2100;border:1.5px solid #e6bf2e;border-radius:14px;padding:8px 4px 8px 10px;box-shadow:0 8px 24px -8px rgba(0,0,0,.35);font:14px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:left}
+.ik-banner img{width:36px;height:36px;border-radius:9px;flex:none}
+.ik-banner div{flex:1;min-width:0}
+.ik-banner b{display:block;font-size:15px}
+.ik-banner .ik-btn{background:#2b2100;color:#ffe066;min-height:44px;padding:8px 12px;font-size:14px}
+.ik-bx{flex:none;width:44px;height:44px;border:0;background:none;color:#5c4a00;font-size:22px;cursor:pointer}
+@media (prefers-color-scheme:dark){:root:not([data-tema="claro"]) .ik-sheet{background:#1c2430;color:#e8edf3}:root:not([data-tema="claro"]) .ik-muted{color:#a9b4c2}:root:not([data-tema="claro"]) .ik-nota{background:#26313f}:root:not([data-tema="claro"]) .ik-steps li{border-color:#2d3846}:root:not([data-tema="claro"]) .ik-x{background:#2a3442;color:#e8edf3}:root:not([data-tema="claro"]) .ik-ghost{background:#26313f}:root:not([data-tema="claro"]) .ik-kbd{border-color:#4a5666}}
+:root[data-tema="oscuro"] .ik-sheet{background:#1c2430;color:#e8edf3}:root[data-tema="oscuro"] .ik-muted{color:#a9b4c2}:root[data-tema="oscuro"] .ik-nota{background:#26313f}:root[data-tema="oscuro"] .ik-steps li{border-color:#2d3846}:root[data-tema="oscuro"] .ik-x{background:#2a3442;color:#e8edf3}:root[data-tema="oscuro"] .ik-ghost{background:#26313f}:root[data-tema="oscuro"] .ik-kbd{border-color:#4a5666}
+@media (prefers-reduced-motion:no-preference){.ik-sheet{animation:ik-up .22s ease-out}@keyframes ik-up{from{transform:translateY(30px);opacity:0}}}
+</style>
+<script>
+/* ===== Idioma: por ahora la app está solo en español (el kit común usa tr() y EN) ===== */
+const EN=false,tr=(es,en)=>es;
+document.documentElement.lang='es';
+</script>
+<script>
+/* ===== Kit común de las apps de indalo-apps (copiado de la Tabla periódica) =====
+   Ayuda para instalar según el móvil, aviso para instalar y búsqueda de versión.
+   Uso: IK.init({nombre, clave, version, onBuscar, esInicio})                        */
+const IK = (function(){
+  const UA = navigator.userAgent;
+  const IS_IPAD = /iPad/.test(UA) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const IS_IOS = /iPhone|iPad|iPod/.test(UA) || IS_IPAD;
+  const IS_ANDROID = /Android/.test(UA);
+  const IN_APP = /FBAN|FBAV|Instagram|WhatsApp|Line\/|; wv\)|GSA\//.test(UA);
+  const IOS_OTHER = IS_IOS && /CriOS|FxiOS|EdgiOS/.test(UA);
+  const EN_WEB = /\.github\.io$/.test(location.hostname) || location.hostname === "localhost";
+  let cfg = {nombre: document.title, clave: "app", version: "dev"};
+  let deferred = null;
+  const st = {
+    get(k, d){ try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch(e){ return d; } },
+    set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+  };
+  // Versión de iOS: Safari 26 deja fija la del sistema en 18_x, así que se usa «Version/NN» cuando está
+  function iosVersion(){
+    const sv = UA.match(/Version\/(\d+)(?:\.(\d+))?.*Safari/);
+    if (sv && !IOS_OTHER) return [+sv[1], +(sv[2] || 0)];
+    const os = UA.match(/OS (\d+)_(\d+)/); return os ? [+os[1], +os[2]] : [0, 0];
+  }
+  function instalada(){ try { return matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; } catch(e){ return false; } }
+  const SHARE = '<svg class="ik-ic" viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
+  const DOTS = '<svg class="ik-ic" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>';
+  const MENU3 = '<svg class="ik-ic" viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h10"/></svg>';
+  const HDOTS = '<svg class="ik-ic" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>';
+  const PLUS = '<svg class="ik-ic" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/></svg>';
+
+  function pasos(){
+    const n = cfg.nombre;
+    if (IN_APP) return tr(`<p>Has abierto el enlace dentro de otra app. Para instalarla, ábrela primero en el navegador:</p>
+      <ol class="ik-steps"><li>Toca el menú ${DOTS} o el botón ${SHARE} de esta pantalla.</li>
+      <li>Elige <b>«Abrir en ${IS_IOS ? "Safari" : "Chrome"}»</b> (o «Abrir en el navegador»).</li>
+      <li>Allí, vuelve a <b>Ajustes → Cómo añadirla a la pantalla de inicio</b>.</li></ol>`,
+      `<p>You opened the link inside another app. To install it, first open it in the browser:</p>
+      <ol class="ik-steps"><li>Tap the ${DOTS} menu or the ${SHARE} button on this screen.</li>
+      <li>Choose <b>“Open in ${IS_IOS ? "Safari" : "Chrome"}”</b> (or “Open in browser”).</li>
+      <li>There, go back to <b>Settings → How to add it to the Home Screen</b>.</li></ol>`);
+    if (IS_IOS){
+      const [maj, min] = iosVersion(), dev = IS_IPAD ? "iPad" : "iPhone";
+      const ver = maj ? tr(`<p class="ik-nota">Tu ${dev} tiene <b>iOS ${maj}${min ? "." + min : ""}</b>. Estos son los pasos para esa versión.</p>`,
+        `<p class="ik-nota">Your ${dev} has <b>iOS ${maj}${min ? "." + min : ""}</b>. These are the steps for that version.</p>`) : "";
+      const fin = tr(`<li>Si aparece <b>«Abrir como app web»</b>, déjalo activado y pulsa <span class="ik-kbd">Añadir</span> (arriba a la derecha).</li>
+        <li>Listo: el icono <b>${n}</b> aparecerá en tu pantalla de inicio. Ábrela siempre desde ahí.</li>`,
+        `<li>If you see <b>“Open as Web App”</b>, leave it on and tap <span class="ik-kbd">Add</span> (top right).</li>
+        <li>Done: the <b>${n}</b> icon will appear on your Home Screen. Always open it from there.</li>`);
+      const ADD = tr("«Añadir a pantalla de inicio»", "“Add to Home Screen”");
+      if (maj && (maj < 16 || (maj === 16 && min < 4)) && IOS_OTHER)
+        return ver + tr(`<p>En esta versión de iOS solo se puede instalar desde <b>Safari</b>:</p>`, `<p>On this iOS version it can only be installed from <b>Safari</b>:</p>`) +
+          `<ol class="ik-steps"><li>${tr("Copia el enlace y ábrelo en <b>Safari</b>.", "Copy the link and open it in <b>Safari</b>.")} <button class="ik-btn ik-ghost" data-ik="copiar">${tr("Copiar enlace", "Copy link")}</button></li>
+          <li>${tr(`Toca el botón <b>Compartir</b> ${SHARE} de la barra de abajo.`, `Tap the <b>Share</b> button ${SHARE} in the bottom bar.`)}</li>
+          <li>${tr("Elige", "Choose")} <b>${ADD}</b> ${PLUS}.</li>${fin}</ol>`;
+      if (IOS_OTHER)
+        return ver + `<p>${tr("Desde este navegador (o desde Safari):", "From this browser (or from Safari):")}</p>
+          <ol class="ik-steps"><li>${tr(`Toca el botón <b>Compartir</b> ${SHARE}, en la barra de direcciones (arriba a la derecha) o en el menú del navegador.`, `Tap the <b>Share</b> button ${SHARE}, in the address bar (top right) or in the browser menu.`)}</li>
+          <li>${tr("Elige", "Choose")} <b>${ADD}</b> ${PLUS}. ${tr("Si no está, toca <b>«Más»</b> o baja en la lista.", "If it isn't there, tap <b>“More”</b> or scroll down the list.")}</li>${fin}</ol>`;
+      if (maj >= 27 && !IS_IPAD)
+        return ver + `<ol class="ik-steps">
+          <li>${tr(`Toca el botón ${MENU3} de tres rayas que está a la izquierda, dentro de la barra de la dirección (abajo).`, `Tap the three-line button ${MENU3} on the left, inside the address bar (at the bottom).`)}</li>
+          <li>${tr(`Toca <b>«Compartir»</b> ${SHARE}.`, `Tap <b>“Share”</b> ${SHARE}.`)}</li>
+          <li>${tr("Toca <b>«Ver más»</b> si hace falta, baja en la lista y elige", "Tap <b>“View More”</b> if needed, scroll down and choose")} <b>${ADD}</b> ${PLUS}.</li>${fin}</ol>`;
+      if (maj >= 26)
+        return ver + `<ol class="ik-steps">
+          <li>${tr(`Toca el botón ${HDOTS} que está a la derecha de la barra de la dirección${IS_IPAD ? " (arriba)" : " (abajo)"}.`, `Tap the ${HDOTS} button to the right of the address bar${IS_IPAD ? " (at the top)" : " (at the bottom)"}.`)}</li>
+          <li>${tr(`Toca <b>«Compartir»</b> ${SHARE}.`, `Tap <b>“Share”</b> ${SHARE}.`)}</li>
+          <li>${tr("Toca <b>«Ver más»</b> si hace falta, baja en la lista y elige", "Tap <b>“View More”</b> if needed, scroll down and choose")} <b>${ADD}</b> ${PLUS}.</li>${fin}</ol>`;
+      return ver + `<ol class="ik-steps">
+        <li>${tr(`Toca el botón <b>Compartir</b> ${SHARE}${IS_IPAD ? ", arriba a la derecha." : ", en el centro de la barra de abajo. Si no ves la barra, desliza un poco la página hacia arriba."}`, `Tap the <b>Share</b> button ${SHARE}${IS_IPAD ? ", at the top right." : ", in the middle of the bottom bar. If you can't see the bar, scroll the page up a little."}`)}</li>
+        <li>${tr("Baja en la lista y elige", "Scroll down the list and choose")} <b>${ADD}</b> ${PLUS}.</li>${fin}</ol>`;
+    }
+    if (IS_ANDROID) return tr(`<p>En el móvil o la tablet Android, con Chrome:</p>
+      <ol class="ik-steps"><li>Toca el menú ${DOTS} (arriba a la derecha).</li>
+      <li>Elige <b>«Añadir a pantalla de inicio»</b> o <b>«Instalar aplicación»</b>.</li>
+      <li>Pulsa <span class="ik-kbd">Instalar</span>. El icono aparecerá en tu pantalla de inicio.</li></ol>`,
+      `<p>On an Android phone or tablet, with Chrome:</p>
+      <ol class="ik-steps"><li>Tap the ${DOTS} menu (top right).</li>
+      <li>Choose <b>“Add to Home screen”</b> or <b>“Install app”</b>.</li>
+      <li>Tap <span class="ik-kbd">Install</span>. The icon will appear on your Home screen.</li></ol>`);
+    return tr(`<p>Está pensada para el móvil o la tablet: abre este mismo enlace allí y sigue los pasos que salen.</p>
+      <ol class="ik-steps"><li>En el ordenador también se puede instalar con Chrome o Edge: busca el icono de instalar ${PLUS} a la derecha de la barra de direcciones.</li></ol>`,
+      `<p>It is designed for phones and tablets: open this same link there and follow the steps shown.</p>
+      <ol class="ik-steps"><li>On a computer you can also install it with Chrome or Edge: look for the install icon ${PLUS} at the right of the address bar.</li></ol>`);
+  }
+
+  function cerrar(){ const s = document.getElementById("ik-sheet"); if (s) s.remove(); }
+  function abrir(html, etiqueta){
+    cerrar();
+    const s = document.createElement("div");
+    s.id = "ik-sheet"; s.className = "ik-bg";
+    s.innerHTML = `<div class="ik-sheet" role="dialog" aria-modal="true" aria-label="${etiqueta}"><button class="ik-x" data-ik="cerrar" aria-label="${tr("Cerrar","Close")}">✕</button>${html}</div>`;
+    s.addEventListener("click", ev => {
+      if (ev.target === s || ev.target.closest('[data-ik="cerrar"]')) { cerrar(); return; }
+      const b = ev.target.closest("[data-ik]"); if (!b) return;
+      if (b.dataset.ik === "ya") instalarYa();
+      if (b.dataset.ik === "copiar"){
+        const u = location.origin + location.pathname;
+        (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => { b.textContent = tr("✓ Enlace copiado", "✓ Link copied"); }).catch(() => { b.textContent = u; });
+      }
+    });
+    document.body.appendChild(s);
+    const x = s.querySelector(".ik-x"); if (x) x.focus();
+  }
+  async function instalarYa(){
+    if (!deferred) return;
+    deferred.prompt(); try { await deferred.userChoice; } catch(e){}
+    deferred = null; cerrar();
+  }
+  function abrirInstalar(){
+    if (instalada()){ abrir(tr(`<h2>Ya está instalada</h2><p>✓ Ya la estás usando como app instalada. Ábrela siempre desde su icono.</p><div class="ik-nav"><button class="ik-btn" data-ik="cerrar">Entendido</button></div>`,
+      `<h2>Already installed</h2><p>✓ You are already using it as an installed app. Always open it from its icon.</p><div class="ik-nav"><button class="ik-btn" data-ik="cerrar">Got it</button></div>`), tr("Instalar", "Install")); return; }
+    if (deferred && !IS_IOS && !IN_APP){ instalarYa(); return; }
+    abrir(`<div class="ik-head"><img src="icon-192.png" alt=""><div><h2>${tr("Instalar la app", "Install the app")}</h2><span class="ik-muted">${tr("Gratis, sin tienda y sin registrarse", "Free, no app store, no sign-up")}</span></div></div>
+      ${pasos()}
+      <p class="ik-muted">${tr("Una vez instalada se abre a pantalla completa, funciona sin conexión y se actualiza sola.", "Once installed it opens full screen, works offline and updates itself.")}</p>
+      <div class="ik-nav">${deferred ? `<button class="ik-btn" data-ik="ya">${tr("Instalar ahora", "Install now")}</button>` : `<button class="ik-btn" data-ik="cerrar">${tr("Entendido", "Got it")}</button>`}</div>`, tr("Instalar en el móvil", "Install on your phone"));
+  }
+
+  // El aviso amarillo va fijo abajo: la página deja su alto libre al final para que no tape nada (v2.15)
+  let roAviso = null;
+  function sitioAviso(b){
+    const poner = () => document.documentElement.style.setProperty("--ik-alto", b && b.isConnected ? (b.offsetHeight + 24) + "px" : "0px");
+    if (roAviso) { roAviso.disconnect(); roAviso = null; }
+    if (b && window.ResizeObserver) { roAviso = new ResizeObserver(poner); roAviso.observe(b); }
+    poner();
+  }
+  // Aviso amarillo «Instálala en tu móvil» (solo en móvil o tablet, si no está instalada y no se ha cerrado)
+  function pintarAviso(){
+    const viejo = document.getElementById("ik-banner");
+    const toca = !instalada() && !st.get(cfg.clave + "-install-hide", 0) && (IS_IOS || IS_ANDROID || deferred)
+      && (!cfg.esInicio || cfg.esInicio());
+    if (!toca){ if (viejo) viejo.remove(); sitioAviso(null); return; }
+    if (viejo) return;
+    const b = document.createElement("div");
+    b.id = "ik-banner"; b.className = "ik-banner"; b.setAttribute("role", "region"); b.setAttribute("aria-label", tr("Instalar la app", "Install the app"));
+    b.innerHTML = `<img src="icon-192.png" alt=""><div><b>📲 ${tr("Instálala en tu", "Install it on your")} ${IS_IPAD ? "iPad" : tr("móvil", "phone")}</b>${tr("Tenla en la pantalla de inicio, como una app.", "Keep it on your Home Screen, like an app.")}</div>
+      <button class="ik-btn" data-b="ver">${deferred && !IS_IOS ? tr("Instalar", "Install") : tr("Ver cómo", "Show me how")}</button><button class="ik-bx" data-b="x" aria-label="${tr("No mostrar más", "Don't show again")}">×</button>`;
+    b.addEventListener("click", ev => {
+      const t = ev.target.closest("[data-b]"); if (!t) return;
+      if (t.dataset.b === "ver") abrirInstalar();
+      else { st.set(cfg.clave + "-install-hide", 1); b.remove(); sitioAviso(null); }
+    });
+    document.body.appendChild(b); sitioAviso(b);
+  }
+
+  // Comprueba la versión publicada leyendo el <meta name="app-version"> de la página
+  const verCmp = (a, b) => { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number);
+    for (let i = 0; i < 3; i++){ const d = (x[i] || 0) - (y[i] || 0); if (d) return d; } return 0; };
+  async function versionPublicada(){
+    if (!EN_WEB) return null;
+    try {
+      const txt = await (await fetch(location.pathname + "?v=" + Date.now(), {cache: "no-store"})).text();
+      const m = txt.match(/name="app-version" content="([^"]+)"/);
+      return m ? m[1] : null;
+    } catch(e){ return null; }
+  }
+  // Botón «Buscar actualizaciones»: escribe el resultado en el elemento msg
+  async function buscar(boton, msg){
+    if (boton) boton.disabled = true;
+    if (msg) msg.textContent = tr("Comprobando…", "Checking…");
+    const v = await versionPublicada();
+    if (boton) boton.disabled = false;
+    if (!msg) return v;
+    if (!EN_WEB) msg.textContent = tr("Solo se puede comprobar en la app publicada.", "This can only be checked in the published app.");
+    else if (v == null) msg.textContent = tr("No se ha podido comprobar. ¿Tienes conexión a internet?", "Couldn't check. Are you connected to the internet?");
+    else if (verCmp(v, cfg.version) > 0){ msg.textContent = tr(`Hay una versión nueva (${v}). Se instalará en cuanto cierres esta ventana.`, `There is a new version (${v}). It will be installed as soon as you close this window.`); if (cfg.onNueva) cfg.onNueva(v); }
+    else msg.textContent = tr(`✓ Tienes la última versión (${cfg.version}).`, `✓ You have the latest version (${cfg.version}).`);
+    return v;
+  }
+
+  function init(c){
+    Object.assign(cfg, c);
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && document.getElementById("ik-sheet")) cerrar(); });
+    addEventListener("beforeinstallprompt", ev => { ev.preventDefault(); deferred = ev; pintarAviso(); });
+    addEventListener("appinstalled", () => { deferred = null; st.set(cfg.clave + "-install-hide", 1); pintarAviso(); cerrar(); });
+    let pend = false;
+    if (cfg.esInicio) new MutationObserver(() => { if (pend) return; pend = true; setTimeout(() => { pend = false; pintarAviso(); }, 250); }).observe(document.body, {subtree: true, attributes: true, attributeFilter: ["class", "hidden"]});
+    setTimeout(pintarAviso, 1200);
+    // Enlace directo a las instrucciones: …/?instalar
+    if (/[?&]instalar\b/.test(location.search)){ history.replaceState(history.state, "", location.pathname); if (!instalada()) setTimeout(abrirInstalar, 500); }
+  }
+  return {init, abrirInstalar, buscar, versionPublicada, verCmp, instalada, EN_WEB};
+})();
+</script>
+</head>
+<body>
+<a class="saltar" href="#principal">Saltar al contenido</a>
+<header class="cab" id="cab">
+ <button class="volver" id="volver" hidden><span aria-hidden="true">‹</span> <span id="volver-t">Inicio</span><span class="sr-only" id="volver-sr"></span></button>
+ <a class="marca" id="marca" href="#inicio" aria-label="Estrellas, inicio"><svg viewBox="-12 -12 24 24" aria-hidden="true"><use href="#ic-estrella"/></svg><span>Estrellas</span></a>
+ <span class="hueco"></span>
+ <button class="redondo" id="btn-ajustes" aria-label="Ajustes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 12h4M12 12h8M4 17h12M20 17h0"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="17" r="2"/></svg></button>
+</header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <g id="ic-estrella" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M0-10 2.9-4 9.5-3.1 4.8 1.5 5.9 8.1 0 5 -5.9 8.1 -4.8 1.5 -9.5-3.1 -2.9-4Z"/><circle r="2.6"/></g>
+</defs></svg>
+<main id="principal" tabindex="-1"></main>
+<footer class="pie"><button class="enlace" id="btn-version">Ajustes · Versión</button></footer>
+
+<div class="dlg" id="dlg-ajustes" hidden role="dialog" aria-modal="true" aria-labelledby="aj-tit">
+ <div class="hoja">
+  <button class="x" id="aj-x" aria-label="Cerrar">✕</button>
+  <h2 id="aj-tit">Ajustes</h2>
+  <div class="grupo"><h3>Apariencia</h3>
+   <p>Tamaño de letra</p><div class="ops" data-op="letra" role="group" aria-label="Tamaño de letra"><button data-val="normal">Normal</button><button data-val="grande">Grande</button><button data-val="muy-grande">Muy grande</button></div>
+   <p class="mt">Tema</p><div class="ops" data-op="tema" role="group" aria-label="Tema"><button data-val="auto">Automático</button><button data-val="claro">Claro</button><button data-val="oscuro">Oscuro</button></div></div>
+  <div class="grupo"><h3>Instalar en el móvil</h3>
+   <div class="ops"><button id="aj-instalar">📲 Cómo añadirla a la pantalla de inicio</button></div></div>
+  <div class="grupo"><h3>Acerca de</h3>
+   <div class="acerca"><img src="icon-192.png" alt=""><div><b>Estrellas</b><br><span class="muted">Estrellas islámicas con regla y compás</span><br><span class="muted">Versión <span id="aj-ver"></span></span></div></div>
+   <p class="mt">Creada por <b>Carlos Moreno Otto</b>.</p>
+   <p class="muted">© 2026 Carlos Moreno Otto. Todos los derechos reservados. Uso personal y educativo gratuito.</p>
+   <div class="ops mt"><button id="aj-contacto">✉️ Contacto y sugerencias</button><button id="aj-privacidad">🔒 Privacidad</button></div></div>
+  <div class="grupo"><h3>El libro</h3>
+   <p>Los siete dibujos y el orden de sus pasos siguen el libro de <b>Eric Broug</b>:</p>
+   <ul class="libros"><li><i>Draw Islamic Geometric Star Patterns</i> («Dibuja estrellas geométricas islámicas»). Edición del autor, 2014 (edición revisada de 2015).</li></ul>
+   <p class="muted">Los dibujos y los textos de la app están rehechos a partir de las construcciones del libro; no se ha copiado ninguna imagen. Para saber más, la School of Islamic Geometric Design de Eric Broug (sigd.org) tiene plantillas, cursos y otros libros suyos.</p></div>
+  <div class="grupo"><h3>Aviso</h3>
+   <p>Esta app es una ayuda para practicar el dibujo geométrico y puede contener errores. En caso de error o duda, la fuente fiable es el libro <i>Draw Islamic Geometric Star Patterns</i>, de Eric Broug.</p></div>
+  <div class="grupo"><h3>Versión</h3>
+   <p>Versión <b id="aj-ver2"></b>. Se actualiza sola cuando hay una versión nueva.</p>
+   <div class="ops"><button id="aj-buscar">🔄 Buscar actualizaciones</button><button id="aj-novedades">Ver novedades</button></div>
+   <p class="muted mt" id="aj-upd-msg" role="status" aria-live="polite"></p></div>
+  <button class="listo" id="aj-cerrar">Listo</button>
+ </div>
+</div>
+<div class="dlg" id="dlg-privacidad" hidden role="dialog" aria-modal="true" aria-labelledby="priv-tit">
+ <div class="hoja">
+  <button class="x" id="priv-x" aria-label="Cerrar">✕</button>
+  <h2 id="priv-tit">Privacidad</h2>
+  <p>Estrellas <b>no recoge ningún dato personal</b>. No hay cuentas, ni anuncios, ni compras, ni estadísticas de uso, ni rastreo.</p>
+  <p>Lo que coloreas, el paso en que vas y tus ajustes se guardan <b>solo en este dispositivo</b> (en el almacenamiento del navegador) y no se envían a nadie. Si borras los datos del navegador o desinstalas la app, se borran también.</p>
+  <p class="muted">La app, con sus tipos de letra, se descarga de GitHub Pages (GitHub, Inc.), que como cualquier servidor web recibe la dirección IP al abrirla. Después funciona sin conexión.</p>
+  <button class="listo" id="priv-cerrar">Volver a Ajustes</button>
+ </div>
+</div>
+<div class="dlg" id="dlg-novedades" hidden role="dialog" aria-modal="true" aria-labelledby="nov-titulo">
+ <div class="hoja">
+  <button class="x" id="nov-x" aria-label="Cerrar">✕</button>
+  <h2 id="nov-titulo">Novedades</h2>
+  <div id="nov-lista" aria-live="polite"></div>
+  <button class="listo" id="nov-cerrar">Entendido</button>
+ </div>
+</div>
+<div class="barra-act" id="barra-act" hidden role="status">Actualizando a la versión nueva…</div>
+<p class="sr-only" id="anuncio" aria-live="polite"></p>
+<script>
+/* ===== Geometría de las estrellas (Estrellas · © 2026 Carlos Moreno Otto) =====
+   Todo se calcula con regla y compás: cada punto es el corte de dos líneas o de una línea y una circunferencia,
+   como en el libro de Eric Broug. Coordenadas matemáticas (y hacia arriba), circunferencia de partida de radio 1.
+   Sirve en la página y en node (pruebas).                                                                        */
+const GEO = (function () {
+  const R = Math.PI / 180, EPS = 1e-9;
+  const P = (x, y) => ({ x, y });
+  const pol = (r, a) => P(r * Math.cos(a * R), r * Math.sin(a * R));
+  const cp = a => pol(1, a);                       // punto de la circunferencia de partida
+  const sub = (a, b) => P(a.x - b.x, a.y - b.y), add = (a, b) => P(a.x + b.x, a.y + b.y), mul = (a, k) => P(a.x * k, a.y * k);
+  const dot = (a, b) => a.x * b.x + a.y * b.y, crs = (a, b) => a.x * b.y - a.y * b.x;
+  const len = a => Math.hypot(a.x, a.y), dist = (a, b) => len(sub(a, b));
+  const rotP = (p, a) => { const c = Math.cos(a * R), s = Math.sin(a * R); return P(p.x * c - p.y * s, p.x * s + p.y * c); };
+  const espP = (p, a) => { const c = Math.cos(2 * a * R), s = Math.sin(2 * a * R); return P(p.x * c + p.y * s, p.x * s - p.y * c); }; // espejo en la recta por el centro de ángulo a
+  // Elementos: segmento {t:'l',a,b}, circunferencia {t:'c',c,r}, poligonal {t:'p',v:[…],z:cerrada}
+  const seg = (a, b) => ({ t: 'l', a, b });
+  const circ = (c, r) => ({ t: 'c', c, r });
+  const poli = (v, z) => ({ t: 'p', v, z: !!z });
+  const mapE = (e, f) => e.t === 'l' ? seg(f(e.a), f(e.b)) : e.t === 'c' ? circ(f(e.c), e.r) : poli(e.v.map(f), e.z);
+  const rotE = (e, a) => mapE(e, p => rotP(p, a));
+  const espE = (e, a) => mapE(e, p => espP(p, a));
+  const giros = (els, n, paso, desde) => { const o = []; for (let k = desde || 0; k < n; k++) for (const e of [].concat(els)) o.push(rotE(e, k * paso)); return o; };
+  // Recta por el punto p con dirección d (grados), a una distancia «off» del centro (normal = d+90)
+  const recta = (d, off, L) => { L = L || 1.2; const n = pol(off, d + 90), u = pol(L, d); return seg(add(n, mul(u, -1)), add(n, u)); };
+  // Corte de dos rectas (infinitas)
+  function X(l1, l2) {
+    const r = sub(l1.b, l1.a), s = sub(l2.b, l2.a), d = crs(r, s);
+    if (Math.abs(d) < EPS) throw new Error('rectas paralelas');
+    const t = crs(sub(l2.a, l1.a), s) / d; return add(l1.a, mul(r, t));
+  }
+  // Cortes de una recta con una circunferencia
+  function XC(l, c) {
+    const d = sub(l.b, l.a), f = sub(l.a, c.c), A = dot(d, d), B = 2 * dot(f, d), C = dot(f, f) - c.r * c.r, D = B * B - 4 * A * C;
+    if (D < -EPS) return []; const q = Math.sqrt(Math.max(0, D));
+    return [(-B - q) / (2 * A), (-B + q) / (2 * A)].map(t => add(l.a, mul(d, t)));
+  }
+  // Cortes de dos circunferencias
+  function CC(c1, c2) {
+    const d = dist(c1.c, c2.c), a = (c1.r * c1.r - c2.r * c2.r + d * d) / (2 * d), h = Math.sqrt(Math.max(0, c1.r * c1.r - a * a));
+    const m = add(c1.c, mul(sub(c2.c, c1.c), a / d)), u = mul(P(-(c2.c.y - c1.c.y), c2.c.x - c1.c.x), h / d);
+    return [add(m, u), sub(m, u)];
+  }
+  const cerca = (pts, q) => pts.reduce((m, p) => dist(p, q) < dist(m, q) ? p : m);
+  // Desde p en la dirección u, el primer corte con alguno de los segmentos (t > 0)
+  function rayo(p, u, segs) {
+    let mejor = null;
+    for (const s of segs) {
+      const r = sub(s.b, s.a), d = crs(u, r); if (Math.abs(d) < EPS) continue;
+      const w = sub(s.a, p), t = crs(w, r) / d, v = crs(w, u) / d;
+      if (t > 1e-7 && v > -1e-9 && v < 1 + 1e-9 && (!mejor || t < mejor.t)) mejor = { t, q: add(p, mul(u, t)) };
+    }
+    return mejor && mejor.q;
+  }
+  // De todos los cruces entre los segmentos de A y los de B, el más cercano al punto aproximado q
+  // (q solo sirve para elegir el cruce que señala el libro; el punto que se devuelve es exacto)
+  function cruce(A, B, q) {
+    let mejor = null;
+    const enS = (s, p) => { const r = sub(s.b, s.a), t = dot(sub(p, s.a), r) / dot(r, r); return t > -1e-7 && t < 1 + 1e-7; };
+    for (const a of A) for (const b of B) {
+      let p; if (a.t === 'c' && b.t === 'c') { for (const x of CC(a, b)) if (!mejor || dist(x, q) < dist(mejor, q)) mejor = x; continue; }
+      if (a.t === 'c' || b.t === 'c') { const c = a.t === 'c' ? a : b, l = a.t === 'c' ? b : a; for (const x of XC(l, c)) if (enS(l, x) && (!mejor || dist(x, q) < dist(mejor, q))) mejor = x; continue; }
+      try { p = X(a, b); } catch (e) { continue; }
+      if (enS(a, p) && enS(b, p) && (!mejor || dist(p, q) < dist(mejor, q))) mejor = p;
+    }
+    if (!mejor || dist(mejor, q) > 0.05) throw new Error('No encuentro el cruce cerca de ' + q.x.toFixed(3) + ',' + q.y.toFixed(3));
+    return mejor;
+  }
+  // Diámetros de la división en n partes (con un poco de salida fuera de la circunferencia)
+  const diametros = (n, a0) => { const o = []; for (let k = 0; k < n / 2; k++) { const a = a0 + k * 360 / n; o.push(seg(pol(1.1, a), pol(1.1, a + 180))); } return o; };
+  const cadena = (pts, z) => { const o = []; for (let i = 0; i < pts.length - (z ? 0 : 1); i++) o.push(seg(pts[i], pts[(i + 1) % pts.length])); return o; };
+
+  return { R, P, pol, cp, sub, add, mul, dot, crs, len, dist, rotP, espP, seg, circ, poli, rotE, espE, mapE, giros, recta, X, XC, CC, cerca, rayo, cruce, diametros, cadena };
+})();
+if (typeof module !== 'undefined') module.exports = GEO;
+/* Tramos que se repasan con rotulador en las estrellas 6 y 7, sacados de las figuras del libro y ajustados a los cruces
+   exactos de las líneas de construcción (la prueba de geometría comprueba que cada extremo es un cruce).
+   En Fez se guarda un sexto del dibujo y se gira 60° cinco veces. Coordenadas con la circunferencia de radio 1. */
+const TRAZOS = {
+  hasan10: [[0.601492, 0.403174, 0.565826, 0.565826], [0.54151, 0.676719, 0.5, 0.866025], [0.565826, 0.565826, 0.54151, 0.676719], [0.048413, 0.722494, 0.5, 0.866025], [0.152252, 0.127285, 0.087229, 0.5], [0.081993, 0.530011, 0.048413, 0.722494], [0.087229, 0.5, 0.081993, 0.530011], [0.158494, 0.091506, 0.152252, 0.127285], [0.649905, -0.31932, 0.520726, -0.211325], [0.476627, -0.174458, 0.158493, 0.091506], [0.520726, -0.211325, 0.476627, -0.174458], [-0.0, 0.183013, 0.601492, 0.403174]],
+  fez: {
+    14: [[-0.879165, 0.394337, -0.433013, 0.651924], [-0.348076, 0.700962, 0.098076, 0.958548], [-0.673394, 0.51314, -0.602886, 0.553848]],
+    15: [[-0.098076, 0.75833, -0.316987, 0.816987], [-0.607695, 0.464102, -0.549038, 0.683013], [-0.098076, 0.562178, -0.098076, 0.75833], [-0.437822, 0.366025, -0.607695, 0.464102]],
+    16: [[-0.330127, 0.767949, -0.316987, 0.816987], [-0.5, 0.669873, -0.549038, 0.683013], [-0.366025, 0.437822, -0.5, 0.669873], [-0.196152, 0.535898, -0.330127, 0.767949]],
+    17: [[-0.42265, 0.42265, -0.348076, 0.700962], [-0.1547, 0.57735, -0.433013, 0.651924], [-0.154701, 0.57735, -0.0, 0.732051], [-0.633975, 0.366026, -0.42265, 0.42265]],
+    18: [[-0.490381, 0.169873, -0.437822, 0.366025], [0.098076, 0.509619, -0.098076, 0.562178], [-0.339746, 0.392305, -0.196152, 0.535898], [-0.366025, 0.437822, -0.169873, 0.490381], [-0.098076, 0.509619, 0.098076, 0.562178]],
+    19: [[-0.098076, 0.098076, -0.098076, 0.509619], [-0.035898, 0.133975, -0.392305, 0.339746], [-0.133975, 0.035898, -0.339746, 0.392305], [0.035898, 0.133975, -0.169873, 0.490381], [-0.098076, 0.366025, -0.098076, 0.418584], [-0.267949, 0.267949, -0.313466, 0.294229], [-0.098076, 0.366025, -0.124356, 0.411543], [-0.267949, 0.267949, -0.294229, 0.313466]],
+  }
+};
+if (typeof module !== 'undefined') module.exports = TRAZOS;
+/* ===== Las siete estrellas del libro de Eric Broug, paso a paso =====
+   Cada paso: txt (qué hacer), cons (líneas de construcción, a lápiz), tinta (líneas del dibujo, a rotulador),
+   cuadros (cruces importantes), compas (dónde pinchar el compás). Los textos son propios; la construcción sigue el libro. */
+const PATRONES = (function () {
+  const G = GEO, { P, pol, cp, seg, circ, poli, giros, recta, X, XC, cerca, rayo, cruce, diametros, cadena, rotE, rotP, espP, mapE, dist, add, sub, mul, len } = G;
+  const T = typeof TRAZOS !== 'undefined' ? TRAZOS : require('./trazos.js');
+  const deLista = A => A.map(a => seg(P(a[0], a[1]), P(a[2], a[3])));
+  // Gira n veces y quita los tramos repetidos (los que caen justo en el borde del sector)
+  const girosSin = (els, n, paso) => { const o = []; for (const e of giros(els, n, paso)) if (!o.some(x => (dist(x.a, e.a) < 1e-6 && dist(x.b, e.b) < 1e-6) || (dist(x.a, e.b) < 1e-6 && dist(x.b, e.a) < 1e-6))) o.push(e); return o; };
+  const inicio = (n, a0, extra) => ({ txt: `Traza una circunferencia y divídela en ${n === 10 ? 'diez' : 'doce'} partes iguales con ${n / 2} diámetros.${extra || ''}`, cons: [circ(P(0, 0), 1), ...diametros(n, a0)], inicio: true });
+  const L = [];
+
+  // ---------- 1 · Madrasa al-Mustansiriyya, Bagdad ----------
+  (function () {
+    const p = i => cp(90 - 36 * ((i % 10 + 10) % 10)), l = (i, j) => seg(p(i), p(j));
+    const A = X(l(0, 7), l(9, 3)), B = X(l(9, 3), l(8, 2)), C = X(l(8, 2), l(1, 4)), D = X(l(0, 3), l(7, 1));
+    const pieza = poli([D, p(0), A, B, C]);
+    L.push({ id: 'bagdad', n: 1, nombre: 'Estrella de diez de Bagdad', lugar: 'Madrasa al-Mustansiriyya', ciudad: 'Bagdad, Irak', fecha: '1227-1234', div: 10, giro: 36, dificultad: 1,
+      intro: 'Una estrella de diez puntas hecha con dos estrellas de cinco y una de diez. Es la más sencilla del libro: todo sale de unir puntos de la circunferencia.',
+      pasos: [
+        inicio(10, 90, ' Uno de ellos, vertical.'),
+        { txt: 'Dibuja una estrella de cinco puntas uniendo, de dos en dos, los puntos de la circunferencia que empiezan arriba.', cons: cadena([p(0), p(4), p(8), p(2), p(6)], true) },
+        { txt: 'Dibuja la otra estrella de cinco puntas con los cinco puntos que quedan libres. Esta tiene una punta abajo.', cons: cadena([p(1), p(5), p(9), p(3), p(7)], true) },
+        { txt: 'Dibuja una estrella de diez puntas de un solo trazo: desde un punto de la circunferencia, sáltate dos y une con el tercero. Repite hasta volver al principio.', cons: cadena([0, 3, 6, 9, 2, 5, 8, 1, 4, 7].map(p), true) },
+        { txt: 'Ya están todas las líneas de construcción. Coge el rotulador y repasa los cuatro tramos marcados, fijándote en dónde empieza y acaba cada uno.', tinta: [pieza], cuadros: [A, B, C, D] },
+        { txt: 'Repite esos cuatro tramos nueve veces más, uno en cada décima parte. Lo más cómodo es ir girando el papel.', tinta: giros(pieza, 10, -36, 1) },
+        { fin: true, txt: 'El dibujo está terminado.' }]
+    });
+  })();
+
+  // ---------- 2 · Wikala del sultán Qaytbay, El Cairo ----------
+  (function () {
+    const p = i => cp(90 - 30 * ((i % 12 + 12) % 12)), q = a => pol(1 / Math.sqrt(3), a);
+    const tri = (a, b, c) => cadena([p(a), p(b), p(c)], true);
+    const pares = [90, 30, 150].flatMap(d => [recta(d, 1 / 6, 0.58), recta(d, -1 / 6, 0.58)]);
+    const est = par => { const v = []; for (let i = 0; i < 12; i++) v.push(i % 2 === par ? p(i) : q(90 - 30 * i)); return poli(v, true); };
+    // Trébol: aristas de los triángulos grandes del paso 3 y las paralelas del paso 5
+    const e = (a, b) => seg(cp(a), cp(b));
+    const Aq = q(90), B = X(e(60, 180), recta(90, 1 / 6)), C = X(recta(90, 1 / 6), recta(30, 1 / 6)), D = X(recta(30, 1 / 6), e(120, 240));
+    const brazo = [Aq, B, C, D], trebol = poli([0, 120, 240].flatMap(g => brazo.map(v => rotP(v, g))), true);
+    L.push({ id: 'cairo-qaytbay', n: 2, nombre: 'Estrellas de seis de Qaytbay', lugar: 'Wikala del sultán Qaytbay', ciudad: 'El Cairo, Egipto', fecha: '1496', div: 12, giro: 60, dificultad: 1,
+      intro: 'Dos estrellas de seis puntas, una sobre otra, y dentro dos tréboles entrelazados. Todo sale de triángulos equiláteros.',
+      pasos: [
+        inicio(12, 90, ' Uno de ellos, vertical.'),
+        { txt: 'Dibuja dos triángulos equiláteros dentro de la circunferencia: uno con la punta arriba y otro con la punta abajo.', cons: [...tri(0, 4, 8), ...tri(6, 10, 2)] },
+        { txt: 'Dibuja otros dos triángulos con los puntos que quedan libres: uno con la punta a la derecha y otro a la izquierda.', cons: [...tri(3, 7, 11), ...tri(9, 1, 5)] },
+        { txt: 'Dibuja dos triángulos más pequeños que encajan dentro de los dos últimos. Sus vértices son los cruces marcados.', cons: [...cadena([q(90), q(-30), q(210)], true), ...cadena([q(-90), q(30), q(150)], true)], cuadros: [0, 60, 120, 180, 240, 300].map(a => q(a + 30)) },
+        { txt: 'Dibuja tres parejas de líneas paralelas que pasen por los cruces que forman los dos triángulos pequeños.', cons: pares, cuadros: [0, 60, 120, 180, 240, 300].map(a => pol(1 / 3, a)) },
+        { txt: 'Ya están todas las líneas de construcción. Con el rotulador, repasa el contorno de la estrella de seis puntas grande, la del paso 2.', tinta: [est(0)] },
+        { txt: 'Repasa también el contorno de la otra estrella de seis puntas, la del paso 3.', tinta: [est(1)] },
+        { txt: 'Repasa los tramos que forman este trébol de tres brazos.', tinta: [trebol] },
+        { txt: 'Repasa el otro trébol, girado: se entrelaza con el primero.', tinta: [rotE(trebol, 60)] },
+        { fin: true, txt: 'El dibujo está terminado.' }]
+    });
+  })();
+
+  // ---------- 3 · Madrasa Karatay, Konya ----------
+  (function () {
+    const p = i => cp(36 * ((i % 10 + 10) % 10)), l = (i, j) => seg(p(i), p(j));
+    const U1 = X(l(4, 6), l(5, 2)), U2 = X(l(9, 1), l(0, 3)), D1 = X(l(4, 6), l(5, 8)), D2 = X(l(9, 1), l(0, 7));
+    const par = [seg(U1, U2), seg(D1, D2)];
+    const pares = giros(par, 5, 36);
+    const r144 = par.map(s => rotE(s, 144)), r36 = par.map(s => rotE(s, 36));
+    const A = cerca(r144.map(s => X(l(5, 2), s)), P(-0.39, 0.43));
+    const Lsup = r144.reduce((m, s) => Math.abs(X(s, seg(P(0, 0), P(0, 1))).y - 0.15) < Math.abs(X(m, seg(P(0, 0), P(0, 1))).y - 0.15) ? s : m);
+    const L36 = r36.reduce((m, s) => Math.abs(X(s, seg(P(0, 0), P(0, 1))).y - 0.15) < Math.abs(X(m, seg(P(0, 0), P(0, 1))).y - 0.15) ? s : m);
+    const B = X(Lsup, L36), A2 = P(-A.x, A.y);
+    const ocho = poli([p(5), A, B, A2, p(0), P(A2.x, -A2.y), P(B.x, -B.y), P(A.x, -A.y)], true);
+    L.push({ id: 'konya', n: 3, nombre: 'Estrella de diez de Konya', lugar: 'Madrasa Karatay', ciudad: 'Konya, Turquía', fecha: '1251-1252', div: 10, giro: 36, dificultad: 2,
+      intro: 'Una estrella de diez puntas tejida con cinco figuras en forma de ocho. Las parejas de paralelas son la clave de esta construcción.',
+      pasos: [
+        inicio(10, 0, ' Uno de ellos, horizontal.'),
+        { txt: 'Dibuja una estrella de diez puntas. Cada línea se salta dos puntos de la circunferencia y llega al tercero.', cons: cadena([0, 3, 6, 9, 2, 5, 8, 1, 4, 7].map(p), true) },
+        { txt: 'Dibuja un pentágono con un lado vertical, a la derecha.', cons: cadena([1, 3, 5, 7, 9].map(p), true) },
+        { txt: 'Dibuja otro pentágono, este con el lado vertical a la izquierda.', cons: cadena([0, 2, 4, 6, 8].map(p), true) },
+        { txt: 'Dibuja una pareja de líneas horizontales. Van de un lado vertical de los pentágonos al otro, por los cruces marcados con las líneas de la estrella.', cons: par, cuadros: [U1, U2, D1, D2] },
+        { txt: 'Dibuja cuatro parejas más, iguales a la anterior pero giradas una décima parte cada vez.', cons: giros(par, 5, 36, 1) },
+        { txt: 'Ya están todas las líneas de construcción. Con el rotulador, repasa la figura en forma de ocho, fijándote en dónde empieza y acaba cada tramo.', tinta: [ocho], cuadros: [A, B] },
+        { txt: 'Dibuja la misma figura cuatro veces más, girada una décima parte cada vez.', tinta: giros(ocho, 5, 36, 1) },
+        { fin: true, txt: 'El dibujo está terminado.' }]
+    });
+    void pares;
+  })();
+
+  // ---------- 4 · Tumba de Humayun, Delhi ----------
+  (function () {
+    const p = i => cp(36 * ((i % 10 + 10) % 10)), l = (i, j) => seg(p(i), p(j));
+    const cometa = poli([p(3), X(l(3, 0), l(2, 6)), X(l(2, 6), l(0, 4)), X(l(0, 4), l(3, 6))], true);
+    L.push({ id: 'delhi', n: 4, nombre: 'Cometas de Delhi', lugar: 'Tumba de Humayun', ciudad: 'Delhi, India', fecha: '1570', div: 10, giro: 36, dificultad: 1,
+      intro: 'Diez cometas alrededor del centro forman una estrella. Solo hacen falta tres estrellas como líneas de construcción.',
+      pasos: [
+        inicio(10, 0, ' Uno de ellos, horizontal.'),
+        { txt: 'Dibuja una estrella de diez puntas. Cada línea se salta dos puntos de la circunferencia y llega al tercero.', cons: cadena([0, 3, 6, 9, 2, 5, 8, 1, 4, 7].map(p), true) },
+        { txt: 'Dibuja una estrella de cinco puntas con una punta a la izquierda.', cons: cadena([1, 5, 9, 3, 7].map(p), true) },
+        { txt: 'Dibuja otra estrella de cinco puntas, con una punta a la derecha.', cons: cadena([0, 4, 8, 2, 6].map(p), true) },
+        { txt: 'Ya están todas las líneas de construcción. Con el rotulador, repasa la cometa marcada.', tinta: [cometa] },
+        { txt: 'Dibuja las otras nueve cometas, una en cada décima parte.', tinta: giros(cometa, 10, 36, 1) },
+        { fin: true, txt: 'El dibujo está terminado.' }]
+    });
+  })();
+
+  // ---------- 5 · Mezquita de los Omeyas, Damasco ----------
+  (function () {
+    const p = i => cp(30 * ((i % 12 + 12) % 12));
+    const cuad = k => cadena([0, 3, 6, 9].map(i => p(i + k)), true);
+    const lados = [0, 1, 2].flatMap(cuad);
+    const radios = [15, 45, 75, 105, 135, 165].map(a => seg(pol(1.12, a), pol(1.12, a + 180)));
+    const rC = 1 / Math.SQRT2 / Math.cos(30 * G.R), Cc = pol(rC, 135);
+    const T = X(seg(P(0, 0), cp(120)), seg(p(3), p(6))), r5 = dist(Cc, T), c5 = circ(Cc, r5);
+    const R6 = rC - r5, S6 = pol(R6, 135), Q = a => pol(R6, a);
+    // Parejas de paralelas por los puntos Q, hasta los lados de los cuadrados
+    const tramo = (a, b) => { const u = mul(sub(b, a), 1 / dist(a, b)), m = mul(add(a, b), .5); return seg(rayo(m, mul(u, -1), lados), rayo(m, u, lados)); };
+    const pareja = d => [tramo(Q(d - 15), Q(d + 195)), tramo(Q(d + 15), Q(d + 165))];
+    const pares = [90, 60, 30, 0, 150, 120].flatMap(pareja);
+    const s = R6 * Math.sin(15 * G.R), esq = P(-s, s);
+    const ele = poli([rayo(esq, P(0, 1), lados), esq, rayo(esq, P(-1, 0), lados)]);
+    const eles = giros(ele, 4, 90), todas = giros(eles, 3, 30);
+    const finales = todas.flatMap(e => [e.v[0], e.v[2]]);
+    const conHueco = k => cuad(k).flatMap(l => {
+      const u = mul(sub(l.b, l.a), 1 / dist(l.a, l.b)), ts = finales.filter(f => Math.abs(G.crs(u, sub(f, l.a))) < 1e-7).map(f => G.dot(sub(f, l.a), u)).sort((a, b) => a - b);
+      const d = dist(l.a, l.b); if (ts.length < 2) return [l];
+      return [seg(l.a, add(l.a, mul(u, ts[0]))), seg(add(l.a, mul(u, ts[ts.length - 1])), l.b)].filter(x => dist(x.a, x.b) > 1e-6 && d);
+    });
+    L.push({ id: 'damasco', n: 5, nombre: 'Estrella de doce de Damasco', lugar: 'Mezquita de los Omeyas', ciudad: 'Damasco, Siria', fecha: '706-715', div: 12, giro: 30, dificultad: 2,
+      intro: 'La más antigua del libro. Tres cuadrados con huecos se entrelazan alrededor de una estrella de doce puntas.',
+      pasos: [
+        inicio(12, 0, ' Uno vertical y otro horizontal.'),
+        { txt: 'Dibuja un cuadrado dentro de la circunferencia, con los vértices arriba, abajo y a los lados.', cons: cuad(0) },
+        { txt: 'Dibuja dos cuadrados más dentro de la circunferencia, cada uno girado una doceava parte respecto al anterior.', cons: [...cuad(1), ...cuad(2)] },
+        { txt: 'Dibuja seis líneas que pasen por el centro y por los cruces que forman los cuadrados.', cons: radios, cuadros: [15, 45, 75, 105, 135, 165, 195, 225, 255, 285, 315, 345].map(a => pol(rC, a)) },
+        { txt: 'Dibuja una circunferencia pequeña: pincha el compás en el cruce del círculo y ábrelo hasta el cruce del cuadradito. Fíjate en que no cabe entre las dos líneas que se separan.', cons: [c5], compas: [Cc], cuadros: [T] },
+        { txt: 'Dibuja otra circunferencia: pincha en el centro y ábrela hasta el cruce marcado, donde la pequeña corta la línea.', cons: [circ(P(0, 0), R6)], compas: [P(0, 0)], cuadros: [S6] },
+        { txt: 'Dibuja seis parejas de líneas que pasen por los cruces marcados de esa circunferencia.', cons: pares, cuadros: [15, 45, 75, 105, 135, 165, 195, 225, 255, 285, 315, 345].map(Q) },
+        { txt: 'Ya están todas las líneas de construcción. Con el rotulador, repasa las cuatro esquinas marcadas.', tinta: eles },
+        { txt: 'Repasa ocho esquinas más, iguales pero giradas. En el centro aparece una estrella de doce puntas.', tinta: giros(eles, 3, 30, 1) },
+        { txt: 'Repasa el primer cuadrado, dejando un hueco en el medio de cada lado.', tinta: conHueco(0) },
+        { txt: 'Repasa los otros dos cuadrados, también con un hueco en cada lado.', tinta: [...conHueco(1), ...conHueco(2)] },
+        { fin: true, txt: 'El dibujo está terminado.' }]
+    });
+  })();
+
+  // ---------- 6 · Mezquita del sultán Hasán, El Cairo ----------
+  (function () {
+    const p = i => cp(90 - 30 * ((i % 12 + 12) % 12));
+    const tri = (a, b, c) => cadena([p(a), p(b), p(c)], true);
+    const r4 = 0.5 / Math.cos(45 * G.R), M = X(seg(cp(90), cp(-30)), seg(cp(60), cp(180)));
+    const dode = poli([...Array(12)].map((_, k) => pol(1 / Math.sqrt(3), 30 * k)), true);
+    const estrella = a0 => poli([...Array(12)].map((_, k) => k % 2 ? pol(r4, a0 + 30 * k) : cp(a0 + 30 * k)), true);
+    const roja = estrella(90), negra = estrella(0);
+    const Q1 = pol(0.5, 240), Q2 = pol(0.5, 300);
+    const largo = (a, b) => { const u = mul(sub(b, a), 1 / dist(a, b)); return seg(a, add(a, mul(u, 2.05))); };
+    const uve = [largo(cp(90), Q1), largo(cp(90), Q2)];
+    const uves = giros(uve, 6, 60);
+    L.push({ id: 'cairo-hasan', n: 6, nombre: 'Estrella de doce del sultán Hasán', lugar: 'Mezquita del sultán Hasán', ciudad: 'El Cairo, Egipto', fecha: '1359', div: 12, giro: 60, dificultad: 3,
+      intro: 'Un dodecágono y una estrella de seis puntas abrazados por seis figuras en zigzag. Aquí parte del dibujo se repasa antes de acabar la construcción.',
+      pasos: [
+        inicio(12, 90, ' Uno de ellos, vertical.'),
+        { txt: 'Dibuja dos triángulos equiláteros dentro de la circunferencia: uno con la punta arriba y otro con la punta abajo.', cons: [...tri(0, 4, 8), ...tri(6, 10, 2)] },
+        { txt: 'Dibuja otros dos triángulos con los puntos que quedan libres: uno con la punta a la derecha y otro a la izquierda.', cons: [...tri(3, 7, 11), ...tri(9, 1, 5)] },
+        { txt: 'Dibuja una circunferencia con el compás en el centro, abierta hasta el cruce marcado.', cons: [circ(P(0, 0), r4)], compas: [P(0, 0)], cuadros: [M] },
+        { libre: true, txt: 'Coge ya el rotulador: estas líneas forman parte del dibujo final. Dibuja un dodecágono (polígono de doce lados) por los cruces de los cuatro triángulos, dentro de la estrella.', tinta: [dode] },
+        { libre: true, txt: 'Con el rotulador, dibuja una estrella de seis puntas: las puntas, arriba y abajo en la circunferencia grande; los ángulos de dentro, en la circunferencia del paso 4. Fíjate bien en qué cruces usas.', tinta: [roja] },
+        { txt: 'Vuelve al lápiz y dibuja otra estrella de seis puntas igual, pero con las puntas a la derecha y a la izquierda.', cons: [negra] },
+        { txt: 'Dibuja una uve: las dos líneas salen de la punta de arriba de la estrella del rotulador y pasan por los cruces marcados.', cons: uve, cuadros: [Q1, Q2] },
+        { txt: 'Dibuja cinco uves más, una desde cada punta de la estrella del rotulador. Si puedes, gira el papel en lugar de mover la regla.', cons: giros(uve, 6, 60, 1) },
+        { txt: 'Ya están todas las líneas de construcción. Con el rotulador, repasa los tramos marcados, fijándote en dónde empieza y acaba cada uno.', tinta: deLista(T.hasan10) },
+        { txt: 'Repite el mismo grupo de tramos cinco veces más, girando el papel.', tinta: giros(deLista(T.hasan10), 6, 60, 1) },
+        { fin: true, txt: 'El dibujo está terminado.' }]
+    });
+    void uves;
+  })();
+
+  // ---------- 7 · Mezquita Qarawiyyin, Fez ----------
+  (function () {
+    const hexR = poli([...Array(6)].map((_, k) => cp(90 + 60 * k)), true), hexN = poli([...Array(6)].map((_, k) => cp(60 * k)), true);
+    const cuad = (r, a0) => cadena([0, 90, 180, 270].map(a => pol(r, a0 + a)), true);
+    const r2 = (1 / Math.SQRT2) / Math.cos(15 * G.R), r3 = r2 / Math.SQRT2 / Math.cos(15 * G.R);
+    // Prolongar: de cada esquina hacia fuera, hasta la circunferencia
+    const prolongar = l => { const u = mul(sub(l.b, l.a), 1 / dist(l.a, l.b)), c = XC(l, circ(P(0, 0), 1)); return [seg(l.b, cerca(c, add(l.b, u))), seg(l.a, cerca(c, sub(l.a, u)))]; };
+    const lados7 = [0, 30, 60].flatMap(a => cuad(r2, 90 + a)), lados8 = [0, 30, 60].flatMap(a => cuad(r3, 90 + a));
+    // Parejas de paralelas (pasos 10 y 11): por el cruce K de un lado del paso 7 con una prolongación del paso 9
+    const K = cruce(lados7, [...lados7, ...lados8].flatMap(prolongar), P(0.0981, 0.634)), d = K.x;
+    const cuerda = l => { const c = XC(l, circ(P(0, 0), 1)); return seg(c[0], c[1]); };
+    const pareja = a => [cuerda(recta(a, d)), cuerda(recta(a, -d))];
+    const H = a => pol(1 - d, a), F = k => girosSin(deLista(T.fez[k]), 6, 60);
+    const marcas = a => [P(-d, K.y), P(d, K.y), P(-d, -K.y), P(d, -K.y)].map(q => rotP(q, a - 90));
+    L.push({ id: 'fez', n: 7, nombre: 'Estrella de doce de Fez', lugar: 'Mezquita Qarawiyyin', ciudad: 'Fez, Marruecos', fecha: '857', div: 12, giro: 60, marco: 'hexagono', dificultad: 3,
+      intro: 'La más completa del libro: una estrella de doce puntas rodeada de estrellas de seis, dentro de un hexágono. Son veinte pasos; tómatelo con calma.',
+      pasos: [
+        inicio(12, 90, ' Uno de ellos, vertical.'),
+        { libre: true, txt: 'Con el rotulador que usarás para el dibujo final, traza un hexágono con un vértice arriba. Será el borde que se verá del dibujo.', tinta: [hexR] },
+        { txt: 'Vuelve al lápiz y traza otro hexágono, este con un vértice a cada lado.', cons: [hexN] },
+        { txt: 'Dibuja un cuadrado con los vértices en los puntos marcados de la circunferencia.', cons: cuad(1, 60), cuadros: [60, 150, 240, 330].map(cp) },
+        { txt: 'Dibuja otro cuadrado, girado una doceava parte.', cons: cuad(1, 30), cuadros: [30, 120, 210, 300].map(cp) },
+        { txt: 'Dibuja un tercer cuadrado, con los vértices arriba, abajo y a los lados.', cons: cuad(1, 0), cuadros: [0, 90, 180, 270].map(cp) },
+        { txt: 'Dibuja tres cuadrados más pequeños. Sus esquinas están en los cruces marcados.', cons: lados7, cuadros: [...Array(12)].map((_, k) => pol(r2, 30 * k)) },
+        { txt: 'Dibuja otros tres cuadrados, más pequeños todavía. Sus esquinas también están marcadas.', cons: lados8, cuadros: [...Array(12)].map((_, k) => pol(r3, 30 * k)) },
+        { txt: 'Prolonga los lados de los seis cuadrados de los dos pasos anteriores hasta la circunferencia.', cons: [...lados7, ...lados8].flatMap(prolongar) },
+        { txt: 'Dibuja dos parejas de líneas paralelas, una vertical y otra horizontal, que pasen por los cruces marcados. Forman una cruz.', cons: [...pareja(90), ...pareja(0)], cuadros: marcas(90).concat(marcas(0)) },
+        { txt: 'Dibuja cuatro parejas más, iguales pero inclinadas: forman dos cruces en diagonal entrelazadas.', cons: [30, 60, 120, 150].flatMap(pareja), cuadros: [30, 60, 120, 150].flatMap(marcas) },
+        { txt: 'Dibuja seis circunferencias pequeñas con el compás pinchado en cada vértice del hexágono del rotulador. Ábrelo de modo que cada circunferencia quepa justa entre las dos paralelas que llegan a ese vértice.', cons: [...Array(6)].map((_, k) => circ(cp(90 + 60 * k), d)), compas: [...Array(6)].map((_, k) => cp(90 + 60 * k)) },
+        { txt: 'Une los cruces marcados (donde cada circunferencia pequeña corta la línea que va al centro) con seis líneas que lleguen hasta la circunferencia grande. Forman un hexágono algo menor que el del rotulador.', cons: [...Array(6)].map((_, k) => cuerda(seg(H(90 + 60 * k), H(150 + 60 * k)))), cuadros: [...Array(6)].map((_, k) => H(90 + 60 * k)) },
+        { txt: 'Ya están todas las líneas de construcción. Con el rotulador del paso 2, repasa los tramos marcados del hexágono del paso anterior. En este paso y en los siguientes, fíjate bien en dónde empieza y acaba cada tramo.', tinta: F(14) },
+        { txt: 'Repasa los tramos marcados: doce esquinas alrededor del hexágono.', tinta: F(15) },
+        { txt: 'Repasa los tramos marcados, que unen las esquinas anteriores con el borde.', tinta: F(16) },
+        { txt: 'Repasa la cinta en zigzag que da la vuelta alrededor del centro.', tinta: F(17) },
+        { txt: 'Repasa los doce pares de tramos en forma de equis.', tinta: F(18) },
+        { txt: 'Por último, repasa los tramos marcados para dibujar la estrella de doce puntas del centro.', tinta: F(19) },
+        { fin: true, txt: 'El dibujo está terminado.' },
+      ]
+    });
+  })();
+
+  return L;
+})();
+if (typeof module !== 'undefined') module.exports = PATRONES;
+/* ===== Piezas para colorear: las caras que forman las líneas de rotulador (y el borde) =====
+   Se parten todas las líneas en sus cruces, se hace un grafo plano y se recorren sus caras.
+   Las piezas iguales (misma área, perímetro y número de lados) se agrupan para pintarlas a la vez. */
+const CARAS = (function () {
+  const G = GEO, cache = {};
+  function segmentos(pat) {
+    const S = [], add = (a, b) => { if (G.dist(a, b) > 1e-9) S.push([a, b]); };
+    pat.pasos.forEach(p => (p.tinta || []).forEach(e => {
+      if (e.t === 'l') add(e.a, e.b);
+      else if (e.t === 'p') for (let i = 0; i < e.v.length - (e.z ? 0 : 1); i++) add(e.v[i], e.v[(i + 1) % e.v.length]);
+    }));
+    if (pat.marco !== 'hexagono') for (let k = 0; k < 720; k++) add(G.cp(k / 2), G.cp((k + 1) / 2));
+    return S;
+  }
+  function calcular(pat) {
+    if (cache[pat.id]) return cache[pat.id];
+    const S = segmentos(pat), E = 1e-9;
+    // Vértices con tolerancia (rejilla de 1e-5 y distancia 1e-7)
+    const pts = [], rej = new Map();
+    const id = p => {
+      const gx = Math.round(p.x * 1e5), gy = Math.round(p.y * 1e5);
+      for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (const i of rej.get((gx + dx) + ',' + (gy + dy)) || []) if (G.dist(pts[i], p) < 1e-7) return i;
+      const i = pts.length; pts.push(p); const k = gx + ',' + gy; (rej.get(k) || rej.set(k, []).get(k)).push(i); return i;
+    };
+    const aristas = new Set(), vec = new Map();
+    for (let i = 0; i < S.length; i++) {
+      const [a, b] = S[i], d = G.sub(b, a), ts = [0, 1], L2 = G.dot(d, d);
+      for (let j = 0; j < S.length; j++) {
+        if (i === j) continue;
+        const [c, f] = S[j], e = G.sub(f, c), den = G.crs(d, e), w = G.sub(c, a);
+        if (Math.abs(den) < 1e-12) {
+          if (Math.abs(G.crs(w, d)) / Math.sqrt(L2) < 1e-9) for (const q of [c, f]) { const t = G.dot(G.sub(q, a), d) / L2; if (t > E && t < 1 - E) ts.push(t); }
+          continue;
+        }
+        const t = G.crs(w, e) / den, u = G.crs(w, d) / den;
+        if (t > -1e-9 && t < 1 + 1e-9 && u > -1e-9 && u < 1 + 1e-9) ts.push(Math.min(1, Math.max(0, t)));
+      }
+      ts.sort((x, y) => x - y);
+      for (let k = 0; k < ts.length - 1; k++) {
+        if (ts[k + 1] - ts[k] < 1e-9) continue;
+        const u = id(G.add(a, G.mul(d, ts[k]))), v = id(G.add(a, G.mul(d, ts[k + 1])));
+        if (u === v) continue;
+        const key = u < v ? u + '-' + v : v + '-' + u; if (aristas.has(key)) continue; aristas.add(key);
+        (vec.get(u) || vec.set(u, []).get(u)).push(v); (vec.get(v) || vec.set(v, []).get(v)).push(u);
+      }
+    }
+    const ang = (u, v) => Math.atan2(pts[v].y - pts[u].y, pts[v].x - pts[u].x);
+    for (const [u, l] of vec) l.sort((p, q) => ang(u, p) - ang(u, q));
+    const visto = new Set(), caras = [];
+    for (const [u0, l0] of vec) for (const v0 of l0) {
+      if (visto.has(u0 + '>' + v0)) continue;
+      const ciclo = []; let u = u0, v = v0, guard = 0;
+      while (!visto.has(u + '>' + v) && guard++ < 100000) {
+        visto.add(u + '>' + v); ciclo.push(u);
+        const l = vec.get(v), i = l.indexOf(u), w = l[(i - 1 + l.length) % l.length];
+        u = v; v = w;
+      }
+      let A = 0, per = 0;
+      for (let k = 0; k < ciclo.length; k++) { const p = pts[ciclo[k]], q = pts[ciclo[(k + 1) % ciclo.length]]; A += G.crs(p, q) / 2; per += G.dist(p, q); }
+      if (A > 1e-7) caras.push({ v: ciclo.map(i => pts[i]), A, per });
+    }
+    // Quitar vértices en línea recta (para contar lados) y agrupar piezas iguales
+    const grupos = new Map();
+    caras.forEach(c => {
+      const v = c.v, lados = v.filter((p, i) => { const a = v[(i - 1 + v.length) % v.length], b = v[(i + 1) % v.length]; return Math.abs(G.crs(G.sub(p, a), G.sub(b, p))) > 1e-9; }).length;
+      c.lados = lados; c.c = v.reduce((m, p) => G.add(m, G.mul(p, 1 / v.length)), G.P(0, 0));
+      const k = c.A.toFixed(4) + '|' + c.per.toFixed(3) + '|' + Math.min(lados, 99);
+      if (!grupos.has(k)) grupos.set(k, grupos.size); c.g = grupos.get(k);
+    });
+    // Orden para el teclado: del centro hacia fuera y en el sentido de las agujas del reloj desde arriba
+    caras.forEach(c => { c.r = G.len(c.c); c.th = (Math.PI / 2 - Math.atan2(c.c.y, c.c.x) + 4 * Math.PI) % (2 * Math.PI); });
+    caras.sort((a, b) => Math.round(a.r * 40) - Math.round(b.r * 40) || a.th - b.th);
+    const res = { caras, ngrupos: grupos.size };
+    cache[pat.id] = res; return res;
+  }
+  return { calcular };
+})();
+if (typeof module !== 'undefined') module.exports = CARAS;
+/* ===== PDF vectorial de una página, sin librerías (funciona sin conexión) =====
+   PDFS.pagina(anchoCm, altoCm) devuelve un lienzo con linea(), circulo(), texto() y blob(). Unidades en cm, origen arriba a la izquierda. */
+const PDFS = (function () {
+  const PT = 72 / 2.54;
+  function pagina(wcm, hcm) {
+    const ops = [], W = wcm * PT, H = hcm * PT;
+    const X = x => (x * PT).toFixed(2), Y = y => (H - y * PT).toFixed(2);
+    let gris = -1, ancho = -1, tr = null;
+    const estilo = (g, w, rayas) => {
+      if (g !== gris) { ops.push(`${g} G`); gris = g; }
+      if (w !== ancho) { ops.push(`${(w * PT / 10).toFixed(2)} w`); ancho = w; }
+      const t = rayas ? `[${rayas.map(v => (v * PT / 10).toFixed(1)).join(' ')}] 0 d` : '[] 0 d';
+      if (t !== tr) { ops.push(t); tr = t; }
+    };
+    return {
+      // g: gris de 0 (negro) a 1 (blanco); w: grosor en mm
+      linea(x1, y1, x2, y2, g = 0, w = 0.25, rayas) { estilo(g, w, rayas); ops.push(`${X(x1)} ${Y(y1)} m ${X(x2)} ${Y(y2)} l S`); },
+      circulo(cx, cy, r, g = 0, w = 0.25, rayas) {
+        estilo(g, w, rayas); const k = 0.5523 * r;
+        ops.push(`${X(cx + r)} ${Y(cy)} m ` +
+          `${X(cx + r)} ${Y(cy + k)} ${X(cx + k)} ${Y(cy + r)} ${X(cx)} ${Y(cy + r)} c ` +
+          `${X(cx - k)} ${Y(cy + r)} ${X(cx - r)} ${Y(cy + k)} ${X(cx - r)} ${Y(cy)} c ` +
+          `${X(cx - r)} ${Y(cy - k)} ${X(cx - k)} ${Y(cy - r)} ${X(cx)} ${Y(cy - r)} c ` +
+          `${X(cx + k)} ${Y(cy - r)} ${X(cx + r)} ${Y(cy - k)} ${X(cx + r)} ${Y(cy)} c S`);
+      },
+      // Texto en Helvetica (WinAnsi: vale para las letras del español)
+      texto(x, y, t, pt = 9, g = 0.25) {
+        const s = Array.from(t).map(ch => { const c = ch.charCodeAt(0); if (ch === '(' || ch === ')' || ch === '\\') return '\\' + ch; if (c < 128) return ch; if (c < 256) return '\\' + c.toString(8).padStart(3, '0'); return ch === '·' ? '\\267' : '?'; }).join('');
+        ops.push(`BT /F1 ${pt} Tf ${g} g ${X(x)} ${Y(y)} Td (${s}) Tj ET`);
+      },
+      blob() {
+        const cont = ops.join('\n'), objs = [
+          '<< /Type /Catalog /Pages 2 0 R >>',
+          '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+          `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W.toFixed(2)} ${H.toFixed(2)}] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>`,
+          '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
+          `<< /Length ${cont.length} >>\nstream\n${cont}\nendstream`];
+        let out = '%PDF-1.4\n', off = [];
+        objs.forEach((o, i) => { off.push(out.length); out += `${i + 1} 0 obj\n${o}\nendobj\n`; });
+        const xref = out.length;
+        out += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n` + off.map(o => String(o).padStart(10, '0') + ' 00000 n \n').join('');
+        out += `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
+        return new Blob([out], { type: 'application/pdf' });
+      }
+    };
+  }
+  return { pagina };
+})();
+/* ===== Estrellas · pantallas (© 2026 Carlos Moreno Otto) ===== */
+(function () {
+  const $ = id => document.getElementById(id), main = $('principal');
+  const store = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
+  const EST = store.get('estrellas-v1', {}); EST.p = EST.p || {};
+  const guardar = () => store.set('estrellas-v1', EST);
+  const PP = id => EST.p[id] || (EST.p[id] = { paso: 0, colores: {}, lineas: 'tinta' });
+  const porId = id => PATRONES.find(p => p.id === id);
+  const DIF = ['', 'Fácil', 'Media', 'Difícil'], PUN = ['', '●○○', '●●○', '●●●'];
+  const REDUCIR = matchMedia('(prefers-reduced-motion: reduce)');
+  const TACTIL = matchMedia('(pointer: coarse)').matches;
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const cm = v => v.toFixed(1).replace('.', ',') + ' cm';
+  const anunciar = t => { const a = $('anuncio'); a.textContent = ''; setTimeout(() => a.textContent = t, 40); };
+  window.ESTRELLAS = { ocupado: () => false };
+
+  // ---------- Dibujo en SVG ----------
+  const f = v => (+v).toFixed(4);
+  function el(e, cls, extra) {
+    extra = extra || '';
+    if (e.t === 'l') return `<line class="${cls}" x1="${f(e.a.x)}" y1="${f(-e.a.y)}" x2="${f(e.b.x)}" y2="${f(-e.b.y)}"${extra}/>`;
+    if (e.t === 'c') return `<circle class="${cls}" cx="${f(e.c.x)}" cy="${f(-e.c.y)}" r="${f(e.r)}"${extra}/>`;
+    return `<${e.z ? 'polygon' : 'polyline'} class="${cls}" points="${e.v.map(p => f(p.x) + ',' + f(-p.y)).join(' ')}"${extra}/>`;
+  }
+  const VB = '-1.17 -1.17 2.34 2.34';
+  function capas(pat, i, o) {
+    o = o || {};
+    const pasos = pat.pasos, cur = pasos[i] || {}, anim = o.anim && !REDUCIR.matches ? ' pathLength="1"' : '';
+    let c = '', t = '';
+    for (let k = 0; k < i; k++) { if (o.lapiz !== false) (pasos[k].cons || []).forEach(e => c += el(e, 'c0')); (pasos[k].tinta || []).forEach(e => t += el(e, 't0')); }
+    if (cur.fin) { if (o.lapiz === false) c = ''; return c + t; }
+    let c1 = '', t1 = '';
+    (cur.cons || []).forEach(e => c1 += el(e, 'c1' + (anim ? ' nuevo' : ''), anim));
+    (cur.tinta || []).forEach(e => t1 += el(e, 't1' + (anim ? ' nuevo' : ''), anim));
+    let m = '';
+    (cur.cuadros || []).forEach(q => m += `<rect class="mc" x="${f(q.x - .028)}" y="${f(-q.y - .028)}" width=".056" height=".056"/>`);
+    (cur.compas || []).forEach(q => m += `<circle class="mc" cx="${f(q.x)}" cy="${f(-q.y)}" r=".04"/><circle class="mp" cx="${f(q.x)}" cy="${f(-q.y)}" r=".012"/>`);
+    return c + c1 + t + t1 + m;
+  }
+  const tintaFinal = pat => { let t = ''; pat.pasos.forEach(p => (p.tinta || []).forEach(e => t += el(e, 't0'))); return t; };
+  const miniCache = {};
+  function mini(pat) {
+    if (!miniCache[pat.id]) miniCache[pat.id] = `<svg class="dib" viewBox="${VB}" aria-hidden="true" style="--d-tinta:currentColor"><circle cx="0" cy="0" r="1" fill="none" stroke="var(--line)" stroke-width="1" vector-effect="non-scaling-stroke"/>${tintaFinal(pat).replace(/class="t0"/g, 'class="t0" style="stroke-width:1.6"')}</svg>`;
+    return miniCache[pat.id];
+  }
+
+  // ---------- Cabecera y rutas ----------
+  const cab = $('cab');
+  try { new ResizeObserver(() => document.documentElement.style.setProperty('--cab', cab.offsetHeight + 'px')).observe(cab); } catch (e) { }
+  function cabecera(volver) {
+    $('volver').hidden = !volver; $('marca').hidden = !!volver;
+    if (volver) { $('volver-t').textContent = volver.t; $('volver-sr').textContent = ''; $('volver').setAttribute('aria-label', 'Volver a ' + volver.t); $('volver').onclick = () => { location.hash = volver.h; }; }
+  }
+  function ruta() {
+    const h = location.hash.replace(/^#/, ''), m = h.match(/^e\/([\w-]+)(?:\/(trazar|colorear|papel))?$/);
+    if (m && porId(m[1])) verEstrella(porId(m[1]), m[2] || 'trazar'); else verInicio();
+    const h1 = main.querySelector('h1'); if (h1) { h1.tabIndex = -1; if (ruta.antes) h1.focus({ preventScroll: true }); }
+    ruta.antes = true;
+  }
+  addEventListener('hashchange', () => { window.scrollTo(0, 0); ruta(); });
+
+  // ---------- Inicio ----------
+  function hechos(id) {
+    const p = EST.p[id] || {}, o = [];
+    if (p.trazada) o.push('✓ Trazada'); if (pintado(id)) o.push('✓ Coloreada'); if (p.enPapel) o.push('✓ En papel');
+    return o.length ? `<span class="hechos">${o.map(x => `<span>${x}</span>`).join('')}</span>` : '';
+  }
+  const pintado = id => { const p = EST.p[id]; return !!(p && p.colores && Object.keys(p.colores).length); };
+  function verInicio() {
+    cabecera(null); document.title = 'Estrellas';
+    const u = EST.ultimo && porId(EST.ultimo.id);
+    const ETAPA = { trazar: 'Trazar', colorear: 'Colorear', papel: 'En papel' };
+    main.innerHTML = `
+      <section class="banda"><div><h1>Estrellas</h1><p>Siete estrellas islámicas de Bagdad, El Cairo, Konya, Delhi, Damasco y Fez, paso a paso, con regla y compás. Del libro de Eric Broug.</p></div>${mini(PATRONES[0]).replace('class="dib"', 'class="dib" style="--d-tinta:var(--accent-t);color:var(--accent-t)"')}</section>
+      ${u ? `<a class="seguir" href="#e/${u.id}/${EST.ultimo.etapa}">${mini(u)}<span><small>Seguir donde lo dejaste</small><b>${esc(u.nombre)}</b> · ${ETAPA[EST.ultimo.etapa] || 'Trazar'}${EST.ultimo.etapa === 'trazar' && PP(u.id).paso ? `, paso ${PP(u.id).paso} de ${u.pasos.length}` : ''}</span></a>` : ''}
+      <h2>Las siete estrellas</h2>
+      <ul class="galeria">${PATRONES.map(p => `<li><a class="tarjeta" href="#e/${p.id}/trazar">${mini(p)}<span><b><span class="num">${p.n}</span>${esc(p.nombre)}</b><span class="lugar">${esc(p.lugar)}, ${esc(p.ciudad)} · ${esc(p.fecha)}</span>
+        <span class="datos"><span>${p.pasos.length} pasos</span><span>Círculo en ${p.div} partes</span><span><span aria-hidden="true">${PUN[p.dificultad]}</span> ${DIF[p.dificultad]}</span></span>${hechos(p.id)}</span></a></li>`).join('')}</ul>
+      <section class="consejos"><h2>Antes de empezar</h2>
+        <ul><li><b>Qué necesitas:</b> compás, regla, lápiz, goma y un rotulador o lápiz de color para el dibujo final.</li>
+        <li><b>Cada estrella tiene tres etapas:</b> trazarla paso a paso, colorearla en la pantalla y pasarla al papel con las medidas de tu hoja.</li>
+        <li><b>Líneas de lápiz y de rotulador:</b> primero se hacen las líneas de construcción, finas y a lápiz; luego se repasan con rotulador los tramos que forman el dibujo.</li>
+        <li><b>Todo se hace uniendo cruces:</b> ninguna línea va «a ojo»; siempre va de un cruce a otro. Los cuadraditos marcan los cruces importantes y el círculo con punto, dónde pinchar el compás.</li>
+        <li><b>Si no quieres dividir la circunferencia a mano,</b> imprime la plantilla del paso 1 desde «En papel».</li></ul></section>`;
+  }
+
+  // ---------- Una estrella ----------
+  let pantalla = null;
+  function verEstrella(pat, etapa) {
+    cabecera({ t: 'Inicio', h: '#inicio' }); document.title = pat.nombre + ' · Estrellas';
+    EST.ultimo = { id: pat.id, etapa }; guardar();
+    const ET = [['trazar', 'Trazar'], ['colorear', 'Colorear'], ['papel', 'En papel']];
+    main.innerHTML = `
+      <div class="ficha">${mini(pat)}<div><h1>${esc(pat.nombre)}</h1><p>${esc(pat.lugar)}, ${esc(pat.ciudad)} · ${esc(pat.fecha)}</p></div></div>
+      ${etapa === 'trazar' ? `<p class="intro">${esc(pat.intro)}</p>` : ''}
+      <div class="etapas" role="tablist" aria-label="Etapas">${ET.map(([k, t], i) => `<button role="tab" aria-selected="${k === etapa}" data-et="${k}"><span class="n">${i + 1}</span>${t}</button>`).join('')}</div>
+      <div id="etapa" role="tabpanel"></div>`;
+    main.querySelectorAll('[data-et]').forEach(b => b.onclick = () => { if (b.dataset.et !== etapa) { history.replaceState(null, '', '#e/' + pat.id + '/' + b.dataset.et); verEstrella(pat, b.dataset.et); main.querySelector('[aria-selected="true"]').focus(); } });
+    pantalla = etapa;
+    if (etapa === 'trazar') trazar(pat); else if (etapa === 'colorear') colorear(pat); else papel(pat);
+  }
+
+  // Dibujo fijo arriba en el móvil (como mucho un tercio de la pantalla)
+  function fijar(lz) {
+    const poner = () => document.documentElement.style.setProperty('--fijo', (lz.classList.contains('fijo') && getComputedStyle(lz).position === 'sticky' ? lz.offsetHeight : 0) + 'px');
+    try { new ResizeObserver(poner).observe(lz); } catch (e) { } poner();
+  }
+
+  // ---------- 1 · Trazar ----------
+  function trazar(pat) {
+    const st = PP(pat.id), N = pat.pasos.length;
+    let pos = Math.min(st.paso || 0, N), lapiz = st.lapiz !== false;
+    $('etapa').innerHTML = `
+      <div class="cz">
+        <div class="lienzo fijo" id="lz"><svg class="dib" id="dib" viewBox="${VB}" role="img"></svg></div>
+        <div class="panel">
+          <section class="tarj" aria-labelledby="paso-t">
+            <div class="cuenta"><h2 id="paso-t" tabindex="-1" style="margin:0"></h2><span id="paso-n"></span></div>
+            <div class="puntos" id="puntos" aria-hidden="true">${'<i></i>'.repeat(N + 1)}</div>
+            <p class="texto-paso" id="paso-txt" aria-live="polite"></p>
+            <div class="nav"><button id="ant">‹ Anterior</button><button class="prim" id="sig">Siguiente ›</button></div>
+            ${TACTIL ? '<p class="muted" style="margin:8px 0 0">También puedes deslizar el dibujo a un lado o al otro.</p>' : ''}
+          </section>
+          <section class="tarj" id="ley-t"><h3 style="margin-top:0">Cómo leer el dibujo</h3>
+            <ul class="leyenda">
+              <li><svg viewBox="0 0 34 16" aria-hidden="true"><line x1="0" y1="8" x2="34" y2="8" stroke="var(--d-cons)" stroke-width="1"/></svg>Líneas de lápiz ya trazadas (finas y grises)</li>
+              <li><svg viewBox="0 0 34 16" aria-hidden="true"><line x1="0" y1="8" x2="34" y2="8" stroke="var(--d-tinta)" stroke-width="3"/></svg>Tramos ya repasados con rotulador (gruesos)</li>
+              <li><svg viewBox="0 0 34 16" aria-hidden="true"><line x1="0" y1="8" x2="34" y2="8" stroke="var(--d-act)" stroke-width="4"/></svg>Lo de este paso (en azul y más grueso)</li>
+              <li><svg viewBox="0 0 34 16" aria-hidden="true"><rect x="10" y="1" width="14" height="14" fill="none" stroke="var(--d-marca)" stroke-width="2"/></svg>Cruce importante por donde pasa la línea</li>
+              <li><svg viewBox="0 0 34 16" aria-hidden="true"><circle cx="17" cy="8" r="7" fill="none" stroke="var(--d-marca)" stroke-width="2"/><circle cx="17" cy="8" r="2" fill="var(--d-marca)"/></svg>Dónde pinchar el compás</li>
+            </ul>
+            <label class="fila mt" id="fila-lapiz" hidden><input type="checkbox" id="ver-lapiz"> Ver las líneas de lápiz</label>
+            <label class="fila" id="fila-hecho" hidden><input type="checkbox" id="hecho-papel"> Lo he dibujado en papel</label>
+          </section>
+          <section class="tarj" id="med-paso" hidden></section>
+        </div>
+      </div>`;
+    const dib = $('dib'), lz = $('lz'); fijar(lz);
+    $('ver-lapiz').checked = lapiz;
+    $('ver-lapiz').onchange = e => { lapiz = st.lapiz = e.target.checked; guardar(); pintar(false); };
+    $('hecho-papel').checked = !!st.enPapel; $('hecho-papel').onchange = e => { st.enPapel = e.target.checked; guardar(); };
+    function pintar(anim) {
+      const objetivo = pos === 0, p = pat.pasos[pos - 1] || {}, fin = !!p.fin;
+      dib.innerHTML = objetivo ? `<circle cx="0" cy="0" r="1" fill="none" stroke="var(--d-cons)" stroke-width="1" vector-effect="non-scaling-stroke"/>${tintaFinal(pat)}` : capas(pat, pos - 1, { anim, lapiz: fin ? lapiz : true });
+      dib.setAttribute('aria-label', objetivo ? `${pat.nombre} terminada: el objetivo` : `Paso ${pos} de ${N}: ${p.txt}`);
+      $('paso-t').textContent = objetivo ? '★ El objetivo' : fin ? '✓ Terminado' : `Paso ${pos}`;
+      $('paso-n').textContent = objetivo ? `${N} pasos` : `${pos} de ${N}`;
+      $('paso-txt').textContent = objetivo ? 'Así queda la estrella terminada. Ten a mano compás, regla, lápiz y un rotulador, y pulsa «Empezar».' : p.txt;
+      $('puntos').querySelectorAll('i').forEach((x, k) => x.className = k === pos ? 'a' : k < pos ? 'y' : '');
+      $('ant').disabled = pos === 0;
+      $('sig').textContent = objetivo ? 'Empezar ›' : fin ? 'Siguiente: colorear ›' : 'Siguiente ›';
+      $('fila-lapiz').hidden = !fin; $('fila-hecho').hidden = !fin;
+      // Medidas en cm de este paso, si se ha elegido papel
+      const m = medidasPaso(pat, pos - 1);
+      $('med-paso').hidden = !m; if (m) $('med-paso').innerHTML = `<h3 style="margin-top:0">Medidas para tu papel</h3><ul class="medidas">${m}</ul><p class="muted" style="margin:6px 0 0">Con el papel elegido en «En papel».</p>`;
+      if (fin && !st.trazada) { st.trazada = true; }
+      st.paso = pos; guardar();
+    }
+    const ir = (d, foco) => {
+      if (d > 0 && pos === N) { location.hash = '#e/' + pat.id + '/colorear'; return; }
+      const n = Math.max(0, Math.min(N, pos + d)); if (n === pos) return; pos = n; pintar(d > 0);
+      // Que el texto del paso nuevo quede a la vista (bajo el dibujo fijo)
+      const t = $('paso-t'), r = t.getBoundingClientRect(), fijo = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--fijo')) || 0;
+      if (r.top < (cab.offsetHeight + fijo) || r.bottom > innerHeight) t.scrollIntoView({ block: 'start', behavior: REDUCIR.matches ? 'auto' : 'smooth' });
+      if (foco) t.focus({ preventScroll: true });
+    };
+    $('ant').onclick = () => ir(-1); $('sig').onclick = () => ir(1);
+    let x0 = null, y0 = null;
+    lz.addEventListener('touchstart', e => { if (e.touches.length === 1) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; } else x0 = null; }, { passive: true });
+    lz.addEventListener('touchend', e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null; if (Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(dy)) ir(dx < 0 ? 1 : -1); }, { passive: true });
+    teclas = e => { if (pantalla !== 'trazar' || document.querySelector('.dlg:not([hidden])') || /INPUT|SELECT|TEXTAREA/.test((document.activeElement || {}).tagName)) return; if (e.key === 'ArrowRight') { ir(1); e.preventDefault(); } else if (e.key === 'ArrowLeft') { ir(-1); e.preventDefault(); } };
+    pintar(false);
+  }
+  let teclas = null; addEventListener('keydown', e => teclas && teclas(e));
+
+  // ---------- 2 · Colorear ----------
+  const PALETAS = [
+    { n: 'Azulejo', c: [['Blanco hueso', '#f4eddc'], ['Azul cobalto', '#1f4e9c'], ['Turquesa', '#2a9d8f'], ['Ocre', '#d9a441'], ['Verde', '#3f7d3a'], ['Negro', '#222120']] },
+    { n: 'Tierra', c: [['Marfil', '#f2e8d0'], ['Arena', '#d8b98a'], ['Terracota', '#b85a35'], ['Oliva', '#7a7a3a'], ['Marrón', '#5b3a24'], ['Granate', '#7d2330']] },
+    { n: 'Noche', c: [['Crema', '#efe3c2'], ['Oro', '#c9a13b'], ['Azul noche', '#1b2a4a'], ['Pizarra', '#4a5866'], ['Azul cielo', '#7fa7d6'], ['Granate', '#8a2a3a']] },
+    { n: 'Claros y oscuros', c: [['Blanco', '#ffffff'], ['Gris muy claro', '#dcdcdc'], ['Gris claro', '#b0b0b0'], ['Gris medio', '#7d7d7d'], ['Gris oscuro', '#4a4a4a'], ['Negro', '#1a1a1a']] }];
+  const LINEAS = { tinta: ['Negras', '#1f1d1a'], blanca: ['Blancas', '#ffffff'], oro: ['Doradas', '#b8902f'] };
+  function svgColor(pat, cols, lin, sel) {
+    const { caras } = CARAS.calcular(pat), L = LINEAS[lin] || LINEAS.tinta;
+    return `<rect x="-1.17" y="-1.17" width="2.34" height="2.34" fill="none"/>` +
+      caras.map((c, i) => `<path class="cara${i === sel ? ' sel' : ''}" data-i="${i}" d="M${c.v.map(p => f(p.x) + ' ' + f(-p.y)).join('L')}Z" fill="${cols[i] || '#fffdf8'}"/>`).join('') +
+      `<g style="--d-tinta:${L[1]}">${tintaFinal(pat)}</g>` + (pat.marco === 'hexagono' ? '' : `<circle cx="0" cy="0" r="1" fill="none" stroke="${L[1]}" stroke-width="1.5" vector-effect="non-scaling-stroke"/>`);
+  }
+  function colorear(pat) {
+    const st = PP(pat.id), { caras } = CARAS.calcular(pat);
+    st.colores = st.colores || {}; let pal = st.paleta || 0, col = st.color || PALETAS[pal].c[1][1], sel = -1, deshacer = [];
+    const igual = () => st.igual !== false;
+    $('etapa').innerHTML = `
+      <div class="cz">
+        <div class="lienzo fijo" id="lz"><svg class="dib" id="dib" viewBox="${VB}" role="application" tabindex="0" aria-label="Dibujo para colorear: ${caras.length} piezas. Toca una pieza para pintarla con el color elegido. Con el teclado, flechas para elegir pieza e Intro para pintarla." aria-describedby="col-estado"></svg>
+          <div class="sobre"><button class="redondo" id="desh" aria-label="Deshacer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button></div></div>
+        <div class="panel">
+          <section class="tarj"><h2 style="margin-top:0">Elige un color y toca las piezas</h2>
+            <p class="muted" id="col-estado" aria-live="polite" style="margin:0 0 8px"></p>
+            <div class="ops" role="group" aria-label="Paleta" id="paletas">${PALETAS.map((p, i) => `<button data-p="${i}">${p.n}</button>`).join('')}</div>
+            <div class="muestras mt" role="group" aria-label="Colores" id="muestras"></div>
+            <label class="fila mt"><input type="checkbox" id="igual"> Pintar a la vez todas las piezas iguales</label>
+          </section>
+          <section class="tarj"><h3 style="margin-top:0">Más opciones</h3>
+            <div class="ops"><button id="probar">🎲 Probar colores</button><button id="borrar">Borrar colores</button></div>
+            <p class="mt" style="margin-bottom:4px">Líneas</p><div class="ops" role="group" aria-label="Color de las líneas" id="lineas">${Object.entries(LINEAS).map(([k, v]) => `<button data-l="${k}">${v[0]}</button>`).join('')}</div>
+            <div class="ops mt"><button id="bajar">⬇️ Guardar imagen</button><button class="prim" id="a-papel">Siguiente: en papel ›</button></div>
+            <p class="msg" id="col-msg" role="status" aria-live="polite"></p>
+          </section>
+        </div>
+      </div>`;
+    const dib = $('dib'); fijar($('lz'));
+    $('igual').checked = igual(); $('igual').onchange = e => { st.igual = e.target.checked; guardar(); };
+    const nombreDe = hex => { for (const p of PALETAS) for (const [n, h] of p.c) if (h === hex) return n; return 'color'; };
+    function muestras() {
+      $('paletas').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.p === pal));
+      $('muestras').innerHTML = PALETAS[pal].c.map(([n, h]) => `<button data-c="${h}" aria-pressed="${h === col}"><i style="background:${h}"></i>${n}</button>`).join('');
+      $('lineas').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === (st.lineas || 'tinta')));
+    }
+    function pintar() { dib.innerHTML = svgColor(pat, st.colores, st.lineas, sel); const n = Object.keys(st.colores).length; $('col-estado').textContent = `Color: ${nombreDe(col)}. ${n ? `Pintadas ${n} de ${caras.length} piezas.` : 'Aún no has pintado ninguna pieza.'}`; $('desh').disabled = !deshacer.length; }
+    function pintarPieza(i) {
+      deshacer.push(JSON.stringify(st.colores)); if (deshacer.length > 40) deshacer.shift();
+      const g = caras[i].g; caras.forEach((c, k) => { if (k === i || (igual() && c.g === g)) st.colores[k] = col; });
+      guardar(); pintar();
+    }
+    $('paletas').onclick = e => { const b = e.target.closest('button'); if (!b) return; pal = st.paleta = +b.dataset.p; col = st.color = PALETAS[pal].c[1][1]; guardar(); muestras(); pintar(); };
+    $('muestras').onclick = e => { const b = e.target.closest('button'); if (!b) return; col = st.color = b.dataset.c; guardar(); muestras(); pintar(); };
+    $('lineas').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.lineas = b.dataset.l; guardar(); muestras(); pintar(); };
+    dib.addEventListener('click', e => { const p = e.target.closest('.cara'); if (p) { sel = -1; pintarPieza(+p.dataset.i); } });
+    dib.addEventListener('keydown', e => {
+      if (/^Arrow/.test(e.key)) { e.preventDefault(); sel = sel < 0 ? 0 : (sel + (e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1) + caras.length) % caras.length; pintar(); anunciar(`Pieza ${sel + 1} de ${caras.length}${st.colores[sel] ? ', pintada de ' + nombreDe(st.colores[sel]) : ', sin pintar'}`); }
+      else if ((e.key === 'Enter' || e.key === ' ') && sel >= 0) { e.preventDefault(); pintarPieza(sel); anunciar(`Pieza ${sel + 1} pintada de ${nombreDe(col)}`); }
+    });
+    dib.addEventListener('blur', () => { if (sel >= 0) { sel = -1; pintar(); } });
+    $('desh').onclick = () => { if (!deshacer.length) return; st.colores = JSON.parse(deshacer.pop()); guardar(); pintar(); };
+    $('borrar').onclick = () => { deshacer.push(JSON.stringify(st.colores)); st.colores = {}; guardar(); pintar(); };
+    $('probar').onclick = () => {
+      deshacer.push(JSON.stringify(st.colores));
+      const c = PALETAS[pal].c.map(x => x[1]).sort(() => Math.random() - .5), n = CARAS.calcular(pat).ngrupos, porG = [];
+      for (let g = 0; g < n; g++) porG[g] = c[g % c.length];
+      st.colores = {}; caras.forEach((x, k) => st.colores[k] = porG[x.g]); guardar(); pintar();
+    };
+    $('bajar').onclick = async () => {
+      $('col-msg').textContent = 'Preparando la imagen…';
+      try { const b = await imagen(pat, svgColor(pat, st.colores, st.lineas, -1)); $('col-msg').textContent = await entregar(b, `estrella-${pat.id}.png`); } catch (e) { $('col-msg').textContent = 'No se ha podido crear la imagen.'; }
+    };
+    $('a-papel').onclick = () => { location.hash = '#e/' + pat.id + '/papel'; };
+    muestras(); pintar();
+  }
+  // SVG → PNG de 2000 px (con los colores escritos, sin variables)
+  function imagen(pat, cuerpo) {
+    const css = getComputedStyle(document.documentElement), v = n => css.getPropertyValue(n).trim();
+    const s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${VB}" width="2000" height="2000"><rect x="-1.17" y="-1.17" width="2.34" height="2.34" fill="#fffdf8"/>` +
+      cuerpo.replace(/var\(--d-tinta\)/g, v('--d-tinta')).replace(/class="t0"/g, 'fill="none" stroke-width="0.012" stroke-linejoin="round" stroke="currentColor" class="t0"')
+        .replace(/<g style="--d-tinta:([^"]+)">/, '<g style="color:$1">').replace(/vector-effect="non-scaling-stroke"/g, '').replace(/stroke-width="1.5"/g, 'stroke-width="0.008"') + '</svg>';
+    return new Promise((ok, mal) => {
+      const img = new Image(); img.onload = () => { const c = document.createElement('canvas'); c.width = c.height = 2000; const x = c.getContext('2d'); x.drawImage(img, 0, 0, 2000, 2000); c.toBlob(b => b ? ok(b) : mal(), 'image/png'); };
+      img.onerror = mal; img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
+    });
+  }
+  async function entregar(blob, nombre) {
+    const file = new File([blob], nombre, { type: blob.type });
+    if (TACTIL && navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file] }); return 'Listo.'; } catch (e) { if (e.name === 'AbortError') return ''; } }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nombre; a.textContent = nombre; a.hidden = true; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+    return 'Descargado: ' + nombre;
+  }
+
+  // ---------- 3 · En papel ----------
+  const PAPELES = { A5: [14.8, 21], A4: [21, 29.7], A3: [29.7, 42] };
+  const papelElegido = () => Object.assign({ p: 'A4', o: 'v', m: 2, w: 30, h: 30 }, EST.papel || {});
+  function medidas(pat) {
+    const P = papelElegido(); let [w, h] = P.p === 'medida' ? [+P.w || 30, +P.h || 30] : PAPELES[P.p];
+    if (P.p !== 'medida' && P.o === 'h') [w, h] = [h, w];
+    const m = Math.max(0, +P.m || 0), R = Math.max(0, (Math.min(w, h) - 2 * m) / 2 / 1.1);
+    return { w, h, m, R, cx: w / 2, cy: h / 2, P };
+  }
+  // Aberturas del compás de cada paso (las circunferencias de los pasos, salvo la de partida)
+  function compases(pat) {
+    const o = [];
+    pat.pasos.forEach((p, k) => { if (k === 0) return; const rs = [...new Set((p.cons || []).filter(e => e.t === 'c').map(e => e.r.toFixed(6)))]; rs.forEach(r => o.push([k + 1, +r])); });
+    return o;
+  }
+  function medidasPaso(pat, k) {
+    if (!EST.papel || k < 0) return '';
+    const M = medidas(pat), p = pat.pasos[k];
+    if (k === 0) return `<li><span>Radio de la circunferencia</span><b>${cm(M.R)}</b></li><li><span>Centro: desde el borde izquierdo</span><b>${cm(M.cx)}</b></li><li><span>Centro: desde el borde de arriba</span><b>${cm(M.cy)}</b></li>`;
+    const rs = [...new Set((p.cons || []).filter(e => e.t === 'c').map(e => e.r.toFixed(6)))];
+    return rs.map(r => `<li><span>Abertura del compás</span><b>${cm(+r * M.R)}</b></li>`).join('');
+  }
+  function papel(pat) {
+    const P = papelElegido(), st = PP(pat.id);
+    $('etapa').innerHTML = `
+      <div class="cz">
+        <div class="panel" style="order:2">
+          <section class="tarj"><h2 style="margin-top:0">Tu papel</h2>
+            <p style="margin:0 0 4px">Tamaño</p><div class="ops" role="group" aria-label="Tamaño del papel" id="pp">${['A5', 'A4', 'A3', 'medida'].map(k => `<button data-v="${k}">${k === 'medida' ? 'A medida' : k}</button>`).join('')}</div>
+            <div class="campos mt" id="pmed"><label class="campo">Ancho (cm)<input type="number" id="pw" min="5" max="200" step="0.1" inputmode="decimal"></label><label class="campo">Alto (cm)<input type="number" id="ph" min="5" max="200" step="0.1" inputmode="decimal"></label></div>
+            <div id="pori"><p class="mt" style="margin-bottom:4px">Orientación</p><div class="ops" role="group" aria-label="Orientación" id="po"><button data-v="v">Vertical</button><button data-v="h">Horizontal</button></div></div>
+            <label class="campo mt">Margen alrededor (cm)<input type="number" id="pm" min="0" max="20" step="0.5" inputmode="decimal"></label>
+          </section>
+          <section class="tarj"><h2 style="margin-top:0">Medidas para dibujarla</h2><ul class="medidas" id="lista"></ul></section>
+          <section class="tarj"><h2 style="margin-top:0">Plantilla a tamaño real</h2>
+            <p class="muted" style="margin-top:0">Un PDF de tu papel para imprimir al 100 % (sin «ajustar a la página»). Lleva una raya de 5 cm para comprobar la escala.</p>
+            <div class="ops" role="group" aria-label="Qué lleva la plantilla" id="pq"><button data-v="inicio">Circunferencia dividida (paso 1)</button><button data-v="lapiz">Todas las líneas de lápiz</button><button data-v="dibujo">Dibujo terminado en gris</button></div>
+            <div class="ops mt"><button class="prim" id="pdf">📄 Descargar el PDF</button></div>
+            <p class="msg" id="pdf-msg" role="status" aria-live="polite"></p>
+            <label class="fila"><input type="checkbox" id="hecho"> Lo he dibujado en papel</label>
+          </section>
+        </div>
+        <div class="lienzo" style="order:1"><div class="papel-vista" id="vista"></div></div>
+      </div>`;
+    let que = st.plantilla || 'inicio';
+    $('pw').value = P.w; $('ph').value = P.h; $('pm').value = P.m;
+    $('hecho').checked = !!st.enPapel; $('hecho').onchange = e => { st.enPapel = e.target.checked; guardar(); };
+    const cambiar = (k, v) => { EST.papel = Object.assign(papelElegido(), { [k]: v }); guardar(); pintar(); };
+    $('pp').onclick = e => { const b = e.target.closest('button'); if (b) cambiar('p', b.dataset.v); };
+    $('po').onclick = e => { const b = e.target.closest('button'); if (b) cambiar('o', b.dataset.v); };
+    $('pq').onclick = e => { const b = e.target.closest('button'); if (b) { que = st.plantilla = b.dataset.v; guardar(); pintar(); } };
+    [['pw', 'w'], ['ph', 'h'], ['pm', 'm']].forEach(([id, k]) => $(id).oninput = e => { const v = parseFloat(String(e.target.value).replace(',', '.')); if (!isNaN(v)) cambiar(k, v); });
+    function pintar() {
+      const M = medidas(pat), Q = M.P;
+      $('pp').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === Q.p));
+      $('po').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === Q.o));
+      $('pq').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === que));
+      $('pmed').hidden = Q.p !== 'medida'; $('pori').hidden = Q.p === 'medida';
+      const ok = M.R > 0.5;
+      $('lista').innerHTML = ok ? [
+        ['Papel', `${cm(M.w).replace(' cm', '')} × ${cm(M.h)}`],
+        ['Radio de la circunferencia de partida', cm(M.R)],
+        ['Centro: desde el borde izquierdo', cm(M.cx)],
+        ['Centro: desde el borde de arriba', cm(M.cy)],
+        ...(pat.marco === 'hexagono' ? [['Lado del hexágono del borde (igual al radio)', cm(M.R)]] : []),
+        ...compases(pat).map(([k, r]) => [`Paso ${k}: abertura del compás`, cm(r * M.R)])
+      ].map(([a, b]) => `<li><span>${a}</span><b>${b}</b></li>`).join('') : '<li>El margen es demasiado grande para este papel.</li>';
+      $('pdf').disabled = !ok;
+      // Vista del papel a escala
+      const s = 300 / Math.max(M.w, M.h), W = M.w * s, H = M.h * s, cx = M.cx * s, cy = M.cy * s, R = M.R * s;
+      const g = ok ? capasPapel(pat, que) : '';
+      $('vista').innerHTML = `<svg viewBox="-4 -4 ${W + 8} ${H + 8}" width="${W + 8}" height="${H + 8}" role="img" aria-label="Vista del papel ${Q.p === 'medida' ? 'a medida' : Q.p}, con la circunferencia de radio ${cm(M.R)}">
+        <rect x="0" y="0" width="${W}" height="${H}" fill="#fff" stroke="#8a8478"/>
+        <rect x="${M.m * s}" y="${M.m * s}" width="${Math.max(0, W - 2 * M.m * s)}" height="${Math.max(0, H - 2 * M.m * s)}" fill="none" stroke="#b9b2a5" stroke-dasharray="4 3"/>
+        ${ok ? `<g transform="translate(${cx} ${cy}) scale(${R})" style="--d-cons:#a39d91;--d-tinta:#1f1d1a" class="dib">${g}</g>
+        <line x1="${cx}" y1="${cy}" x2="${cx - R * 0.7071}" y2="${cy - R * 0.7071}" stroke="#b3261e" stroke-width="1.5"/>
+        <path d="M${cx - 6} ${cy}h12M${cx} ${cy - 6}v12" stroke="#b3261e" stroke-width="1.5"/>
+        <text x="${cx - R * 0.36}" y="${cy - R * 0.36 - 8}" font-size="13" font-family="Inter,sans-serif" fill="#b3261e" text-anchor="middle" transform="rotate(45 ${cx - R * 0.36} ${cy - R * 0.36 - 8})" paint-order="stroke" stroke="#fff" stroke-width="4">R ${cm(M.R)}</text>` : ''}
+      </svg>`;
+    }
+    $('pdf').onclick = async () => {
+      const M = medidas(pat), doc = PDFS.pagina(M.w, M.h), X = p => M.cx + p.x * M.R, Y = p => M.cy - p.y * M.R;
+      const poner = (e, g, w) => {
+        if (e.t === 'l') doc.linea(X(e.a), Y(e.a), X(e.b), Y(e.b), g, w);
+        else if (e.t === 'c') doc.circulo(X(e.c), Y(e.c), e.r * M.R, g, w);
+        else for (let i = 0; i < e.v.length - (e.z ? 0 : 1); i++) { const a = e.v[i], b = e.v[(i + 1) % e.v.length]; doc.linea(X(a), Y(a), X(b), Y(b), g, w); }
+      };
+      const ps = pat.pasos;
+      if (que === 'inicio') (ps[0].cons || []).forEach(e => poner(e, 0.45, 0.25));
+      else if (que === 'lapiz') ps.forEach(p => (p.cons || []).forEach(e => poner(e, 0.6, 0.2)));
+      else { (ps[0].cons || []).forEach(e => poner(e, 0.8, 0.15)); ps.forEach(p => (p.tinta || []).forEach(e => poner(e, 0.6, 0.35))); }
+      doc.linea(M.cx - 0.3, M.cy, M.cx + 0.3, M.cy, 0, 0.3); doc.linea(M.cx, M.cy - 0.3, M.cx, M.cy + 0.3, 0, 0.3);
+      const yb = M.h - Math.max(0.6, Math.min(M.m, 2) / 2);
+      doc.linea(1, yb, 6, yb, 0, 0.4); doc.linea(1, yb - 0.15, 1, yb + 0.15, 0, 0.4); doc.linea(6, yb - 0.15, 6, yb + 0.15, 0, 0.4);
+      doc.texto(6.3, yb + 0.12, '5 cm', 8);
+      doc.texto(1, Math.max(0.7, Math.min(M.m, 2) / 2 + 0.2), `${pat.nombre} · radio ${cm(M.R)} · Estrellas (libro de Eric Broug)`, 8);
+      $('pdf-msg').textContent = await entregar(doc.blob(), `estrella-${pat.id}-${M.P.p}.pdf`);
+    };
+    pintar();
+  }
+  function capasPapel(pat, que) {
+    const ps = pat.pasos, ch = s => s.replace(/class="t0"/g, 'class="t0" style="stroke-width:1.2"');
+    if (que === 'inicio') return (ps[0].cons || []).map(e => el(e, 'c0')).join('');
+    if (que === 'lapiz') return ps.flatMap(p => (p.cons || []).map(e => el(e, 'c0'))).join('');
+    return (ps[0].cons || []).map(e => el(e, 'c0')).join('') + ch(tintaFinal(pat));
+  }
+
+  window.ESTRELLAS.ocupado = () => false;
+  window.ESTRELLAS.ruta = ruta;
+  ruta.antes = false; ruta();
+})();
+</script>
+<script>
+/* ===== Ajustes, novedades y actualización automática (Guía común de indalo-apps) ===== */
+(function(){
+  const q=s=>document.querySelector(s);
+  const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+  const VERSION=(q('meta[name="app-version"]')||{}).content||'dev';
+  const NOVEDADES=[
+    ["1.0",["⭐ Siete estrellas islámicas paso a paso con regla y compás, del libro de Eric Broug: Bagdad, El Cairo (dos), Konya, Delhi, Damasco y Fez","✏️ Trazar: primero el objetivo; en cada paso, lo nuevo en azul y más grueso, con los cruces importantes y dónde pinchar el compás","🎨 Colorear: toca las piezas; las piezas iguales se pintan a la vez, con cuatro paletas con nombre y «Probar colores»","📐 En papel: medidas en centímetros para A5, A4, A3 o a medida y plantilla en PDF a tamaño real"]],
+  ];
+  const verCmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0};
+  const EN_WEB=/\.github\.io$/.test(location.hostname)||location.hostname==='localhost';
+  // ---- Preferencias: letra y tema ----
+  const PREF=Object.assign({letra:'normal',tema:'auto'},store.get('estrellas-pref-v1',{}));
+  function aplicarPref(){
+    const r=document.documentElement;
+    if(PREF.letra==='normal')r.removeAttribute('data-letra');else r.setAttribute('data-letra',PREF.letra);
+    // Tamaño de texto del sistema (Dynamic Type en iPhone/iPad): 17 pt por defecto
+    try{const t=document.createElement('span');t.style.font='-apple-system-body';if(t.style.font){t.style.position='absolute';t.style.visibility='hidden';document.body.appendChild(t);const fs=parseFloat(getComputedStyle(t).fontSize);t.remove();
+      if(fs>0)r.style.setProperty('--esc-sis',Math.min(1.9,Math.max(1.2,fs/14.2)).toFixed(3));}}catch(e){}
+    if(PREF.tema==='auto')r.removeAttribute('data-tema');else r.setAttribute('data-tema',PREF.tema);
+    document.querySelectorAll('meta[name="theme-color"]').forEach((m,i)=>m.setAttribute('content',PREF.tema==='claro'?'#24466e':PREF.tema==='oscuro'?'#13171d':(i?'#13171d':'#24466e')));
+    document.querySelectorAll('[data-op]').forEach(g=>g.querySelectorAll('button').forEach(b=>{const on=b.dataset.val===PREF[g.dataset.op];b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}));
+  }
+  document.querySelectorAll('[data-op]').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const antes=PREF[g.dataset.op];PREF[g.dataset.op]=b.dataset.val;store.set('estrellas-pref-v1',PREF);aplicarPref();
+    void antes;}));
+  aplicarPref();
+  // ---- Ventanas ----
+  let foco=null;
+  window.abrirDlg=id=>abrir(id);window.cerrarDlg=id=>cerrar(id);
+  function abrir(id){foco=document.activeElement;q('#'+id).hidden=false;q('#'+id+' .x').focus()}
+  function cerrar(id){q('#'+id).hidden=true;if(foco&&foco.focus)try{foco.focus()}catch(e){}}
+  q('#aj-ver').textContent=VERSION;q('#aj-ver2').textContent=VERSION;
+  q('#btn-version').textContent='Ajustes · Versión '+VERSION+' · Novedades';
+  q('#btn-ajustes').onclick=()=>abrir('dlg-ajustes');
+  q('#btn-version').onclick=()=>abrir('dlg-ajustes');
+  ['aj-x','aj-cerrar'].forEach(id=>q('#'+id).onclick=()=>cerrar('dlg-ajustes'));
+  ['nov-x','nov-cerrar'].forEach(id=>q('#'+id).onclick=()=>cerrar('dlg-novedades'));
+  q('#aj-instalar').onclick=()=>IK.abrirInstalar();
+  q('#aj-buscar').onclick=()=>IK.buscar(q('#aj-buscar'),q('#aj-upd-msg'));
+  q('#aj-novedades').onclick=()=>{cerrar('dlg-ajustes');verNovedades(null)};
+  q('#aj-contacto').onclick=()=>{try{window.open('https://github.com/indalo-apps/estrellas/issues','_blank','noopener')}catch(e){}};
+  q('#aj-privacidad').onclick=()=>{cerrar('dlg-ajustes');abrir('dlg-privacidad')};
+  ['priv-x','priv-cerrar'].forEach(id=>q('#'+id).onclick=()=>{cerrar('dlg-privacidad');abrir('dlg-ajustes')});
+  document.querySelectorAll('.dlg').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)cerrar(d.id)}));
+  document.addEventListener('keydown',e=>{
+    const d=[...document.querySelectorAll('.dlg')].find(x=>!x.hidden);if(!d)return;
+    if(e.key==='Escape'){cerrar(d.id);return}
+    if(e.key!=='Tab')return;const f=[...d.querySelectorAll('button:not([hidden]),input')].filter(x=>!x.closest('[hidden]'));const a=f[0],z=f[f.length-1];
+    if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}
+  });
+  // Arrastrar la ventana hacia abajo para cerrarla
+  document.querySelectorAll('.hoja').forEach(h=>{let y0=null;
+    h.addEventListener('touchstart',e=>{y0=h.scrollTop<=0?e.touches[0].clientY:null},{passive:true});
+    h.addEventListener('touchmove',e=>{if(y0==null)return;const dy=e.touches[0].clientY-y0;if(dy>0)h.style.transform=`translateY(${dy}px)`},{passive:true});
+    h.addEventListener('touchend',e=>{if(y0==null)return;const dy=e.changedTouches[0].clientY-y0;h.style.transform='';y0=null;if(dy>90)cerrar(h.parentNode.id)});
+  });
+  // ---- Novedades ----
+  function verNovedades(desde){
+    const todas=NOVEDADES.filter(([v])=>!desde||verCmp(v,desde)>0);if(!todas.length)return;
+    const lista=todas.slice(0,4),mas=todas.length-lista.length;
+    q('#nov-titulo').textContent=desde?tr('¡La app se ha actualizado!','The app has been updated!'):tr('Novedades','What’s new');
+    q('#nov-lista').innerHTML=lista.map(([v,items])=>`<h4>${tr('Versión','Version')} ${v}</h4><ul>${items.map(t=>`<li>${t}</li>`).join('')}</ul>`).join('')
+      +(mas>0?`<p class="muted">${tr(`…y ${mas} ${mas===1?'versión':'versiones'} más.`,`…and ${mas} more ${mas===1?'version':'versions'}.`)}</p>`:'');
+    abrir('dlg-novedades');
+  }
+  (function(){const vista=store.get('estrellas-version',null);store.set('estrellas-version',VERSION);if(vista&&verCmp(VERSION,vista)>0)setTimeout(()=>verNovedades(vista),700)})();
+  // ---- Actualización automática ----
+  // No se recarga con una ventana abierta; el coloreado y el paso ya están guardados en el móvil
+  let pulsando=false;
+  addEventListener('pointerdown',()=>pulsando=true,true);addEventListener('pointerup',()=>pulsando=false,true);addEventListener('pointercancel',()=>pulsando=false,true);
+  const seguroRecargar=()=>!document.querySelector('.dlg:not([hidden])')&&!document.getElementById('ik-sheet')&&!pulsando&&!(document.activeElement&&document.activeElement.type==='color');
+  let pendiente=false;
+  function actualizar(){
+    if(!seguroRecargar()){pendiente=true;return}
+    pendiente=false;q('#barra-act').hidden=false;
+    setTimeout(()=>location.replace(location.pathname+'?u='+Date.now()+location.hash),900);
+  }
+  if(/[?&]u=\d/.test(location.search))history.replaceState(null,'',location.pathname+location.search.replace(/[?&]u=\d+/,'').replace(/^&/,'?')+location.hash);
+  async function buscarVersion(){const v=await IK.versionPublicada();if(v&&verCmp(v,VERSION)>0)actualizar()}
+  new MutationObserver(()=>{if(pendiente&&seguroRecargar())actualizar()}).observe(document.body,{subtree:true,attributes:true,childList:true,attributeFilter:['hidden']});
+  addEventListener('pointerup',()=>setTimeout(()=>{if(pendiente&&seguroRecargar())actualizar()},300));
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')buscarVersion()});
+  addEventListener('focus',buscarVersion);
+  setInterval(buscarVersion,90*1000);
+  setTimeout(buscarVersion,3000);
+  IK.init({nombre:'Estrellas',clave:'estrellas',version:VERSION,onNueva:()=>actualizar(),esInicio:()=>!document.querySelector('.dlg:not([hidden])')});
+  if(EN_WEB&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{}));
+})();
+</script>
+</body>
+</html>
