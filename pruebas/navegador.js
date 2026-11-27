@@ -25,6 +25,12 @@ async function axe(p, donde) {
       await p.goto(URL0 + `#e/${id}/${et}`); await p.waitForTimeout(150);
       if (tema === 'light' || id === 'fez') await axe(p, `${id}/${et} (${nombre}, ${tema})`);
       if (et === 'trazar' && tema === 'light') {
+        await p.click('#sig'); await p.click('#como-div');
+        const nd = await p.evaluate(i => PATRONES.find(x => x.id === i).division.length, id);
+        await axe(p, `${id}/dividir (${nombre})`);
+        for (let k = 0; k < nd; k++) await p.click('#sig');
+        if (!/^Paso 1$/.test((await p.textContent('#paso-t')).trim())) fallo(`${id}: al acabar «Cómo dividir» no vuelve al paso 1`); else ok++;
+        await p.click('#ant');
         const n = await p.evaluate(i => PATRONES.find(x => x.id === i).pasos.length, id);
         for (let k = 0; k < n; k++) await p.click('#sig');
         const t = await p.textContent('#paso-t'), s = await p.textContent('#sig');

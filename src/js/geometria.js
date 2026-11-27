@@ -17,7 +17,13 @@ const GEO = (function () {
   const circ = (c, r) => ({ t: 'c', c, r });
   const poli = (v, z) => ({ t: 'p', v, z: !!z });
   const mapE = (e, f) => e.t === 'l' ? seg(f(e.a), f(e.b)) : e.t === 'c' ? circ(f(e.c), e.r) : poli(e.v.map(f), e.z);
-  const rotE = (e, a) => mapE(e, p => rotP(p, a));
+  // Arco de circunferencia {t:'k', c, r, a1, a2}: de a1 a a2 (grados, en sentido contrario a las agujas del reloj)
+  const arco = (c, r, a1, a2) => ({ t: 'k', c, r, a1, a2 });
+  // Marca corta del compás: arco de centro c y radio r alrededor del punto q (±h grados)
+  const marca = (c, r, q, h) => { const a = Math.atan2(q.y - c.y, q.x - c.x) / R; h = h || 14; return arco(c, r, a - h, a + h); };
+  // Rótulo (una letra junto a un punto): {t:'x', p, s, d} con d = dirección hacia donde se aparta el texto
+  const rotulo = (p, s, d) => ({ t: 'x', p, s, d: d === undefined ? Math.atan2(p.y, p.x) / R : d });
+  const rotE = (e, a) => e.t === 'x' ? rotulo(rotP(e.p, a), e.s, e.d + a) : e.t === 'k' ? arco(rotP(e.c, a), e.r, e.a1 + a, e.a2 + a) : mapE(e, p => rotP(p, a));
   const espE = (e, a) => mapE(e, p => espP(p, a));
   const giros = (els, n, paso, desde) => { const o = []; for (let k = desde || 0; k < n; k++) for (const e of [].concat(els)) o.push(rotE(e, k * paso)); return o; };
   // Recta por el punto p con dirección d (grados), a una distancia «off» del centro (normal = d+90)
@@ -69,6 +75,6 @@ const GEO = (function () {
   const diametros = (n, a0) => { const o = []; for (let k = 0; k < n / 2; k++) { const a = a0 + k * 360 / n; o.push(seg(pol(1.1, a), pol(1.1, a + 180))); } return o; };
   const cadena = (pts, z) => { const o = []; for (let i = 0; i < pts.length - (z ? 0 : 1); i++) o.push(seg(pts[i], pts[(i + 1) % pts.length])); return o; };
 
-  return { R, P, pol, cp, sub, add, mul, dot, crs, len, dist, rotP, espP, seg, circ, poli, rotE, espE, mapE, giros, recta, X, XC, CC, cerca, rayo, cruce, diametros, cadena };
+  return { R, P, pol, cp, sub, add, mul, dot, crs, len, dist, rotP, espP, seg, circ, poli, rotE, espE, mapE, arco, marca, rotulo, giros, recta, X, XC, CC, cerca, rayo, cruce, diametros, cadena };
 })();
 if (typeof module !== 'undefined') module.exports = GEO;

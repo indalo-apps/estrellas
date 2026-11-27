@@ -57,6 +57,23 @@ for (const pat of PAT) {
   const cuenta = {}; caras.forEach(c => cuenta[c.g] = (cuenta[c.g] || 0) + 1);
   for (const [g, k] of Object.entries(cuenta)) { const c = caras.find(x => x.g == g); comprobar(k % orden === 0 || (k === 1 && c.r < 1e-6), `${n}: el tipo de pieza ${g} aparece ${k} veces (no es múltiplo de ${orden})`); }
 }
+// Cómo dividir la circunferencia: acaba en los mismos diámetros del paso 1, y los puntos marcados en la circunferencia son de la división
+for (const pat of PAT) {
+  const D = pat.division || [];
+  comprobar(D.length >= 5, `${pat.id}: falta cómo dividir la circunferencia`);
+  const fin = D[D.length - 1].cons.filter(e => e.t === 'l'), p1 = pat.pasos[0].cons.filter(e => e.t === 'l');
+  const iguales = (s, r) => (G.dist(s.a, r.a) < 1e-9 && G.dist(s.b, r.b) < 1e-9) || (G.dist(s.a, r.b) < 1e-9 && G.dist(s.b, r.a) < 1e-9);
+  comprobar(fin.length === p1.length && fin.every(s => p1.some(r => iguales(s, r))), `${pat.id}: la división no acaba en los diámetros del paso 1`);
+  const angDiv = p1.flatMap(s => [s.a, s.b]).map(q => Math.atan2(q.y, q.x));
+  const enDiv = q => angDiv.some(a => Math.abs(Math.atan2(Math.sin(Math.atan2(q.y, q.x) - a), Math.cos(Math.atan2(q.y, q.x) - a))) < 1e-9);
+  // Los cuadros de los pasos en que se marcan puntos de la circunferencia con el compás (no A, B, C, D) son puntos de la división
+  D.forEach((p, k) => { if (k < 1) return; (p.cuadros || []).filter(q => Math.abs(G.len(q) - 1) < 1e-9 && (p.cons || []).some(e => e.t === 'k' && Math.abs(G.dist(e.c, q) - e.r) < 1e-9 && G.len(e.c) > 0.99)).forEach(q => comprobar(enDiv(q), `${pat.id} división paso ${k + 1}: el punto (${q.x.toFixed(3)}, ${q.y.toFixed(3)}) no es de la división en ${pat.div}`)); });
+  // Cada arco marca un punto que está sobre su circunferencia (el arco pasa por el cuadro que señala)
+  D.forEach((p, k) => (p.cons || []).filter(e => e.t === 'k').forEach(e => {
+    const m = G.add(e.c, G.pol(e.r, (e.a1 + e.a2) / 2));
+    comprobar(Math.abs(m.x) < 1.17 && Math.abs(m.y) < 1.17, `${pat.id} división paso ${k + 1}: un arco se sale del dibujo`);
+  }));
+}
 // Medidas conocidas
 const P = id => PAT.find(p => p.id === id);
 const dam = P('damasco').pasos;

@@ -20,12 +20,15 @@
     extra = extra || '';
     if (e.t === 'l') return `<line class="${cls}" x1="${f(e.a.x)}" y1="${f(-e.a.y)}" x2="${f(e.b.x)}" y2="${f(-e.b.y)}"${extra}/>`;
     if (e.t === 'c') return `<circle class="${cls}" cx="${f(e.c.x)}" cy="${f(-e.c.y)}" r="${f(e.r)}"${extra}/>`;
+    if (e.t === 'k') { const R = Math.PI / 180, p1 = GEO.pol(e.r, e.a1), p2 = GEO.pol(e.r, e.a2); return `<path class="${cls}" d="M${f(e.c.x + p1.x)} ${f(-(e.c.y + p1.y))}A${f(e.r)} ${f(e.r)} 0 ${e.a2 - e.a1 > 180 ? 1 : 0} 0 ${f(e.c.x + p2.x)} ${f(-(e.c.y + p2.y))}"${extra}/>`; }
+    if (e.t === 'x') { const q = GEO.add(e.p, GEO.pol(0.1, e.d)); return `<text class="rot" x="${f(q.x)}" y="${f(-q.y + 0.04)}" font-size=".11" text-anchor="middle">${e.s}</text>`; }
     return `<${e.z ? 'polygon' : 'polyline'} class="${cls}" points="${e.v.map(p => f(p.x) + ',' + f(-p.y)).join(' ')}"${extra}/>`;
   }
   const VB = '-1.17 -1.17 2.34 2.34';
-  function capas(pat, i, o) {
+  function capas(pat, i, o) { return capasDe(pat.pasos, i, o); }
+  function capasDe(pasos, i, o) {
     o = o || {};
-    const pasos = pat.pasos, cur = pasos[i] || {}, anim = o.anim && !REDUCIR.matches ? ' pathLength="1"' : '';
+    const cur = pasos[i] || {}, anim = o.anim && !REDUCIR.matches ? ' pathLength="1"' : '';
     let c = '', t = '';
     for (let k = 0; k < i; k++) { if (o.lapiz !== false) (pasos[k].cons || []).forEach(e => c += el(e, 'c0')); (pasos[k].tinta || []).forEach(e => t += el(e, 't0')); }
     if (cur.fin) { if (o.lapiz === false) c = ''; return c + t; }
@@ -109,7 +112,8 @@
   // ---------- 1 · Trazar ----------
   function trazar(pat) {
     const st = PP(pat.id), N = pat.pasos.length;
-    let pos = Math.min(st.paso || 0, N), lapiz = st.lapiz !== false;
+    let pos = Math.min(st.paso || 0, N), lapiz = st.lapiz !== false, dv = -1;
+    const DV = pat.division || [];
     $('etapa').innerHTML = `
       <div class="cz">
         <div class="lienzo fijo" id="lz"><svg class="dib" id="dib" viewBox="${VB}" role="img"></svg></div>
@@ -119,6 +123,7 @@
             <div class="puntos" id="puntos" aria-hidden="true">${'<i></i>'.repeat(N + 1)}</div>
             <p class="texto-paso" id="paso-txt" aria-live="polite"></p>
             <div class="nav"><button id="ant">‹ Anterior</button><button class="prim" id="sig">Siguiente ›</button></div>
+            <button id="como-div" class="mt" style="width:100%" hidden>📐 Cómo dividir la circunferencia en ${pat.div === 12 ? 'doce' : 'diez'} partes</button>
             ${TACTIL ? '<p class="muted" style="margin:8px 0 0">También puedes deslizar el dibujo a un lado o al otro.</p>' : ''}
           </section>
           <section class="tarj" id="ley-t"><h3 style="margin-top:0">Cómo leer el dibujo</h3>
@@ -139,7 +144,22 @@
     $('ver-lapiz').checked = lapiz;
     $('ver-lapiz').onchange = e => { lapiz = st.lapiz = e.target.checked; guardar(); pintar(false); };
     $('hecho-papel').checked = !!st.enPapel; $('hecho-papel').onchange = e => { st.enPapel = e.target.checked; guardar(); };
+    function pintarDivision(anim) {
+      const p = DV[dv];
+      dib.innerHTML = capasDe(DV, dv, { anim });
+      dib.setAttribute('aria-label', `Cómo dividir la circunferencia, paso ${dv + 1} de ${DV.length}: ${p.txt}`);
+      $('paso-t').textContent = `Dividir · ${dv + 1}`; $('paso-n').textContent = `${dv + 1} de ${DV.length}`;
+      $('paso-txt').textContent = p.txt;
+      $('puntos').innerHTML = '<i></i>'.repeat(DV.length); $('puntos').querySelectorAll('i').forEach((x, k) => x.className = k === dv ? 'a' : k < dv ? 'y' : '');
+      $('ant').disabled = false; $('ant').textContent = dv === 0 ? '‹ Volver al paso 1' : '‹ Anterior';
+      $('sig').textContent = dv === DV.length - 1 ? 'Volver al paso 1 ›' : 'Siguiente ›';
+      $('como-div').hidden = true; $('fila-lapiz').hidden = true; $('fila-hecho').hidden = true; $('med-paso').hidden = true;
+    }
     function pintar(anim) {
+      if (dv >= 0) return pintarDivision(anim);
+      $('ant').textContent = '‹ Anterior';
+      if ($('puntos').children.length !== N + 1) $('puntos').innerHTML = '<i></i>'.repeat(N + 1);
+      $('como-div').hidden = !(pos === 1 && DV.length);
       const objetivo = pos === 0, p = pat.pasos[pos - 1] || {}, fin = !!p.fin;
       dib.innerHTML = objetivo ? `<circle cx="0" cy="0" r="1" fill="none" stroke="var(--d-cons)" stroke-width="1" vector-effect="non-scaling-stroke"/>${tintaFinal(pat)}` : capas(pat, pos - 1, { anim, lapiz: fin ? lapiz : true });
       dib.setAttribute('aria-label', objetivo ? `${pat.nombre} terminada: el objetivo` : `Paso ${pos} de ${N}: ${p.txt}`);
@@ -157,14 +177,19 @@
       st.paso = pos; guardar();
     }
     const ir = (d, foco) => {
+      if (dv >= 0) { dv += d; if (dv < 0 || dv >= DV.length) { dv = -1; pintar(false); } else pintar(d > 0); verTexto(foco); return; }
       if (d > 0 && pos === N) { location.hash = '#e/' + pat.id + '/colorear'; return; }
       const n = Math.max(0, Math.min(N, pos + d)); if (n === pos) return; pos = n; pintar(d > 0);
-      // Que el texto del paso nuevo quede a la vista (bajo el dibujo fijo)
+      verTexto(foco);
+    };
+    // Que el texto del paso nuevo quede a la vista (bajo el dibujo fijo)
+    const verTexto = foco => {
       const t = $('paso-t'), r = t.getBoundingClientRect(), fijo = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--fijo')) || 0;
       if (r.top < (cab.offsetHeight + fijo) || r.bottom > innerHeight) t.scrollIntoView({ block: 'start', behavior: REDUCIR.matches ? 'auto' : 'smooth' });
       if (foco) t.focus({ preventScroll: true });
     };
     $('ant').onclick = () => ir(-1); $('sig').onclick = () => ir(1);
+    $('como-div').onclick = () => { dv = 0; pintar(true); verTexto(true); };
     let x0 = null, y0 = null;
     lz.addEventListener('touchstart', e => { if (e.touches.length === 1) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; } else x0 = null; }, { passive: true });
     lz.addEventListener('touchend', e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null; if (Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(dy)) ir(dx < 0 ? 1 : -1); }, { passive: true });

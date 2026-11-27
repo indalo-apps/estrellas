@@ -2,13 +2,41 @@
    Cada paso: txt (qué hacer), cons (líneas de construcción, a lápiz), tinta (líneas del dibujo, a rotulador),
    cuadros (cruces importantes), compas (dónde pinchar el compás). Los textos son propios; la construcción sigue el libro. */
 const PATRONES = (function () {
-  const G = GEO, { P, pol, cp, seg, circ, poli, giros, recta, X, XC, cerca, rayo, cruce, diametros, cadena, rotE, rotP, espP, mapE, dist, add, sub, mul, len } = G;
+  const G = GEO, { arco, marca, rotulo, P, pol, cp, seg, circ, poli, giros, recta, X, XC, cerca, rayo, cruce, diametros, cadena, rotE, rotP, espP, mapE, dist, add, sub, mul, len } = G;
   const T = typeof TRAZOS !== 'undefined' ? TRAZOS : require('./trazos.js');
   const deLista = A => A.map(a => seg(P(a[0], a[1]), P(a[2], a[3])));
   // Gira n veces y quita los tramos repetidos (los que caen justo en el borde del sector)
   const girosSin = (els, n, paso) => { const o = []; for (const e of giros(els, n, paso)) if (!o.some(x => (dist(x.a, e.a) < 1e-6 && dist(x.b, e.b) < 1e-6) || (dist(x.a, e.b) < 1e-6 && dist(x.b, e.a) < 1e-6))) o.push(e); return o; };
   const inicio = (n, a0, extra) => ({ txt: `Traza una circunferencia y divídela en ${n === 10 ? 'diez' : 'doce'} partes iguales con ${n / 2} diámetros.${extra || ''}`, cons: [circ(P(0, 0), 1), ...diametros(n, a0)], inicio: true });
   const L = [];
+
+  // ---------- Cómo dividir la circunferencia con el compás (antes del paso 1) ----------
+  // En 12 partes: el radio cabe seis veces en la circunferencia; la perpendicular sale de dos arcos que se cruzan.
+  // En 10 partes: el lado del pentágono (construcción de Ptolomeo) da cinco puntos y los diámetros, los otros cinco.
+  function division(n, a0) {
+    const O = P(0, 0), A = P(1, 0), B = P(-1, 0), C = P(0, 1), D = P(0, -1), c0 = circ(O, 1);
+    const hor = seg(P(-1.1, 0), P(1.1, 0)), k = Math.sqrt(1.5 * 1.5 - 1), V1 = P(0, k), V2 = P(0, -k), ver = seg(P(0, k), P(0, -k));
+    const letras = (...l) => l.map(([p, s, d]) => rotulo(p, s, d));
+    const AB = letras([A, 'A', -45], [B, 'B', 225]), CD = letras([C, 'C', 45], [D, 'D', -45]);
+    const vertical = { txt: 'Ahora la perpendicular por el centro. Abre el compás bastante más que la mitad de AB y, pinchando en A y luego en B, traza dos arcos que se crucen a un lado y a otro. Une los dos cruces con la regla: esa línea pasa por el centro y corta la circunferencia en C y D.', cons: [marca(A, 1.5, V1, 10), marca(A, 1.5, V2, 10), marca(B, 1.5, V1, 10), marca(B, 1.5, V2, 10), ver, ...CD], compas: [A, B], cuadros: [V1, V2] };
+    const primero = { txt: 'Pincha el compás en un punto (será el centro) y traza la circunferencia. Con la regla, traza una recta que pase por el centro: un diámetro. Corta la circunferencia en A y B.', cons: [c0, hor, ...AB], compas: [O], cuadros: [A, B] };
+    if (n === 12) return [
+      primero,
+      { txt: 'Sin cambiar la abertura del compás (el radio), pincha en A y marca la circunferencia a los dos lados. Haz lo mismo pinchando en B. El radio cabe justo seis veces en la circunferencia: ya tienes seis puntos.', cons: [marca(A, 1, cp(60)), marca(A, 1, cp(-60)), marca(B, 1, cp(120)), marca(B, 1, cp(240))], compas: [A, B], cuadros: [cp(60), cp(-60), cp(120), cp(240)] },
+      vertical,
+      { txt: 'Vuelve a abrir el compás con el radio. Pincha en C y marca la circunferencia a los dos lados; haz lo mismo desde D. Ya tienes los doce puntos, todos a la misma distancia.', cons: [marca(C, 1, cp(30)), marca(C, 1, cp(150)), marca(D, 1, cp(-30)), marca(D, 1, cp(210))], compas: [C, D], cuadros: [cp(30), cp(150), cp(-30), cp(210)] },
+      { txt: 'Une cada punto con el de enfrente pasando por el centro: son seis diámetros y la circunferencia queda dividida en doce partes iguales. Ya has hecho el paso 1.', cons: diametros(12, 0) }];
+    // Diez partes: se construye con el primer punto en C y se gira para que coincida con el paso 1
+    const gir = a0 - 90, gP = q => G.rotP(q, gir), gir_ = s => ({ ...s, cons: (s.cons || []).map(e => G.rotE(e, gir)), compas: (s.compas || []).map(gP), cuadros: (s.cuadros || []).map(gP) });
+    const M = P(0.5, 0), rMC = Math.hypot(0.5, 1), Nn = P(0.5 - rMC, 0), lado = Math.hypot(Nn.x, 1);
+    const p5 = [90, 18, -54, 234, 162].map(cp), aC = Math.atan2(C.y - M.y, C.x - M.x) / G.R;
+    return [primero, vertical,
+      { txt: 'Busca el punto M, en la mitad entre el centro y A. Con la abertura del radio, pincha en A y traza un arco que corte la circunferencia a los dos lados; une esos dos cortes con la regla: la línea cruza el diámetro AB justo en la mitad, en M.', cons: [arco(A, 1, 105, 255), seg(cp(60), cp(-60)), ...letras([M, 'M', -60])], compas: [A], cuadros: [M] },
+      { txt: 'Pincha en M y abre el compás hasta C. Traza un arco hasta cortar el diámetro AB al otro lado del centro: ese corte es N.', cons: [arco(M, rMC, aC - 4, 184), ...letras([Nn, 'N', 240])], compas: [M], cuadros: [C, Nn] },
+      { txt: 'La distancia de C a N es el lado del pentágono. Abre el compás de C a N y, desde C, ve marcando la circunferencia a un lado y a otro: salen cinco puntos.', cons: [marca(C, lado, p5[1]), marca(C, lado, p5[4]), marca(p5[1], lado, p5[2]), marca(p5[4], lado, p5[3])], compas: [C, p5[1], p5[4]], cuadros: p5 },
+      { txt: 'Une cada uno de los cinco puntos con el centro y prolonga la línea hasta el otro lado: cada diámetro da un punto más. Son diez partes iguales. Ya has hecho el paso 1.', cons: diametros(10, 90) }].map(gir_);
+  }
+
 
   // ---------- 1 · Madrasa al-Mustansiriyya, Bagdad ----------
   (function () {
@@ -211,6 +239,8 @@ const PATRONES = (function () {
     });
   })();
 
+  const A0 = { bagdad: 90, 'cairo-qaytbay': 90, konya: 0, delhi: 0, damasco: 0, 'cairo-hasan': 90, fez: 90 };
+  L.forEach(p => { p.division = division(p.div, A0[p.id]); });
   return L;
 })();
 if (typeof module !== 'undefined') module.exports = PATRONES;
