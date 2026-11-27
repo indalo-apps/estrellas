@@ -4,6 +4,7 @@
   const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
   const VERSION=(q('meta[name="app-version"]')||{}).content||'dev';
   const NOVEDADES=[
+    ["1.2",["📍 Trazar: un cuadrado relleno marca dónde empieza y dónde acaba cada tramo de rotulador","🧭 Más cruces marcados (parejas de Konya, dodecágono, estrellas y uves del sultán Hasán) y en cada polígono se dice de cuántos en cuántos se unen los puntos","📏 Fez, paso 12: cómo coger la abertura del compás para las circunferencias pequeñas"]],
     ["1.1",["📐 Paso 1: nuevo botón «Cómo dividir la circunferencia» en doce partes (con el radio) o en diez (con el lado del pentágono), paso a paso y con las letras de cada punto"]],
     ["1.0",["⭐ Siete estrellas islámicas paso a paso con regla y compás, del libro de Eric Broug: Bagdad, El Cairo (dos), Konya, Delhi, Damasco y Fez","✏️ Trazar: primero el objetivo; en cada paso, lo nuevo en azul y más grueso, con los cruces importantes y dónde pinchar el compás","🎨 Colorear: toca las piezas; las piezas iguales se pintan a la vez, con cuatro paletas con nombre y «Probar colores»","📐 En papel: medidas en centímetros para A5, A4, A3 o a medida y plantilla en PDF a tamaño real"]],
   ];

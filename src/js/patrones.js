@@ -6,6 +6,25 @@ const PATRONES = (function () {
   const T = typeof TRAZOS !== 'undefined' ? TRAZOS : require('./trazos.js');
   const deLista = A => A.map(a => seg(P(a[0], a[1]), P(a[2], a[3])));
   // Gira n veces y quita los tramos repetidos (los que caen justo en el borde del sector)
+  // Une los tramos rectos que siguen uno a otro en la misma línea (los datos de trazos.js vienen partidos en los cruces)
+  const unir = segs => {
+    const S = segs.map(s => [s.a, s.b]);
+    const enLinea = (a, b, q) => Math.abs(G.crs(sub(b, a), sub(q, a))) / dist(a, b) < 1e-5;
+    let cambio = true;
+    while (cambio) {
+      cambio = false;
+      for (let i = 0; i < S.length && !cambio; i++) for (let j = i + 1; j < S.length && !cambio; j++) {
+        const [a, b] = S[i], [c, d] = S[j];
+        if (!enLinea(a, b, c) || !enLinea(a, b, d)) continue;
+        const L = dist(a, b), u = mul(sub(b, a), 1 / L), t1 = G.dot(sub(c, a), u), t2 = G.dot(sub(d, a), u);
+        const lo = Math.min(t1, t2), hi = Math.max(t1, t2);
+        if (hi < -1e-5 || lo > L + 1e-5) continue;          // no se tocan
+        const m = Math.min(0, lo), M = Math.max(L, hi);
+        S[i] = [m === 0 ? a : (t1 < t2 ? c : d), M === L ? b : (t1 < t2 ? d : c)]; S.splice(j, 1); cambio = true;
+      }
+    }
+    return S.map(([a, b]) => seg(a, b));
+  };
   const girosSin = (els, n, paso) => { const o = []; for (const e of giros(els, n, paso)) if (!o.some(x => (dist(x.a, e.a) < 1e-6 && dist(x.b, e.b) < 1e-6) || (dist(x.a, e.b) < 1e-6 && dist(x.b, e.a) < 1e-6))) o.push(e); return o; };
   const inicio = (n, a0, extra) => ({ txt: `Traza una circunferencia y divídela en ${n === 10 ? 'diez' : 'doce'} partes iguales con ${n / 2} diámetros.${extra || ''}`, cons: [circ(P(0, 0), 1), ...diametros(n, a0)], inicio: true });
   const L = [];
@@ -47,7 +66,7 @@ const PATRONES = (function () {
       intro: 'Una estrella de diez puntas hecha con dos estrellas de cinco y una de diez. Es la más sencilla del libro: todo sale de unir puntos de la circunferencia.',
       pasos: [
         inicio(10, 90, ' Uno de ellos, vertical.'),
-        { txt: 'Dibuja una estrella de cinco puntas uniendo, de dos en dos, los puntos de la circunferencia que empiezan arriba.', cons: cadena([p(0), p(4), p(8), p(2), p(6)], true) },
+        { txt: 'Dibuja una estrella de cinco puntas: empieza en el punto de arriba y une los puntos de la circunferencia de cuatro en cuatro (sáltate tres) hasta volver al principio.', cons: cadena([p(0), p(4), p(8), p(2), p(6)], true) },
         { txt: 'Dibuja la otra estrella de cinco puntas con los cinco puntos que quedan libres. Esta tiene una punta abajo.', cons: cadena([p(1), p(5), p(9), p(3), p(7)], true) },
         { txt: 'Dibuja una estrella de diez puntas de un solo trazo: desde un punto de la circunferencia, sáltate dos y une con el tercero. Repite hasta volver al principio.', cons: cadena([0, 3, 6, 9, 2, 5, 8, 1, 4, 7].map(p), true) },
         { txt: 'Ya están todas las líneas de construcción. Coge el rotulador y repasa los cuatro tramos marcados, fijándote en dónde empieza y acaba cada uno.', tinta: [pieza], cuadros: [A, B, C, D] },
@@ -70,10 +89,10 @@ const PATRONES = (function () {
       intro: 'Dos estrellas de seis puntas, una sobre otra, y dentro dos tréboles entrelazados. Todo sale de triángulos equiláteros.',
       pasos: [
         inicio(12, 90, ' Uno de ellos, vertical.'),
-        { txt: 'Dibuja dos triángulos equiláteros dentro de la circunferencia: uno con la punta arriba y otro con la punta abajo.', cons: [...tri(0, 4, 8), ...tri(6, 10, 2)] },
-        { txt: 'Dibuja otros dos triángulos con los puntos que quedan libres: uno con la punta a la derecha y otro a la izquierda.', cons: [...tri(3, 7, 11), ...tri(9, 1, 5)] },
+        { txt: 'Dibuja dos triángulos equiláteros dentro de la circunferencia: uno con la punta arriba y otro con la punta abajo. Para cada uno, une los puntos de la circunferencia de cuatro en cuatro (sáltate tres).', cons: [...tri(0, 4, 8), ...tri(6, 10, 2)] },
+        { txt: 'Dibuja otros dos triángulos, uniendo también de cuatro en cuatro los puntos que quedan libres: uno con la punta a la derecha y otro a la izquierda.', cons: [...tri(3, 7, 11), ...tri(9, 1, 5)] },
         { txt: 'Dibuja dos triángulos más pequeños que encajan dentro de los dos últimos. Sus vértices son los cruces marcados.', cons: [...cadena([q(90), q(-30), q(210)], true), ...cadena([q(-90), q(30), q(150)], true)], cuadros: [0, 60, 120, 180, 240, 300].map(a => q(a + 30)) },
-        { txt: 'Dibuja tres parejas de líneas paralelas que pasen por los cruces que forman los dos triángulos pequeños.', cons: pares, cuadros: [0, 60, 120, 180, 240, 300].map(a => pol(1 / 3, a)) },
+        { txt: 'Dibuja tres parejas de líneas paralelas por los cruces marcados de los dos triángulos pequeños. Cada línea une dos cruces marcados: traza la recta con la regla y prolóngala un poco por los dos lados.', cons: pares, cuadros: [0, 60, 120, 180, 240, 300].map(a => pol(1 / 3, a)) },
         { txt: 'Ya están todas las líneas de construcción. Con el rotulador, repasa el contorno de la estrella de seis puntas grande, la del paso 2.', tinta: [est(0)] },
         { txt: 'Repasa también el contorno de la otra estrella de seis puntas, la del paso 3.', tinta: [est(1)] },
         { txt: 'Repasa los tramos que forman este trébol de tres brazos.', tinta: [trebol] },
@@ -99,10 +118,10 @@ const PATRONES = (function () {
       pasos: [
         inicio(10, 0, ' Uno de ellos, horizontal.'),
         { txt: 'Dibuja una estrella de diez puntas. Cada línea se salta dos puntos de la circunferencia y llega al tercero.', cons: cadena([0, 3, 6, 9, 2, 5, 8, 1, 4, 7].map(p), true) },
-        { txt: 'Dibuja un pentágono con un lado vertical, a la derecha.', cons: cadena([1, 3, 5, 7, 9].map(p), true) },
-        { txt: 'Dibuja otro pentágono, este con el lado vertical a la izquierda.', cons: cadena([0, 2, 4, 6, 8].map(p), true) },
+        { txt: 'Dibuja un pentágono uniendo los puntos de la circunferencia de dos en dos (sáltate uno). Empieza de modo que un lado quede vertical, a la derecha.', cons: cadena([1, 3, 5, 7, 9].map(p), true) },
+        { txt: 'Dibuja otro pentágono con los cinco puntos que quedan libres, también de dos en dos. Este tiene el lado vertical a la izquierda.', cons: cadena([0, 2, 4, 6, 8].map(p), true) },
         { txt: 'Dibuja una pareja de líneas horizontales. Van de un lado vertical de los pentágonos al otro, por los cruces marcados con las líneas de la estrella.', cons: par, cuadros: [U1, U2, D1, D2] },
-        { txt: 'Dibuja cuatro parejas más, iguales a la anterior pero giradas una décima parte cada vez.', cons: giros(par, 5, 36, 1) },
+        { txt: 'Dibuja cuatro parejas más, iguales a la anterior pero giradas una décima parte cada vez. Cada línea va, como antes, de un lado de los pentágonos al otro por los cruces marcados.', cons: giros(par, 5, 36, 1), cuadros: [1, 2, 3, 4].flatMap(k => [U1, U2, D1, D2].map(q => rotP(q, 36 * k))) },
         { txt: 'Ya están todas las líneas de construcción. Con el rotulador, repasa la figura en forma de ocho, fijándote en dónde empieza y acaba cada tramo.', tinta: [ocho], cuadros: [A, B] },
         { txt: 'Dibuja la misma figura cuatro veces más, girada una décima parte cada vez.', tinta: giros(ocho, 5, 36, 1) },
         { fin: true, txt: 'El dibujo está terminado.' }]
@@ -119,8 +138,8 @@ const PATRONES = (function () {
       pasos: [
         inicio(10, 0, ' Uno de ellos, horizontal.'),
         { txt: 'Dibuja una estrella de diez puntas. Cada línea se salta dos puntos de la circunferencia y llega al tercero.', cons: cadena([0, 3, 6, 9, 2, 5, 8, 1, 4, 7].map(p), true) },
-        { txt: 'Dibuja una estrella de cinco puntas con una punta a la izquierda.', cons: cadena([1, 5, 9, 3, 7].map(p), true) },
-        { txt: 'Dibuja otra estrella de cinco puntas, con una punta a la derecha.', cons: cadena([0, 4, 8, 2, 6].map(p), true) },
+        { txt: 'Dibuja una estrella de cinco puntas uniendo, de cuatro en cuatro, puntos de la circunferencia; una punta queda a la izquierda.', cons: cadena([1, 5, 9, 3, 7].map(p), true) },
+        { txt: 'Dibuja otra estrella de cinco puntas con los cinco puntos que quedan libres; esta tiene una punta a la derecha.', cons: cadena([0, 4, 8, 2, 6].map(p), true) },
         { txt: 'Ya están todas las líneas de construcción. Con el rotulador, repasa la cometa marcada.', tinta: [cometa] },
         { txt: 'Dibuja las otras nueve cometas, una en cada décima parte.', tinta: giros(cometa, 10, 36, 1) },
         { fin: true, txt: 'El dibujo está terminado.' }]
@@ -153,12 +172,12 @@ const PATRONES = (function () {
       intro: 'La más antigua del libro. Tres cuadrados con huecos se entrelazan alrededor de una estrella de doce puntas.',
       pasos: [
         inicio(12, 0, ' Uno vertical y otro horizontal.'),
-        { txt: 'Dibuja un cuadrado dentro de la circunferencia, con los vértices arriba, abajo y a los lados.', cons: cuad(0) },
-        { txt: 'Dibuja dos cuadrados más dentro de la circunferencia, cada uno girado una doceava parte respecto al anterior.', cons: [...cuad(1), ...cuad(2)] },
+        { txt: 'Dibuja un cuadrado dentro de la circunferencia, con los vértices arriba, abajo y a los lados: une los puntos de tres en tres (sáltate dos).', cons: cuad(0) },
+        { txt: 'Dibuja dos cuadrados más, también uniendo los puntos de tres en tres: uno empezando en el punto siguiente al del primero y otro en el de después.', cons: [...cuad(1), ...cuad(2)] },
         { txt: 'Dibuja seis líneas que pasen por el centro y por los cruces que forman los cuadrados.', cons: radios, cuadros: [15, 45, 75, 105, 135, 165, 195, 225, 255, 285, 315, 345].map(a => pol(rC, a)) },
         { txt: 'Dibuja una circunferencia pequeña: pincha el compás en el cruce del círculo y ábrelo hasta el cruce del cuadradito. Fíjate en que no cabe entre las dos líneas que se separan.', cons: [c5], compas: [Cc], cuadros: [T] },
         { txt: 'Dibuja otra circunferencia: pincha en el centro y ábrela hasta el cruce marcado, donde la pequeña corta la línea.', cons: [circ(P(0, 0), R6)], compas: [P(0, 0)], cuadros: [S6] },
-        { txt: 'Dibuja seis parejas de líneas que pasen por los cruces marcados de esa circunferencia.', cons: pares, cuadros: [15, 45, 75, 105, 135, 165, 195, 225, 255, 285, 315, 345].map(Q) },
+        { txt: 'Dibuja seis parejas de líneas paralelas. Cada línea une dos cruces marcados de esa circunferencia, uno a cada lado del centro, y se prolonga hasta los lados de los cuadrados.', cons: pares, cuadros: [15, 45, 75, 105, 135, 165, 195, 225, 255, 285, 315, 345].map(Q) },
         { txt: 'Ya están todas las líneas de construcción. Con el rotulador, repasa las cuatro esquinas marcadas.', tinta: eles },
         { txt: 'Repasa ocho esquinas más, iguales pero giradas. En el centro aparece una estrella de doce puntas.', tinta: giros(eles, 3, 30, 1) },
         { txt: 'Repasa el primer cuadrado, dejando un hueco en el medio de cada lado.', tinta: conHueco(0) },
@@ -183,16 +202,16 @@ const PATRONES = (function () {
       intro: 'Un dodecágono y una estrella de seis puntas abrazados por seis figuras en zigzag. Aquí parte del dibujo se repasa antes de acabar la construcción.',
       pasos: [
         inicio(12, 90, ' Uno de ellos, vertical.'),
-        { txt: 'Dibuja dos triángulos equiláteros dentro de la circunferencia: uno con la punta arriba y otro con la punta abajo.', cons: [...tri(0, 4, 8), ...tri(6, 10, 2)] },
-        { txt: 'Dibuja otros dos triángulos con los puntos que quedan libres: uno con la punta a la derecha y otro a la izquierda.', cons: [...tri(3, 7, 11), ...tri(9, 1, 5)] },
+        { txt: 'Dibuja dos triángulos equiláteros dentro de la circunferencia: uno con la punta arriba y otro con la punta abajo. Para cada uno, une los puntos de la circunferencia de cuatro en cuatro (sáltate tres).', cons: [...tri(0, 4, 8), ...tri(6, 10, 2)] },
+        { txt: 'Dibuja otros dos triángulos, uniendo también de cuatro en cuatro los puntos que quedan libres: uno con la punta a la derecha y otro a la izquierda.', cons: [...tri(3, 7, 11), ...tri(9, 1, 5)] },
         { txt: 'Dibuja una circunferencia con el compás en el centro, abierta hasta el cruce marcado.', cons: [circ(P(0, 0), r4)], compas: [P(0, 0)], cuadros: [M] },
-        { libre: true, txt: 'Coge ya el rotulador: estas líneas forman parte del dibujo final. Dibuja un dodecágono (polígono de doce lados) por los cruces de los cuatro triángulos, dentro de la estrella.', tinta: [dode] },
-        { libre: true, txt: 'Con el rotulador, dibuja una estrella de seis puntas: las puntas, arriba y abajo en la circunferencia grande; los ángulos de dentro, en la circunferencia del paso 4. Fíjate bien en qué cruces usas.', tinta: [roja] },
-        { txt: 'Vuelve al lápiz y dibuja otra estrella de seis puntas igual, pero con las puntas a la derecha y a la izquierda.', cons: [negra] },
+        { libre: true, txt: 'Coge ya el rotulador: estas líneas forman parte del dibujo final. Dibuja un dodecágono (polígono de doce lados) uniendo los doce cruces marcados, donde se cortan los lados de los cuatro triángulos.', tinta: [dode], cuadros: dode.v },
+        { libre: true, txt: 'Con el rotulador, dibuja una estrella de seis puntas: las puntas, arriba y abajo en la circunferencia grande; los ángulos de dentro, en la circunferencia del paso 4. Fíjate bien en qué cruces usas.', tinta: [roja], cuadros: roja.v.filter((_, k) => k % 2) },
+        { txt: 'Vuelve al lápiz y dibuja otra estrella de seis puntas igual, pero con las puntas a la derecha y a la izquierda.', cons: [negra], cuadros: negra.v.filter((_, k) => k % 2) },
         { txt: 'Dibuja una uve: las dos líneas salen de la punta de arriba de la estrella del rotulador y pasan por los cruces marcados.', cons: uve, cuadros: [Q1, Q2] },
-        { txt: 'Dibuja cinco uves más, una desde cada punta de la estrella del rotulador. Si puedes, gira el papel en lugar de mover la regla.', cons: giros(uve, 6, 60, 1) },
-        { txt: 'Ya están todas las líneas de construcción. Con el rotulador, repasa los tramos marcados, fijándote en dónde empieza y acaba cada uno.', tinta: deLista(T.hasan10) },
-        { txt: 'Repite el mismo grupo de tramos cinco veces más, girando el papel.', tinta: giros(deLista(T.hasan10), 6, 60, 1) },
+        { txt: 'Dibuja cinco uves más, una desde cada punta de la estrella del rotulador. Si puedes, gira el papel en lugar de mover la regla.', cons: giros(uve, 6, 60, 1), cuadros: [1, 2, 3, 4, 5].flatMap(k => [Q1, Q2].map(q => rotP(q, 60 * k))) },
+        { txt: 'Ya están todas las líneas de construcción. Con el rotulador, repasa los tramos marcados, fijándote en dónde empieza y acaba cada uno.', tinta: unir(deLista(T.hasan10)) },
+        { txt: 'Repite el mismo grupo de tramos cinco veces más, girando el papel.', tinta: giros(unir(deLista(T.hasan10)), 6, 60, 1) },
         { fin: true, txt: 'El dibujo está terminado.' }]
     });
     void uves;
@@ -210,15 +229,15 @@ const PATRONES = (function () {
     const K = cruce(lados7, [...lados7, ...lados8].flatMap(prolongar), P(0.0981, 0.634)), d = K.x;
     const cuerda = l => { const c = XC(l, circ(P(0, 0), 1)); return seg(c[0], c[1]); };
     const pareja = a => [cuerda(recta(a, d)), cuerda(recta(a, -d))];
-    const H = a => pol(1 - d, a), F = k => girosSin(deLista(T.fez[k]), 6, 60);
+    const H = a => pol(1 - d, a), F = k => unir(girosSin(deLista(T.fez[k]), 6, 60));
     const marcas = a => [P(-d, K.y), P(d, K.y), P(-d, -K.y), P(d, -K.y)].map(q => rotP(q, a - 90));
     L.push({ id: 'fez', n: 7, nombre: 'Estrella de doce de Fez', lugar: 'Mezquita Qarawiyyin', ciudad: 'Fez, Marruecos', fecha: '857', div: 12, giro: 60, marco: 'hexagono', dificultad: 3,
       intro: 'La más completa del libro: una estrella de doce puntas rodeada de estrellas de seis, dentro de un hexágono. Son veinte pasos; tómatelo con calma.',
       pasos: [
         inicio(12, 90, ' Uno de ellos, vertical.'),
-        { libre: true, txt: 'Con el rotulador que usarás para el dibujo final, traza un hexágono con un vértice arriba. Será el borde que se verá del dibujo.', tinta: [hexR] },
-        { txt: 'Vuelve al lápiz y traza otro hexágono, este con un vértice a cada lado.', cons: [hexN] },
-        { txt: 'Dibuja un cuadrado con los vértices en los puntos marcados de la circunferencia.', cons: cuad(1, 60), cuadros: [60, 150, 240, 330].map(cp) },
+        { libre: true, txt: 'Con el rotulador que usarás para el dibujo final, traza un hexágono uniendo los puntos de la circunferencia de dos en dos, empezando por el de arriba. Será el borde que se verá del dibujo.', tinta: [hexR] },
+        { txt: 'Vuelve al lápiz y traza otro hexágono con los seis puntos que quedan libres (también de dos en dos); este tiene un vértice a cada lado.', cons: [hexN] },
+        { txt: 'Dibuja un cuadrado con los vértices en los puntos marcados de la circunferencia (de tres en tres).', cons: cuad(1, 60), cuadros: [60, 150, 240, 330].map(cp) },
         { txt: 'Dibuja otro cuadrado, girado una doceava parte.', cons: cuad(1, 30), cuadros: [30, 120, 210, 300].map(cp) },
         { txt: 'Dibuja un tercer cuadrado, con los vértices arriba, abajo y a los lados.', cons: cuad(1, 0), cuadros: [0, 90, 180, 270].map(cp) },
         { txt: 'Dibuja tres cuadrados más pequeños. Sus esquinas están en los cruces marcados.', cons: lados7, cuadros: [...Array(12)].map((_, k) => pol(r2, 30 * k)) },
@@ -226,7 +245,7 @@ const PATRONES = (function () {
         { txt: 'Prolonga los lados de los seis cuadrados de los dos pasos anteriores hasta la circunferencia.', cons: [...lados7, ...lados8].flatMap(prolongar) },
         { txt: 'Dibuja dos parejas de líneas paralelas, una vertical y otra horizontal, que pasen por los cruces marcados. Forman una cruz.', cons: [...pareja(90), ...pareja(0)], cuadros: marcas(90).concat(marcas(0)) },
         { txt: 'Dibuja cuatro parejas más, iguales pero inclinadas: forman dos cruces en diagonal entrelazadas.', cons: [30, 60, 120, 150].flatMap(pareja), cuadros: [30, 60, 120, 150].flatMap(marcas) },
-        { txt: 'Dibuja seis circunferencias pequeñas con el compás pinchado en cada vértice del hexágono del rotulador. Ábrelo de modo que cada circunferencia quepa justa entre las dos paralelas que llegan a ese vértice.', cons: [...Array(6)].map((_, k) => circ(cp(90 + 60 * k), d)), compas: [...Array(6)].map((_, k) => cp(90 + 60 * k)) },
+        { txt: 'Dibuja seis circunferencias pequeñas, que quepan justas entre las dos paralelas que llegan a cada vértice del hexágono del rotulador. Para la abertura, pincha el compás en el centro y ábrelo hasta el cruce marcado, donde una de las paralelas verticales corta el diámetro horizontal. Con esa abertura, pincha en cada vértice del hexágono y traza la circunferencia.', cons: [...Array(6)].map((_, k) => circ(cp(90 + 60 * k), d)), compas: [P(0, 0), ...[...Array(6)].map((_, k) => cp(90 + 60 * k))], cuadros: [P(d, 0)] },
         { txt: 'Une los cruces marcados (donde cada circunferencia pequeña corta la línea que va al centro) con seis líneas que lleguen hasta la circunferencia grande. Forman un hexágono algo menor que el del rotulador.', cons: [...Array(6)].map((_, k) => cuerda(seg(H(90 + 60 * k), H(150 + 60 * k)))), cuadros: [...Array(6)].map((_, k) => H(90 + 60 * k)) },
         { txt: 'Ya están todas las líneas de construcción. Con el rotulador del paso 2, repasa los tramos marcados del hexágono del paso anterior. En este paso y en los siguientes, fíjate bien en dónde empieza y acaba cada tramo.', tinta: F(14) },
         { txt: 'Repasa los tramos marcados: doce esquinas alrededor del hexágono.', tinta: F(15) },
