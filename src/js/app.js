@@ -366,7 +366,7 @@
           <div class="sobre"><button class="redondo" id="desh" aria-label="Deshacer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button></div></div>
         <div class="panel">
           <section class="tarj"><h2 style="margin-top:0">Paletas</h2>
-            <p class="muted" style="margin:0 0 8px">Toca una paleta y se pinta toda la ${obra(pat)}. Los colores van de claro a oscuro.</p>
+            <p class="muted" style="margin:0 0 8px">Toca una paleta y se pinta toda la ${obra(pat)}. Los colores van de claro a oscuro. Vuelve a tocarla para cambiar los mismos colores de sitio.</p>
             <div class="paletas" role="group" aria-label="Paletas" id="paletas">${PALETAS.map((p, i) => `<button data-p="${i}"><span class="pal-n">${p.n}</span><span class="pal-tira" aria-hidden="true">${ordenarClaros(p.c).map(c => `<i style="background:${c[1]}"></i>`).join('')}</span></button>`).join('')}</div>
             <p class="muted mt" id="pal-nota" aria-live="polite" style="margin-bottom:0"></p>
             <details class="mt"><summary>Consejos para elegir los colores</summary><ol class="consejos">
@@ -377,7 +377,7 @@
               <li>Deja la cinta del lazo en blanco o muy clara.</li>
               <li>Mejor contraste de claro y oscuro que de color: si se lee en blanco y negro, funciona.</li>
               <li>Con acuarela, pinta primero los huecos más oscuros y reserva la cinta con el blanco del papel (o con líquido de enmascarar si es muy fina). El oro, al final.</li></ol></details>
-            <div class="ops mt"><button id="probar">🎲 Otra combinación</button><button id="borrar">Borrar colores</button></div>
+            <div class="ops mt"><button id="girar">🔄 Cambiar los colores de sitio</button><button id="probar">🎲 Otra combinación</button><button id="borrar">Borrar colores</button></div>
           </section>
           <section class="tarj"><h3 style="margin-top:0">Retocar pieza a pieza</h3>
             <p class="muted" id="col-estado" aria-live="polite" style="margin:0 0 8px"></p>
@@ -436,7 +436,7 @@
     const recordar = () => { deshacer.push(JSON.stringify(st.colores)); if (deshacer.length > 40) deshacer.shift(); };
     function pintarPieza(i) {
       recordar();
-      const g = caras[i].g; caras.forEach((c, k) => { if (k === i || (igual() && c.g === g)) st.colores[k] = col; });
+      st.giro = null; const g = caras[i].g; caras.forEach((c, k) => { if (k === i || (igual() && c.g === g)) st.colores[k] = col; });
       guardar(); pintar();
     }
     // Reparte los colores por los grupos de piezas iguales y pinta toda la estrella
@@ -445,13 +445,32 @@
       caras.forEach((x, k) => st.colores[k] = aPintura(cols[x.g % cols.length]));
       guardar(); muestras(); pintar();
     }
+    // Repartos distintos de los mismos colores de la paleta por los grupos de piezas (2.1).
+    // El primero alterna claros y oscuros (el más claro, el más oscuro, el segundo más claro…);
+    // luego, los giros de ese orden y después el resto de permutaciones en un orden fijo. Se quitan los que se verían igual.
+    function repartos(p) {
+      const o = ordenarClaros(PALETAS[p].c).map(c => c[1]), alt = []; for (let i = 0, j = o.length - 1; i <= j; i++, j--) { alt.push(o[i]); if (i !== j) alt.push(o[j]); }
+      const k = alt.length, perms = [], per = (a, r) => { if (!r.length) { perms.push(a); return; } r.forEach((x, i) => per(a.concat(x), r.slice(0, i).concat(r.slice(i + 1)))); };
+      per([], alt);
+      let s = 7 + p * 131; const azar = () => (s = (s * 16807) % 2147483647) / 2147483647;
+      const giros = alt.map((_, i) => alt.slice(i).concat(alt.slice(0, i))), resto = perms.map(a => [azar(), a]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
+      const vistos = new Set(), L = [];
+      for (const a of giros.concat(resto)) { const clave = Array.from({ length: Math.max(1, ng) }, (_, g) => a[g % k]).join(); if (!vistos.has(clave)) { vistos.add(clave); L.push(a); } }
+      return L;
+    }
+    const pulsada = () => Object.keys(st.colores).length > 0 && st.giro != null;
+    function girar(n) {
+      const L = repartos(pal); st.giro = ((n % L.length) + L.length) % L.length; repartir(L[st.giro]);
+      $('girar').disabled = L.length < 2;
+      return L.length;
+    }
     $('paletas').onclick = e => {
-      const b = e.target.closest('button'); if (!b) return; pal = st.paleta = +b.dataset.p;
-      // alterna claros y oscuros: el más claro, el más oscuro, el segundo más claro…
-      const o = ordenarClaros(PALETAS[pal].c).map(c => c[1]), alt = []; for (let i = 0, j = o.length - 1; i <= j; i++, j--) { alt.push(o[i]); if (i !== j) alt.push(o[j]); }
-      repartir(alt); anunciar(`${esLoseta(pat) ? 'Loseta pintada' : 'Estrella pintada'} con la paleta ${PALETAS[pal].n}`);
+      const b = e.target.closest('button'); if (!b) return; const p = +b.dataset.p;
+      if (p === pal && pulsada()) { const t = girar(st.giro + 1); anunciar(`Colores de ${PALETAS[pal].n} cambiados de sitio: combinación ${st.giro + 1} de ${t}`); return; }
+      pal = st.paleta = p; girar(0); anunciar(`${esLoseta(pat) ? 'Loseta pintada' : 'Estrella pintada'} con la paleta ${PALETAS[pal].n}`);
     };
-    $('probar').onclick = () => { repartir(PALETAS[pal].c.map(x => x[1]).sort(() => Math.random() - .5).slice(0, Math.max(2, Math.min(ng, 3 + Math.floor(Math.random() * 3))))); };
+    $('girar').onclick = () => { const t = girar(pulsada() ? st.giro + 1 : 0); $('col-msg').textContent = `${PALETAS[pal].n}: combinación ${st.giro + 1} de ${t}.`; };
+    $('probar').onclick = () => { st.giro = null; repartir(PALETAS[pal].c.map(x => x[1]).sort(() => Math.random() - .5).slice(0, Math.max(2, Math.min(ng, 3 + Math.floor(Math.random() * 3))))); };
     $('muestras').onclick = e => { const b = e.target.closest('button'); if (!b) return; col = st.color = b.dataset.c; guardar(); muestras(); pintar(); };
     $('lineas').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.lineas = b.dataset.l; guardar(); muestras(); pintar(); };
     $('cartas').onclick = e => {
@@ -469,8 +488,8 @@
       else if ((e.key === 'Enter' || e.key === ' ') && sel >= 0) { e.preventDefault(); pintarPieza(sel); anunciar(`Pieza ${sel + 1} pintada de ${nombreDe(col)}`); }
     });
     dib.addEventListener('blur', () => { if (sel >= 0) { sel = -1; pintar(); } });
-    $('desh').onclick = () => { if (!deshacer.length) return; st.colores = JSON.parse(deshacer.pop()); guardar(); muestras(); pintar(); };
-    $('borrar').onclick = () => { recordar(); st.colores = {}; guardar(); muestras(); pintar(); };
+    $('desh').onclick = () => { if (!deshacer.length) return; st.giro = null; st.colores = JSON.parse(deshacer.pop()); guardar(); muestras(); pintar(); };
+    $('borrar').onclick = () => { recordar(); st.giro = null; st.colores = {}; guardar(); muestras(); pintar(); };
     $('bajar').onclick = async () => {
       $('col-msg').textContent = 'Preparando la imagen…';
       const tes = esLoseta(pat) && st.mosaico;
@@ -478,7 +497,7 @@
     };
     $('a-papel').onclick = () => { location.hash = '#e/' + pat.id + '/papel'; };
     if ($('col-mos')) { $('col-mos').checked = !!st.mosaico; $('col-mos').onchange = e => { st.mosaico = e.target.checked; sel = -1; guardar(); pintar(); }; }
-    muestras(); pintar();
+    $('girar').disabled = ng < 2; muestras(); pintar();
   }
   const ordenarClaros = L => [...L].sort((a, b) => ACUARELA.claridad(b[1]) - ACUARELA.claridad(a[1]));
   // SVG → PNG de 2000 px (con los colores escritos, sin variables)

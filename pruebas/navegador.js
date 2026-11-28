@@ -90,6 +90,15 @@ async function axe(p, donde) {
         await p.click('#paletas button[data-p="1"]');
         const r = await p.evaluate(() => { const f = [...document.querySelectorAll('#dib path.cara')].map(x => x.getAttribute('fill')); return { sin: f.filter(x => x === '#fffdf8').length, n: new Set(f).size }; });
         if (r.sin || r.n < 2) fallo(`${id}: la paleta no pinta toda la estrella (${r.sin} sin pintar, ${r.n} colores)`); else ok++;
+        // 2.1: volver a tocar la paleta (o «Cambiar los colores de sitio») cambia de sitio los mismos colores
+        {
+          const fills = () => p.evaluate(() => [...document.querySelectorAll('#dib path.cara')].map(x => x.getAttribute('fill')).join());
+          const f0 = await fills(); await p.click('#paletas button[data-p="1"]'); const f1 = await fills();
+          await p.click('#girar'); const f2 = await fills();
+          const fuera = await p.evaluate(() => { const P = new Set(['#f7f5ef', '#1f3f95', '#2a9da0', '#b8322a', '#2f7a4a']); return [...document.querySelectorAll('#dib path.cara')].filter(x => !P.has(x.getAttribute('fill'))).length; });
+          const grupos = await p.evaluate(id => CARAS.calcular(PATRONES.concat(LOSETAS).find(x => x.id === id)).ngrupos, id);
+          if (grupos > 1 && (f0 === f1 || f1 === f2 || fuera)) fallo(`${id}: volver a tocar la paleta no cambia los colores de sitio (${fuera} fuera de la paleta)`); else ok++;
+        }
         await p.click('#cartas button[data-cv="vg"]');
         const c = await p.evaluate(() => { const V = new Set(CARTAS.vg.colores.map(x => x[3])), f = [...document.querySelectorAll('#dib path.cara')].map(x => x.getAttribute('fill')); return { fuera: f.filter(x => !V.has(x)).length, lista: document.querySelectorAll('#lista-pint li b').length, pincel: document.querySelectorAll('#muestras button').length }; });
         if (c.fuera || !c.lista || c.pincel !== 60) fallo(`${id}: la carta Van Gogh no se aplica (${c.fuera} colores fuera, ${c.lista} en la lista, ${c.pincel} en el pincel)`); else ok++;
