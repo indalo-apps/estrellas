@@ -4,7 +4,8 @@
 const { chromium } = require('playwright');
 const URL0 = 'http://localhost:8765/';
 global.GEO = require('../src/js/geometria.js'); global.TRAZOS = require('../src/js/trazos.js');
-const PAT = require('../src/js/patrones.js');
+global.TRAZOS2 = require('../src/js/trazos2.js');
+const PAT = require('../src/js/patrones.js').concat(require('../src/js/losetas.js'));
 const UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
 let ok = 0, mal = 0; const fallo = m => { mal++; console.log('✗ ' + m); }, comprobar = (c, m) => c ? ok++ : fallo(m);
 const pequenos = p => p.evaluate(() => [...document.querySelectorAll('button, a, input, select, label.fila')].filter(e => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return r.width && r.height && s.visibility !== 'hidden' && !e.closest('[hidden]') && !e.classList.contains('saltar') && !(e.type === 'checkbox' && e.closest('label.fila')) && (r.height < 43.5 || (r.width < 43.5 && e.tagName !== 'INPUT')); }).map(e => (e.id || e.textContent.trim().slice(0, 20) || e.tagName) + ` ${Math.round(e.getBoundingClientRect().width)}×${Math.round(e.getBoundingClientRect().height)}`));
@@ -31,7 +32,7 @@ const desborda = p => p.evaluate(() => document.documentElement.scrollWidth > in
         comprobar(r.lz <= h * 0.36 + 2, `${pat.id} paso ${k + 1}: el dibujo fijo ocupa ${Math.round(r.lz / h * 100)} % de la pantalla`);
         comprobar(r.t >= r.lzb - 2 && r.xb <= h, `${pat.id} paso ${k + 1}: el texto del paso no queda a la vista tras «Siguiente»`);
       }
-      if (pat.id === 'fez' || pat.id === 'bagdad') for (const et2 of ['trazar', 'colorear', 'papel']) {
+      if (pat.id === 'fez' || pat.id === 'bagdad' || pat.id === 'kairuan' || pat.id === 'omeyas') for (const et2 of ['trazar', 'colorear', 'papel']) {
         await p.goto(URL0 + `#e/${pat.id}/${et2}`); await p.waitForTimeout(150);
         const peq = await pequenos(p); comprobar(!peq.length, `${pat.id}/${et2}: botones de menos de 44 px: ${peq.join(', ')}`);
         comprobar(!(await desborda(p)), `${pat.id}/${et2}: algo se sale por la derecha`);
@@ -40,7 +41,7 @@ const desborda = p => p.evaluate(() => document.documentElement.scrollWidth > in
     }
     // Letra «Muy grande»: nada se sale
     await p.evaluate(() => { localStorage.setItem('estrellas-pref-v1', JSON.stringify({ letra: 'muy-grande' })); });
-    for (const r of ['#inicio', '#e/fez/trazar', '#e/fez/colorear', '#e/fez/papel']) { await p.goto(URL0 + r); await p.reload(); await p.waitForTimeout(200); comprobar(!(await desborda(p)), `letra muy grande ${r}: algo se sale por la derecha`); }
+    for (const r of ['#inicio', '#e/fez/trazar', '#e/fez/colorear', '#e/fez/papel', '#e/kairuan/trazar', '#e/kairuan/colorear', '#e/kairuan/papel']) { await p.goto(URL0 + r); await p.reload(); await p.waitForTimeout(200); comprobar(!(await desborda(p)), `letra muy grande ${r}: algo se sale por la derecha`); }
     // La cabecera cabe en una fila
     const hc = await p.evaluate(() => document.getElementById('cab').offsetHeight); comprobar(hc < 70, `${w}: la cabecera no cabe en una fila (${hc} px)`);
     await ctx.close();

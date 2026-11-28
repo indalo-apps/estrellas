@@ -172,3 +172,9 @@ details summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
 .ficha .mapa u{text-decoration-thickness:1px;text-underline-offset:3px}
 .ficha .mapa:hover u{text-decoration-thickness:2px}
 .ficha .mapa .pin{flex:none;font-size:.9em;line-height:1.5}
+/* Selector de libro (inicio) */
+.libros-sel{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px}
+.libros-sel button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:10px 14px}
+.libros-sel .lb-n{font-weight:600}
+.libros-sel .lb-c{font-size:.9em;opacity:.85}
+.libros-sel button[aria-pressed="true"] .lb-n::after{content:" ✓"}

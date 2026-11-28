@@ -9,7 +9,8 @@ const CARAS = (function () {
       if (e.t === 'l') add(e.a, e.b);
       else if (e.t === 'p') for (let i = 0; i < e.v.length - (e.z ? 0 : 1); i++) add(e.v[i], e.v[(i + 1) % e.v.length]);
     }));
-    if (pat.marco !== 'hexagono') for (let k = 0; k < 720; k++) add(G.cp(k / 2), G.cp((k + 1) / 2));
+    if (pat.borde) pat.borde.forEach((q, i) => add(q, pat.borde[(i + 1) % pat.borde.length]));
+    else if (pat.marco !== 'hexagono') for (let k = 0; k < 720; k++) add(G.cp(k / 2), G.cp((k + 1) / 2));
     return S;
   }
   function calcular(pat) {

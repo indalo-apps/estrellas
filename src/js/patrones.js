@@ -260,6 +260,7 @@ const PATRONES = (function () {
 
   const A0 = { bagdad: 90, 'cairo-qaytbay': 90, konya: 0, delhi: 0, damasco: 0, 'cairo-hasan': 90, fez: 90 };
   L.forEach(p => { p.division = division(p.div, A0[p.id]); });
+  L.division = division;
   return L;
 })();
 if (typeof module !== 'undefined') module.exports = PATRONES;
