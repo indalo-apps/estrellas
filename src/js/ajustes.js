@@ -4,6 +4,7 @@
   const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
   const VERSION=(q('meta[name="app-version"]')||{}).content||'dev';
   const NOVEDADES=[
+    ["2.2",["🎨 Colorear las losetas: casilla «Colorear el mosaico en filas y columnas», con los botones de columnas y filas ahí mismo (de 1 a 10); al tocar una pieza se pinta en todas las losetas"]],
     ["2.1.1",["🔤 Los nombres con letras turcas o árabes (Eşrefoğlu, Beyşehir, ʿAbd al-Samad…) salen ya con la misma letra que el resto"]],
     ["2.1",["🔄 Colorear: vuelve a tocar la paleta (o el botón «Cambiar los colores de sitio») y los mismos colores se reparten de otra forma por las piezas, para ver cómo queda"]],
     ["2.0",["🧩 Losetas: nueva etapa «Teselar». Eliges cuántas losetas quieres (columnas × filas); la primera sale resaltada","🎨 Colorear el teselado: al tocar una pieza se pinta en todas las losetas, y la imagen sale con el teselado","📐 En papel: el radio se ajusta para que quepa el teselado en tu hoja, con dónde pinchar el compás en cada loseta; plantilla con la red de losetas","🗂️ Plantilla en hojas A4 para pegar, si el papel es mayor que A4 (1 cm de solape)","📄 En el objetivo de Trazar: «¿En qué papel vas a dibujar?» te da el radio con el que empezar","🔆 Trazar: casilla para mantener la pantalla encendida"]],

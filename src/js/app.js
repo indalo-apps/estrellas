@@ -391,7 +391,9 @@
               <div class="ops"><button id="copiar-lista">📋 Copiar la lista</button></div></div>
           </section>
           <section class="tarj"><h3 style="margin-top:0">Más opciones</h3>
-            ${esLoseta(pat) ? `<label class="fila" style="margin-top:0"><input type="checkbox" id="col-mos"> Ver el teselado de Teselar (${TES(pat).c} × ${TES(pat).r} losetas). Al tocar una pieza se pinta en todas las losetas.</label>` : ''}
+            ${esLoseta(pat) ? `<label class="fila" style="margin-top:0"><input type="checkbox" id="col-mos"> Colorear el mosaico en filas y columnas. Al tocar una pieza se pinta en todas las losetas.</label>
+            <div id="col-tes" hidden><div class="contadores mt" id="col-cont">${contador('c', 'Columnas', 'columna')}${contador('r', 'Filas', 'fila')}</div>
+              <p class="muted mt" id="col-tes-info" aria-live="polite" style="margin-bottom:10px"></p></div>` : ''}
             <p style="margin:0 0 4px">Líneas</p><div class="ops" role="group" aria-label="Color de las líneas" id="lineas">${Object.entries(LINEAS).map(([k, v]) => `<button data-l="${k}">${v[0]}</button>`).join('')}</div>
             <div class="ops mt"><button id="bajar">⬇️ Guardar imagen</button><button class="prim" id="a-papel">Siguiente: en papel ›</button></div>
             <p class="msg" id="col-msg" role="status" aria-live="polite"></p>
@@ -423,6 +425,7 @@
     }
     function pintar() {
       const tes = esLoseta(pat) && st.mosaico; dib.setAttribute('viewBox', tes ? vbTes(pat, centros(pat, TES(pat).c, TES(pat).r)) : VB);
+      if ($('col-tes')) { $('col-tes').hidden = !tes; if (tes) { const T = TES(pat), n = T.c * T.r; $('col-tes-info').textContent = `${T.c} × ${T.r} = ${n} ${n === 1 ? 'loseta' : 'losetas'}. Son las mismas de «Teselar» y «En papel».`; pintarContadores(pat); } }
       dib.innerHTML = svgColor(pat, st.colores, st.lineas, sel, st.mosaico); const n = Object.keys(st.colores).length;
       $('col-estado').textContent = `Pincel: ${nombreDe(col)}. ${n ? `Pintadas ${n} de ${caras.length} piezas.` : 'Aún no has pintado ninguna pieza.'}`; $('desh').disabled = !deshacer.length;
       $('con-que').hidden = !carta();
@@ -496,7 +499,11 @@
       try { const b = await imagen(pat, svgColor(pat, st.colores, st.lineas, -1, st.mosaico), tes ? vbTes(pat, centros(pat, TES(pat).c, TES(pat).r)) : VB); $('col-msg').textContent = await entregar(b, `${obra(pat)}-${pat.id}${tes ? `-${TES(pat).c}x${TES(pat).r}` : ''}.png`); } catch (e) { $('col-msg').textContent = 'No se ha podido crear la imagen.'; }
     };
     $('a-papel').onclick = () => { location.hash = '#e/' + pat.id + '/papel'; };
-    if ($('col-mos')) { $('col-mos').checked = !!st.mosaico; $('col-mos').onchange = e => { st.mosaico = e.target.checked; sel = -1; guardar(); pintar(); }; }
+    if ($('col-mos')) {
+      $('col-mos').checked = !!st.mosaico; $('col-mos').onchange = e => { st.mosaico = e.target.checked; sel = -1; guardar(); pintar(); };
+      // Columnas × filas del mosaico, también desde aquí (las mismas que en Teselar)
+      $('col-cont').onclick = e => { const b = e.target.closest('[data-tc]'); if (!b) return; const T = TES(pat); T[b.dataset.tc] = Math.max(1, Math.min(10, T[b.dataset.tc] + +b.dataset.d)); sel = -1; guardar(); pintar(); };
+    }
     $('girar').disabled = ng < 2; muestras(); pintar();
   }
   const ordenarClaros = L => [...L].sort((a, b) => ACUARELA.claridad(b[1]) - ACUARELA.claridad(a[1]));

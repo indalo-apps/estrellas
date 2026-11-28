@@ -123,8 +123,14 @@ async function axe(p, donde) {
           await p.evaluate(() => document.querySelector('#dib path.cara[data-i="0"]').dispatchEvent(new MouseEvent('click', { bubbles: true })));
           const pint = await p.evaluate(() => { const c = document.querySelector('#muestras button').dataset.c; return [...document.querySelectorAll('#dib path.cara[data-i="0"]')].every(x => x.getAttribute('fill') === c); });
           if (!pint) fallo(`${id}: en el teselado, la pieza no se pinta en todas las losetas`); else ok++;
+          // Filas y columnas desde Colorear: 4 × 3 → 12 copias de cada pieza, ya pintadas
+          await p.click('#col-cont [data-tc="c"][data-d="1"]');
+          const m4 = await p.evaluate(() => { const c = document.querySelector('#muestras button').dataset.c, L = [...document.querySelectorAll('#dib path.cara[data-i="0"]')]; return { n: L.length, pint: L.every(x => x.getAttribute('fill') === c), v: document.querySelector('#col-cont [data-tv="c"]').textContent }; });
+          if (m4.n !== 12 || !m4.pint || m4.v !== '4') fallo(`${id}: columnas en Colorear (${m4.n} copias, valor ${m4.v}, pintadas ${m4.pint})`); else ok++;
+          await p.click('#col-cont [data-tc="c"][data-d="-1"]');
           if (id === LOS_IDS[0]) await axe(p, `${id}/colorear el teselado (${nombre})`);
           await p.uncheck('#col-mos');
+          if (!(await p.isHidden('#col-tes'))) fallo(`${id}: los contadores de Colorear siguen a la vista sin el mosaico`); else ok++;
         }
         await p.click('#borrar');
       }
