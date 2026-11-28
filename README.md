@@ -17,7 +17,7 @@ App para aprender a dibujar con regla y compás las siete estrellas del libro *D
 | 6 | Estrella de doce del sultán Hasán | Mezquita del sultán Hasán, El Cairo (1359) | 12 |
 | 7 | Estrella de doce de Fez | Mezquita Qarawiyyin, Fez (857) | 20 |
 
-Segundo libro, *Islamic Geometric Patterns* (Thames & Hudson, 2019). La loseta (cuadrada o hexagonal) se repite: en el objetivo, al terminar y al colorear se puede ver «el mosaico».
+Segundo libro, *Islamic Geometric Patterns* (Thames & Hudson, 2019). La loseta (cuadrada o hexagonal) se repite. Desde la 2.0 las losetas tienen cuatro etapas: **Trazar**, **Teselar** (columnas × filas de losetas, de 1 a 10, con la primera resaltada), **Colorear** (el teselado entero: cada pieza se pinta en todas las losetas) y **En papel** (el radio se ajusta para que quepa el teselado; centro de cada loseta en cm; plantilla con la red de losetas y, si el papel es mayor que A4, troceada en hojas A4 con 1 cm de solape). En el objetivo de Trazar, «¿En qué papel vas a dibujar?» da la medida de partida, y en Trazar se puede mantener la pantalla encendida.
 
 | N.º | Patrón | Lugar | Loseta | Pasos (libro) |
 | --- | --- | --- | --- | --- |

@@ -178,3 +178,11 @@ details summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
 .libros-sel .lb-n{font-weight:600}
 .libros-sel .lb-c{font-size:.9em;opacity:.85}
 .libros-sel button[aria-pressed="true"] .lb-n::after{content:" ✓"}
+/* Teselar: contadores de columnas y filas y bordes de las losetas */
+.contadores{display:flex;flex-wrap:wrap;gap:10px 18px}
+.contador{display:flex;align-items:center;gap:8px}
+.contador .ct-t{min-width:5.5em}
+.contador b{min-width:1.6em;text-align:center;font-size:1.15em}
+.contador button{font-size:1.2em;font-weight:700;padding:4px 0;width:44px}
+.dib .ts-borde{fill:none;stroke:var(--d-marca);stroke-width:1.2;stroke-dasharray:.07 .05;vector-effect:non-scaling-stroke}
+.dib .ts-primera{fill:var(--d-act);fill-opacity:.08;stroke:var(--d-act);stroke-width:3;vector-effect:non-scaling-stroke}

@@ -31,11 +31,27 @@ async function axe(p, donde) {
     await p.click('[data-libro="1"]'); await p.waitForTimeout(100);
     if (await p.evaluate(() => document.querySelectorAll('.galeria .tarjeta').length) !== 7) fallo('inicio: el primer libro no enseña las siete estrellas'); else ok++;
     await p.click('#btn-ajustes'); await p.waitForTimeout(250); await axe(p, `ajustes (${nombre}, ${tema})`); await p.keyboard.press('Escape');
-    for (const id of IDS) for (const et of ['trazar', 'colorear', 'papel']) {
+    for (const id of IDS) for (const et of LOS_IDS.includes(id) ? ['trazar', 'teselar', 'colorear', 'papel'] : ['trazar', 'colorear', 'papel']) {
+      if (et === 'teselar' && tema === 'light') {
+        await p.goto(URL0 + `#e/${id}/teselar`); await p.waitForTimeout(150);
+        await p.click('#ts-cont [data-tc="c"][data-d="1"]');
+        const n = await p.evaluate(() => ({ g: document.querySelectorAll('#dib .ts-borde, #dib .ts-primera').length, t: document.getElementById('ts-info').textContent }));
+        if (n.g !== 12 || !/4 × 3 = 12/.test(n.t)) fallo(`${id}/teselar: con 4 × 3 no salen 12 losetas (${n.g}, ${n.t})`); else ok++;
+        await p.click('#ts-cont [data-tc="c"][data-d="-1"]');
+      }
       await p.goto(URL0 + `#e/${id}/${et}`); await p.waitForTimeout(150);
       if (tema === 'light' || id === 'fez') await axe(p, `${id}/${et} (${nombre}, ${tema})`);
       if (et === 'trazar' && tema === 'light') {
         const los = LOS_IDS.includes(id);
+        if (id === 'bagdad' || id === 'cordoba') {
+          await p.evaluate(() => { const e = JSON.parse(localStorage.getItem('estrellas-v1') || '{}'); delete e.papel; localStorage.setItem('estrellas-v1', JSON.stringify(e)); }); await p.reload(); await p.waitForTimeout(150);
+          if (await p.isHidden('#pap-rap')) fallo(`${id}: en el objetivo no sale «¿En qué papel vas a dibujar?»`); else ok++;
+          await p.click('#pr-p button[data-pr="A3"]');
+          const t = await p.textContent('#pr-res');
+          if (!/radio \d+,\d cm/.test(t) || (los && !/losetas/.test(t))) fallo(`${id}: el papel rápido no da el radio (${t})`); else ok++;
+          await p.click('#sig'); if (!(await p.isHidden('#pap-rap'))) fallo(`${id}: «¿En qué papel?» sigue en el paso 1`); else ok++;
+          await p.click('#ant');
+        }
         if (los) {
           if (await p.isHidden('#fila-mos')) fallo(`${id}: en el objetivo no sale «Ver el mosaico»`); else ok++;
           await p.check('#ver-mos'); const nu = await p.evaluate(() => document.querySelectorAll('#dib use').length);
@@ -58,7 +74,7 @@ async function axe(p, donde) {
         const n = await p.evaluate(i => PATRONES.concat(LOSETAS).find(x => x.id === i).pasos.length, id);
         for (let k = 0; k < n; k++) await p.click('#sig');
         const t = await p.textContent('#paso-t'), s = await p.textContent('#sig');
-        if (!/Terminado/.test(t) || !/colorear/.test(s)) fallo(`${id}: al final de Trazar no sale «Terminado» y «Siguiente: colorear»`); else ok++;
+        if (!/Terminado/.test(t) || !(LOS_IDS.includes(id) ? /teselar/ : /colorear/).test(s)) fallo(`${id}: al final de Trazar no sale «Terminado» y el siguiente destino (${s})`); else ok++;
       }
       if (et === 'trazar' && tema === 'light') {
         const h = await p.getAttribute('.ficha a.mapa', 'href');
@@ -81,18 +97,36 @@ async function axe(p, donde) {
         await p.click('#cartas button[data-cv=""]');
         if (LOS_IDS.includes(id)) {
           await p.check('#col-mos');
-          const m = await p.evaluate(() => ({ u: document.querySelectorAll('#dib use').length, c: document.querySelectorAll('#dib path.cara[data-i]').length }));
-          if (m.u < 6 || !m.c) fallo(`${id}: colorear con el mosaico (${m.u} copias, ${m.c} piezas tocables)`); else ok++;
+          const m = await p.evaluate(() => ({ u: document.querySelectorAll('#dib path.cara[data-i="0"]').length, c: document.querySelectorAll('#dib path.cara[data-i]').length }));
+          if (m.u < 9 || !m.c) fallo(`${id}: colorear el teselado (${m.u} copias de la pieza 0, ${m.c} piezas tocables)`); else ok++;
           const a0 = await p.getAttribute('#dib path.cara[data-i="0"]', 'fill');
           await p.click('#muestras button:nth-child(1)');
           await p.evaluate(() => document.querySelector('#dib path.cara[data-i="0"]').dispatchEvent(new MouseEvent('click', { bubbles: true })));
-          if (await p.getAttribute('#dib path.cara[data-i="0"]', 'fill') === a0 && a0 !== (await p.evaluate(() => document.querySelector('#muestras button').dataset.c))) fallo(`${id}: con el mosaico no se pinta la loseta del centro`); else ok++;
-          if (id === LOS_IDS[0]) await axe(p, `${id}/colorear con el mosaico (${nombre})`);
+          const pint = await p.evaluate(() => { const c = document.querySelector('#muestras button').dataset.c; return [...document.querySelectorAll('#dib path.cara[data-i="0"]')].every(x => x.getAttribute('fill') === c); });
+          if (!pint) fallo(`${id}: en el teselado, la pieza no se pinta en todas las losetas`); else ok++;
+          if (id === LOS_IDS[0]) await axe(p, `${id}/colorear el teselado (${nombre})`);
           await p.uncheck('#col-mos');
         }
         await p.click('#borrar');
       }
-      if (et === 'papel' && tema === 'light' && nombre === 'ordenador' && LOS_IDS.includes(id)) await p.click('#pq button[data-v="lapiz"]');
+      if (et === 'papel' && tema === 'light' && nombre === 'ordenador' && LOS_IDS.includes(id)) {
+        await p.click('#pq button[data-v="lapiz"]');
+        // Más losetas → radio más pequeño; la lista de centros tiene una fila por loseta
+        const r0 = await p.evaluate(() => document.querySelector('#lista li:nth-child(3) b').textContent);
+        await p.click('#pt [data-tc="c"][data-d="1"]');
+        const r1 = await p.evaluate(() => ({ r: document.querySelector('#lista li:nth-child(3) b').textContent, n: document.querySelectorAll('#lista-c li').length }));
+        if (r1.r === r0 || r1.n !== 12) fallo(`${id}: en papel, con 4 × 3 losetas no cambia el radio (${r0} → ${r1.r}) o no salen 12 centros (${r1.n})`); else ok++;
+        await p.click('#pt [data-tc="c"][data-d="-1"]');
+        if (id === 'kairuan') {
+          // En A3 sale la plantilla en hojas A4, con varias páginas
+          await p.click('#pp button[data-v="A3"]');
+          if (await p.isHidden('#pdf-a4')) fallo('kairuan: en A3 no sale «En hojas A4»'); else ok++;
+          const pags = await p.evaluate(() => new Promise(ok => { const o = URL.createObjectURL; URL.createObjectURL = b => { b.text().then(t => ok((t.match(/\/Type \/Page /g) || []).length)); URL.createObjectURL = o; return o.call(URL, b); }; document.getElementById('pdf-a4').click(); }));
+          if (pags < 2) fallo(`kairuan: la plantilla en hojas A4 tiene ${pags} páginas`); else ok++;
+          await p.click('#pp button[data-v="A4"]');
+          if (!(await p.isHidden('#pdf-a4'))) fallo('kairuan: en A4 sale «En hojas A4»'); else ok++;
+        }
+      }
       if (et === 'papel' && tema === 'light' && nombre === 'ordenador') {
         const tam = await p.evaluate(() => new Promise(ok => { const o = URL.createObjectURL; URL.createObjectURL = b => { ok(b.size); URL.createObjectURL = o; return o.call(URL, b); }; document.getElementById('pdf').click(); }));
         if (!(tam > 500)) fallo(`${id}: la plantilla en PDF sale vacía`); else ok++;

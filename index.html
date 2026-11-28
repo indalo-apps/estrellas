@@ -7,7 +7,7 @@
   Estrellas · Estrellas islámicas con regla y compás (a partir del libro de Eric Broug)
   © 2026 Carlos Moreno Otto. Todos los derechos reservados.
 -->
-<meta name="app-version" content="1.9.1">
+<meta name="app-version" content="2.0">
 <meta name="theme-color" content="#24466e" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#13171d" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -214,6 +214,14 @@ details summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
 .libros-sel .lb-n{font-weight:600}
 .libros-sel .lb-c{font-size:.9em;opacity:.85}
 .libros-sel button[aria-pressed="true"] .lb-n::after{content:" ✓"}
+/* Teselar: contadores de columnas y filas y bordes de las losetas */
+.contadores{display:flex;flex-wrap:wrap;gap:10px 18px}
+.contador{display:flex;align-items:center;gap:8px}
+.contador .ct-t{min-width:5.5em}
+.contador b{min-width:1.6em;text-align:center;font-size:1.15em}
+.contador button{font-size:1.2em;font-weight:700;padding:4px 0;width:44px}
+.dib .ts-borde{fill:none;stroke:var(--d-marca);stroke-width:1.2;stroke-dasharray:.07 .05;vector-effect:non-scaling-stroke}
+.dib .ts-primera{fill:var(--d-act);fill-opacity:.08;stroke:var(--d-act);stroke-width:3;vector-effect:non-scaling-stroke}
 </style>
 <style>:root{--ik-accent:#24466e}</style>
 <style>
@@ -1222,9 +1230,11 @@ const ACUARELA = (function () {
    PDFS.pagina(anchoCm, altoCm) devuelve un lienzo con linea(), circulo(), texto() y blob(). Unidades en cm, origen arriba a la izquierda. */
 const PDFS = (function () {
   const PT = 72 / 2.54;
+  // Varias páginas del mismo tamaño (nuevaPagina) y un desplazamiento y un recorte (para trocear en hojas A4)
   function pagina(wcm, hcm) {
-    const ops = [], W = wcm * PT, H = hcm * PT;
-    const X = x => (x * PT).toFixed(2), Y = y => (H - y * PT).toFixed(2);
+    const paginas = [], W = wcm * PT, H = hcm * PT;
+    let ops = [], ox = 0, oy = 0;
+    const X = x => ((x + ox) * PT).toFixed(2), Y = y => (H - (y + oy) * PT).toFixed(2);
     let gris = -1, ancho = -1, tr = null;
     const estilo = (g, w, rayas) => {
       if (g !== gris) { ops.push(`${g} G`); gris = g; }
@@ -1233,6 +1243,10 @@ const PDFS = (function () {
       if (t !== tr) { ops.push(t); tr = t; }
     };
     return {
+      nuevaPagina() { paginas.push(ops); ops = []; gris = -1; ancho = -1; tr = null; },
+      // Todo lo que se dibuje después va desplazado (dx, dy) cm y recortado al rectángulo (x, y, w, h) de la página
+      recortar(x, y, w, h, dx, dy) { ops.push(`q ${(x * PT).toFixed(2)} ${(H - (y + h) * PT).toFixed(2)} ${(w * PT).toFixed(2)} ${(h * PT).toFixed(2)} re W n`); ox = dx; oy = dy; },
+      finRecorte() { ops.push('Q'); ox = 0; oy = 0; gris = -1; ancho = -1; tr = null; },
       // g: gris de 0 (negro) a 1 (blanco); w: grosor en mm
       linea(x1, y1, x2, y2, g = 0, w = 0.25, rayas) { estilo(g, w, rayas); ops.push(`${X(x1)} ${Y(y1)} m ${X(x2)} ${Y(y2)} l S`); },
       circulo(cx, cy, r, g = 0, w = 0.25, rayas) {
@@ -1249,12 +1263,11 @@ const PDFS = (function () {
         ops.push(`BT /F1 ${pt} Tf ${g} g ${X(x)} ${Y(y)} Td (${s}) Tj ET`);
       },
       blob() {
-        const cont = ops.join('\n'), objs = [
+        const todas = paginas.concat([ops]), n = todas.length, objs = [
           '<< /Type /Catalog /Pages 2 0 R >>',
-          '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
-          `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W.toFixed(2)} ${H.toFixed(2)}] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>`,
-          '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
-          `<< /Length ${cont.length} >>\nstream\n${cont}\nendstream`];
+          `<< /Type /Pages /Kids [${todas.map((_, i) => `${4 + 2 * i} 0 R`).join(' ')}] /Count ${n} >>`,
+          '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'];
+        todas.forEach((o, i) => { const cont = o.join('\n'); objs.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W.toFixed(2)} ${H.toFixed(2)}] /Resources << /Font << /F1 3 0 R >> >> /Contents ${5 + 2 * i} 0 R >>`, `<< /Length ${cont.length} >>\nstream\n${cont}\nendstream`); });
         let out = '%PDF-1.4\n', off = [];
         objs.forEach((o, i) => { off.push(out.length); out += `${i + 1} 0 obj\n${o}\nendobj\n`; });
         const xref = out.length;
@@ -1313,6 +1326,40 @@ const PDFS = (function () {
   };
   const enAtributos = t => t.replace(/class="(t0|c0)"( style="[^"]*")?/g, (m, c) => ESTILO[c]).replace(/class="cara[^"]*"/g, '');
   const RED = p => p.marco === 'cuadrado' ? [GEO.P(2, 0), GEO.P(0, 2)] : [GEO.pol(Math.sqrt(3), (p.hex0 || 0) - 30), GEO.pol(Math.sqrt(3), (p.hex0 || 0) + 30)];
+  // ---------- Teselado: columnas × filas de losetas (Teselar, Colorear y En papel) ----------
+  const TES = pat => { const st = PP(pat.id); if (!st.tes) st.tes = { c: 3, r: 3 }; return st.tes; };
+  // Centros de las losetas (en unidades del dibujo; la primera, arriba a la izquierda). Hexágonos con un vértice arriba: filas desplazadas medio hexágono
+  function centros(pat, c, r) {
+    const o = [], s3 = Math.sqrt(3);
+    for (let j = 0; j < r; j++) for (let i = 0; i < c; i++)
+      o.push(pat.marco === 'cuadrado' ? GEO.P(2 * i, -2 * j) : (pat.hex0 || 0) === 30 ? GEO.P(s3 * (i + (j % 2) / 2), -1.5 * j) : GEO.P(1.5 * i, -s3 * (j + (i % 2) / 2)));
+    return o;
+  }
+  // Caja del teselado: los bordes de las losetas y, con «conCirc», también la circunferencia de partida de las hexagonales, que sobresale
+  function caja(pat, cs, conCirc) {
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    const pts = pat.borde.concat(conCirc && pat.marco !== 'cuadrado' ? [0, 90, 180, 270].map(a => GEO.pol(1.1, a)) : []);
+    cs.forEach(c => pts.forEach(q => { const x = c.x + q.x, y = c.y + q.y; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }));
+    return { x0, x1, y0, y1, w: x1 - x0, h: y1 - y0 };
+  }
+  const vbTes = (pat, cs) => { const k = caja(pat, cs, false), pad = 0.06 * Math.max(k.w, k.h); return [k.x0 - pad, -k.y1 - pad, k.w + 2 * pad, k.h + 2 * pad].map(f).join(' '); };
+  // Cada loseta en su sitio; con «marcar», el borde de cada loseta a rayas y la primera resaltada
+  const enSitio = (c, t) => `<g transform="translate(${f(c.x)} ${f(-c.y)})">${t}</g>`;
+  function teselado(pat, cs, cuerpo, marcar) {
+    return cs.map((c, k) => enSitio(c, cuerpo(k))).join('') + (marcar ? cs.map((c, k) => enSitio(c, bordeSVG(pat, `class="${k ? 'ts-borde' : 'ts-primera'}"`))).join('') : '');
+  }
+  const contador = (k, t, u) => `<div class="contador" role="group" aria-label="${t}"><span class="ct-t">${t}</span><button data-tc="${k}" data-d="-1" aria-label="Una ${u} menos">−</button><b data-tv="${k}" aria-live="polite">3</b><button data-tc="${k}" data-d="1" aria-label="Una ${u} más">+</button></div>`;
+  function pintarContadores(pat) { const T = TES(pat); document.querySelectorAll('[data-tv]').forEach(b => b.textContent = T[b.dataset.tv]); document.querySelectorAll('[data-tc]').forEach(b => b.disabled = (+b.dataset.d < 0 && T[b.dataset.tc] <= 1) || (+b.dataset.d > 0 && T[b.dataset.tc] >= 10)); }
+  // Pantalla encendida mientras se traza (Wake Lock), si el navegador lo permite
+  let bloqueo = null;
+  async function encender(si) {
+    try {
+      if (!('wakeLock' in navigator)) return;
+      if (si && !bloqueo && document.visibilityState === 'visible') { bloqueo = await navigator.wakeLock.request('screen'); bloqueo.addEventListener('release', () => { bloqueo = null; }); }
+      else if (!si && bloqueo) { const b = bloqueo; bloqueo = null; await b.release(); }
+    } catch (e) { bloqueo = null; }
+  }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') encender(pantalla === 'trazar' && !!EST.encendida); });
   function mosaico(p, centro, copia) {
     const id = 'loseta-' + (++usos), s = 0.36, [a, b] = RED(p), o = [], lim = 1.17 / s + 1.05;
     for (let i = -5; i <= 5; i++) for (let j = -5; j <= 5; j++) { const c = GEO.add(GEO.mul(a, i), GEO.mul(b, j)); if ((i || j) && Math.abs(c.x) < lim && Math.abs(c.y) < lim) o.push(c); }
@@ -1354,8 +1401,9 @@ const PDFS = (function () {
     if (volver) { $('volver-t').textContent = volver.t; $('volver-sr').textContent = ''; $('volver').setAttribute('aria-label', 'Volver a ' + volver.t); $('volver').onclick = () => { location.hash = volver.h; }; }
   }
   function ruta() {
-    const h = location.hash.replace(/^#/, ''), m = h.match(/^e\/([\w-]+)(?:\/(trazar|colorear|papel))?$/);
-    if (m && porId(m[1])) verEstrella(porId(m[1]), m[2] || 'trazar'); else verInicio();
+    const h = location.hash.replace(/^#/, ''), m = h.match(/^e\/([\w-]+)(?:\/(trazar|teselar|colorear|papel))?$/);
+    if (m && porId(m[1])) verEstrella(porId(m[1]), m[2] === 'teselar' && !esLoseta(porId(m[1])) ? 'trazar' : m[2] || 'trazar'); else verInicio();
+    encender(pantalla === 'trazar' && !!EST.encendida && location.hash.indexOf('#e/') === 0);
     const h1 = main.querySelector('h1'); if (h1) { h1.tabIndex = -1; if (ruta.antes) h1.focus({ preventScroll: true }); }
     ruta.antes = true;
   }
@@ -1369,7 +1417,7 @@ const PDFS = (function () {
   }
   const pintado = id => { const p = EST.p[id]; return !!(p && p.colores && Object.keys(p.colores).length); };
   function verInicio() {
-    cabecera(null); document.title = 'Estrellas';
+    cabecera(null); document.title = 'Estrellas'; pantalla = null;
     const u = EST.ultimo && porId(EST.ultimo.id), libro = EST.libro === 2 ? 2 : 1, LB = LIBROS[libro], lista = TODOS.filter(p => (p.libro || 1) === libro);
     const ETAPA = { trazar: 'Trazar', colorear: 'Colorear', papel: 'En papel' };
     main.innerHTML = `
@@ -1382,11 +1430,11 @@ const PDFS = (function () {
       ${libro === 2 ? '<p class="muted mt">De momento están los ocho patrones del nivel 1. Los del nivel 2 (medio) y 3 (difícil), quince más, llegarán en las próximas versiones.</p>' : ''}
       <section class="consejos"><h2>Antes de empezar</h2>
         <ul><li><b>Qué necesitas:</b> compás, regla, lápiz, goma y un rotulador o lápiz de color para el dibujo final.</li>
-        <li><b>Cada dibujo tiene tres etapas:</b> trazarla paso a paso, colorearla en la pantalla y pasarla al papel con las medidas de tu hoja.</li>
+        <li><b>Cada dibujo tiene tres etapas</b> (cuatro en las losetas, con Teselar): trazarlo paso a paso, colorearlo en la pantalla y pasarlo al papel con las medidas de tu hoja.</li>
         <li><b>Líneas de lápiz y de rotulador:</b> primero se hacen las líneas de construcción, finas y a lápiz; luego se repasan con rotulador los tramos que forman el dibujo.</li>
         <li><b>Todo se hace uniendo cruces:</b> ninguna línea va «a ojo»; siempre va de un cruce a otro. Los cuadraditos marcan los cruces importantes y el círculo con punto, dónde pinchar el compás.</li>
         <li><b>Si no quieres dividir la circunferencia a mano,</b> imprime la plantilla del paso 1 desde «En papel».</li>
-        ${libro === 2 ? '<li><b>Las losetas se repiten:</b> cada patrón se dibuja en un cuadrado o un hexágono que, repetido, cubre una pared entera. Al terminar, «Ver el mosaico» enseña la loseta repetida.</li>' : ''}</ul></section>`;
+        ${libro === 2 ? '<li><b>Las losetas se repiten:</b> cada patrón se dibuja en un cuadrado o un hexágono que, repetido, cubre una pared entera. En «Teselar» eliges cuántas losetas quieres, y «En papel» ajusta la medida para que te quepan en la hoja.</li>' : ''}</ul></section>`;
     main.querySelectorAll('[data-libro]').forEach(b => b.onclick = () => { EST.libro = +b.dataset.libro; guardar(); verInicio(); main.querySelector(`[data-libro="${EST.libro}"]`).focus(); });
   }
 
@@ -1395,7 +1443,7 @@ const PDFS = (function () {
   function verEstrella(pat, etapa) {
     cabecera({ t: 'Inicio', h: '#inicio' }); document.title = pat.nombre + ' · Estrellas';
     EST.ultimo = { id: pat.id, etapa }; EST.libro = pat.libro || 1; guardar();
-    const ET = [['trazar', 'Trazar'], ['colorear', 'Colorear'], ['papel', 'En papel']];
+    const ET = [['trazar', 'Trazar'], ...(esLoseta(pat) ? [['teselar', 'Teselar']] : []), ['colorear', 'Colorear'], ['papel', 'En papel']];
     main.innerHTML = `
       <div class="ficha">${mini(pat)}<div><h1>${esc(pat.nombre)}</h1><a class="mapa" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(pat.lugar + ', ' + pat.ciudad)}" target="_blank" rel="noopener"><span class="pin" aria-hidden="true">📍</span><span><u>${esc(pat.lugar)}, ${esc(pat.ciudad)}</u> · ${esc(pat.fecha)}<span class="sr-only"> (ver en Google Maps)</span></span></a></div></div>
       ${etapa === 'trazar' ? `<p class="intro">${esc(pat.intro)}</p>` : ''}
@@ -1403,7 +1451,7 @@ const PDFS = (function () {
       <div id="etapa" role="tabpanel"></div>`;
     main.querySelectorAll('[data-et]').forEach(b => b.onclick = () => { if (b.dataset.et !== etapa) { history.replaceState(null, '', '#e/' + pat.id + '/' + b.dataset.et); verEstrella(pat, b.dataset.et); main.querySelector('[aria-selected="true"]').focus(); } });
     pantalla = etapa;
-    if (etapa === 'trazar') trazar(pat); else if (etapa === 'colorear') colorear(pat); else papel(pat);
+    if (etapa === 'trazar') trazar(pat); else if (etapa === 'teselar') teselar(pat); else if (etapa === 'colorear') colorear(pat); else papel(pat);
   }
 
   // Dibujo fijo arriba en el móvil (como mucho un tercio de la pantalla)
@@ -1429,6 +1477,12 @@ const PDFS = (function () {
             <button id="como-div" class="mt" style="width:100%" hidden>📐 Cómo dividir la circunferencia en ${pat.div === 12 ? 'doce' : 'diez'} partes</button>
             ${TACTIL ? '<p class="muted" style="margin:8px 0 0">También puedes deslizar el dibujo a un lado o al otro.</p>' : ''}
           </section>
+          <section class="tarj" id="pap-rap" hidden aria-labelledby="pr-t"><h3 style="margin-top:0" id="pr-t">¿En qué papel vas a dibujar?</h3>
+            <p class="muted" style="margin:0 0 8px">Elige el papel y la app te da la medida con la que empezar${esLoseta(pat) ? ' para que quepan las losetas que pongas en Teselar' : ''}.</p>
+            <div class="ops" role="group" aria-labelledby="pr-t" id="pr-p">${['A5', 'A4', 'A3'].map(k => `<button data-pr="${k}">${k}</button>`).join('')}</div>
+            <p id="pr-res" class="mt" aria-live="polite" style="margin-bottom:0"></p>
+            <div class="ops mt"><button id="pr-mas">Más opciones en «En papel» ›</button></div>
+          </section>
           <section class="tarj" id="ley-t"><h3 style="margin-top:0">Cómo leer el dibujo</h3>
             <ul class="leyenda">
               <li><svg viewBox="0 0 34 16" aria-hidden="true"><line x1="0" y1="8" x2="34" y2="8" stroke="var(--d-cons)" stroke-width="1"/></svg>Líneas de lápiz ya trazadas (finas y grises)</li>
@@ -1441,6 +1495,7 @@ const PDFS = (function () {
             <label class="fila mt" id="fila-lapiz" hidden><input type="checkbox" id="ver-lapiz"> Ver las líneas de lápiz</label>
             <label class="fila" id="fila-mos" hidden><input type="checkbox" id="ver-mos"> Ver el mosaico (la loseta repetida)</label>
             <label class="fila" id="fila-hecho" hidden><input type="checkbox" id="hecho-papel"> Lo he dibujado en papel</label>
+            <label class="fila mt" id="fila-enc" hidden><input type="checkbox" id="encendida"> Mantener la pantalla encendida mientras trazo</label>
           </section>
           <section class="tarj" id="med-paso" hidden></section>
         </div>
@@ -1450,6 +1505,18 @@ const PDFS = (function () {
     $('ver-lapiz').onchange = e => { lapiz = st.lapiz = e.target.checked; guardar(); pintar(false); };
     $('ver-mos').checked = !!st.mosaico; $('ver-mos').onchange = e => { st.mosaico = e.target.checked; guardar(); pintar(false); };
     $('hecho-papel').checked = !!st.enPapel; $('hecho-papel').onchange = e => { st.enPapel = e.target.checked; guardar(); };
+    $('fila-enc').hidden = !('wakeLock' in navigator); $('encendida').checked = !!EST.encendida;
+    $('encendida').onchange = e => { EST.encendida = e.target.checked; guardar(); encender(EST.encendida); anunciar(EST.encendida ? 'La pantalla se queda encendida mientras trazas' : 'La pantalla se apaga como siempre'); };
+    // ¿En qué papel vas a dibujar? (en el objetivo): la medida de partida antes del primer paso
+    function papelRapido() {
+      const Q = papelElegido();
+      $('pr-p').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', !!EST.papel && b.dataset.pr === Q.p));
+      if (!EST.papel) { $('pr-res').textContent = ''; return; }
+      const M = medidas(pat), T = esLoseta(pat) ? TES(pat) : null;
+      $('pr-res').innerHTML = M.R > 0.5 ? `Empieza con una circunferencia de <b>radio ${cm(M.R)}</b>${T ? ` (caben ${T.c} × ${T.r} losetas)` : ''}. Papel ${Q.p === 'medida' ? `a medida de ${cm(M.w).replace(' cm', '')} × ${cm(M.h)}` : `${Q.p} ${Q.o === 'h' ? 'horizontal' : 'vertical'}`}, con ${cm(M.m)} de margen.` : 'No cabe: prueba un papel más grande o un margen menor en «En papel».';
+    }
+    $('pr-p').onclick = e => { const b = e.target.closest('[data-pr]'); if (!b) return; EST.papel = Object.assign(papelElegido(), { p: b.dataset.pr }); guardar(); papelRapido(); };
+    $('pr-mas').onclick = () => { location.hash = '#e/' + pat.id + '/papel'; };
     function pintarDivision(anim) {
       const p = DV[dv];
       dib.innerHTML = capasDe(DV, dv, { anim });
@@ -1475,7 +1542,8 @@ const PDFS = (function () {
       $('paso-txt').textContent = objetivo ? `Así queda la ${obra(pat)} terminada. Ten a mano compás, regla, lápiz y un rotulador, y pulsa «Empezar».` : p.txt;
       $('puntos').querySelectorAll('i').forEach((x, k) => x.className = k === pos ? 'a' : k < pos ? 'y' : '');
       $('ant').disabled = pos === 0;
-      $('sig').textContent = objetivo ? 'Empezar ›' : fin ? 'Siguiente: colorear ›' : 'Siguiente ›';
+      $('sig').textContent = objetivo ? 'Empezar ›' : fin ? (esLoseta(pat) ? 'Siguiente: teselar ›' : 'Siguiente: colorear ›') : 'Siguiente ›';
+      $('pap-rap').hidden = !objetivo; if (objetivo) papelRapido();
       $('fila-lapiz').hidden = !fin; $('fila-hecho').hidden = !fin; $('fila-mos').hidden = !(esLoseta(pat) && (objetivo || fin));
       // Medidas en cm de este paso, si se ha elegido papel
       const m = medidasPaso(pat, pos - 1);
@@ -1485,7 +1553,7 @@ const PDFS = (function () {
     }
     const ir = (d, foco) => {
       if (dv >= 0) { dv += d; if (dv < 0 || dv >= DV.length) { dv = -1; pintar(false); } else pintar(d > 0); verTexto(foco); return; }
-      if (d > 0 && pos === N) { location.hash = '#e/' + pat.id + '/colorear'; return; }
+      if (d > 0 && pos === N) { location.hash = '#e/' + pat.id + (esLoseta(pat) ? '/teselar' : '/colorear'); return; }
       const n = Math.max(0, Math.min(N, pos + d)); if (n === pos) return; pos = n; pintar(d > 0);
       verTexto(foco);
     };
@@ -1504,6 +1572,42 @@ const PDFS = (function () {
     pintar(false);
   }
   let teclas = null; addEventListener('keydown', e => teclas && teclas(e));
+
+  // ---------- Teselar (losetas) ----------
+  function teselar(pat) {
+    const st = PP(pat.id), T = TES(pat);
+    const cuadrada = pat.marco === 'cuadrado';
+    $('etapa').innerHTML = `
+      <div class="cz">
+        <div class="lienzo fijo" id="lz"><svg class="dib" id="dib" role="img"></svg></div>
+        <div class="panel">
+          <section class="tarj" aria-labelledby="ts-t"><h2 id="ts-t" style="margin-top:0">Teselar</h2>
+            <p style="margin:0 0 10px">Elige cuántas losetas quieres. La loseta se repite ${cuadrada ? 'en filas y columnas, una junto a otra' : 'en filas; cada fila va desplazada medio hexágono'}, y las líneas siguen de una loseta a la de al lado.</p>
+            <div class="contadores" id="ts-cont">${contador('c', 'Columnas', 'columna')}${contador('r', 'Filas', 'fila')}</div>
+            <p id="ts-info" class="mt" aria-live="polite"></p>
+            <label class="fila"><input type="checkbox" id="ts-marcar"> Marcar las losetas (la primera, con el borde grueso)</label>
+            <div class="ops mt"><button class="prim" id="ts-sig">Siguiente: colorear ›</button></div>
+          </section>
+          <section class="tarj"><h3 style="margin-top:0">En el papel</h3>
+            <p class="muted" style="margin:0">En «En papel» la app ajusta el radio para que te quepan estas losetas en tu hoja y te dice dónde pinchar el compás en cada una. Dibuja primero la loseta de arriba a la izquierda y repite los pasos en las demás.</p></section>
+        </div>
+      </div>`;
+    const dib = $('dib'); fijar($('lz'));
+    $('ts-marcar').checked = st.marcar !== false;
+    function pintar() {
+      const cs = centros(pat, T.c, T.r), marcar = st.marcar !== false, n = T.c * T.r;
+      dib.setAttribute('viewBox', vbTes(pat, cs));
+      const una = bordeSVG(pat, 'fill="none" stroke="var(--d-cons)" stroke-width="1" vector-effect="non-scaling-stroke"') + tintaFinal(pat);
+      dib.innerHTML = teselado(pat, cs, () => una, marcar);
+      dib.setAttribute('aria-label', `${pat.nombre}: ${T.c} × ${T.r} losetas repetidas${marcar ? ', con el borde de cada loseta marcado y la primera resaltada' : ''}`);
+      $('ts-info').textContent = `${T.c} × ${T.r} = ${n} ${n === 1 ? 'loseta' : 'losetas'}.`;
+      pintarContadores(pat);
+    }
+    $('ts-cont').onclick = e => { const b = e.target.closest('[data-tc]'); if (!b) return; T[b.dataset.tc] = Math.max(1, Math.min(10, T[b.dataset.tc] + +b.dataset.d)); guardar(); pintar(); };
+    $('ts-marcar').onchange = e => { st.marcar = e.target.checked; guardar(); pintar(); };
+    $('ts-sig').onclick = () => { st.mosaico = true; guardar(); location.hash = '#e/' + pat.id + '/colorear'; };
+    pintar();
+  }
 
   // ---------- 2 · Colorear ----------
   // Paletas de los dos PDF del usuario: «Paletas de color para patrones geométricos islámicos» (1.5) y «Paletas para patrones geométricos islámicos» (1.8)
@@ -1525,7 +1629,7 @@ const PDFS = (function () {
     const pieza = (i, c, real) => { const col = cols[i] || '#fffdf8', cos = mos && !(real && i === sel) ? ` style="stroke:${col};stroke-width:.8px;vector-effect:non-scaling-stroke"` : ''; return `<path class="cara${real && i === sel ? ' sel' : ''}"${real ? ` data-i="${i}"` : ''} d="M${c.v.map(p => f(p.x) + ' ' + f(-p.y)).join('L')}Z" fill="${col}"${cos}/>`; };
     const lineas = `<g style="--d-tinta:${L[1]}">${tintaFinal(pat)}</g>` + ((pat.marco === 'hexagono' && !esLoseta(pat)) || (mos && esLoseta(pat)) ? '' : bordeSVG(pat, `fill="none" stroke="${L[1]}" stroke-width="1.5" vector-effect="non-scaling-stroke"`));
     const fondo = `<rect x="-1.17" y="-1.17" width="2.34" height="2.34" fill="none"/>`;
-    if (mos && esLoseta(pat)) return fondo + mosaico(pat, caras.map((c, i) => pieza(i, c, true)).join('') + lineas, caras.map((c, i) => pieza(i, c, false)).join('') + lineas);
+    if (mos && esLoseta(pat)) { const T = TES(pat), una = caras.map((c, i) => pieza(i, c, true)).join('') + `<g style="--d-tinta:${L[1]}">${tintaFinal(pat)}</g>`; return teselado(pat, centros(pat, T.c, T.r), () => una, false); }
     return fondo + caras.map((c, i) => pieza(i, c, true)).join('') + lineas;
   }
   function colorear(pat) {
@@ -1568,7 +1672,7 @@ const PDFS = (function () {
               <div class="ops"><button id="copiar-lista">📋 Copiar la lista</button></div></div>
           </section>
           <section class="tarj"><h3 style="margin-top:0">Más opciones</h3>
-            ${esLoseta(pat) ? '<label class="fila" style="margin-top:0"><input type="checkbox" id="col-mos"> Ver el mosaico (la loseta repetida). Se pinta en la loseta del centro.</label>' : ''}
+            ${esLoseta(pat) ? `<label class="fila" style="margin-top:0"><input type="checkbox" id="col-mos"> Ver el teselado de Teselar (${TES(pat).c} × ${TES(pat).r} losetas). Al tocar una pieza se pinta en todas las losetas.</label>` : ''}
             <p style="margin:0 0 4px">Líneas</p><div class="ops" role="group" aria-label="Color de las líneas" id="lineas">${Object.entries(LINEAS).map(([k, v]) => `<button data-l="${k}">${v[0]}</button>`).join('')}</div>
             <div class="ops mt"><button id="bajar">⬇️ Guardar imagen</button><button class="prim" id="a-papel">Siguiente: en papel ›</button></div>
             <p class="msg" id="col-msg" role="status" aria-live="polite"></p>
@@ -1599,6 +1703,7 @@ const PDFS = (function () {
       $('cartas').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.cv === carta()));
     }
     function pintar() {
+      const tes = esLoseta(pat) && st.mosaico; dib.setAttribute('viewBox', tes ? vbTes(pat, centros(pat, TES(pat).c, TES(pat).r)) : VB);
       dib.innerHTML = svgColor(pat, st.colores, st.lineas, sel, st.mosaico); const n = Object.keys(st.colores).length;
       $('col-estado').textContent = `Pincel: ${nombreDe(col)}. ${n ? `Pintadas ${n} de ${caras.length} piezas.` : 'Aún no has pintado ninguna pieza.'}`; $('desh').disabled = !deshacer.length;
       $('con-que').hidden = !carta();
@@ -1649,7 +1754,8 @@ const PDFS = (function () {
     $('borrar').onclick = () => { recordar(); st.colores = {}; guardar(); muestras(); pintar(); };
     $('bajar').onclick = async () => {
       $('col-msg').textContent = 'Preparando la imagen…';
-      try { const b = await imagen(pat, svgColor(pat, st.colores, st.lineas, -1, st.mosaico)); $('col-msg').textContent = await entregar(b, `${obra(pat)}-${pat.id}${st.mosaico && esLoseta(pat) ? '-mosaico' : ''}.png`); } catch (e) { $('col-msg').textContent = 'No se ha podido crear la imagen.'; }
+      const tes = esLoseta(pat) && st.mosaico;
+      try { const b = await imagen(pat, svgColor(pat, st.colores, st.lineas, -1, st.mosaico), tes ? vbTes(pat, centros(pat, TES(pat).c, TES(pat).r)) : VB); $('col-msg').textContent = await entregar(b, `${obra(pat)}-${pat.id}${tes ? `-${TES(pat).c}x${TES(pat).r}` : ''}.png`); } catch (e) { $('col-msg').textContent = 'No se ha podido crear la imagen.'; }
     };
     $('a-papel').onclick = () => { location.hash = '#e/' + pat.id + '/papel'; };
     if ($('col-mos')) { $('col-mos').checked = !!st.mosaico; $('col-mos').onchange = e => { st.mosaico = e.target.checked; sel = -1; guardar(); pintar(); }; }
@@ -1657,13 +1763,14 @@ const PDFS = (function () {
   }
   const ordenarClaros = L => [...L].sort((a, b) => ACUARELA.claridad(b[1]) - ACUARELA.claridad(a[1]));
   // SVG → PNG de 2000 px (con los colores escritos, sin variables)
-  function imagen(pat, cuerpo) {
+  function imagen(pat, cuerpo, vb) {
     const css = getComputedStyle(document.documentElement), v = n => css.getPropertyValue(n).trim();
-    const s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${VB}" width="2000" height="2000"><rect x="-1.17" y="-1.17" width="2.34" height="2.34" fill="#fffdf8"/>` +
+    const [bx, by, bw, bh] = (vb || VB).split(' ').map(Number), k = 2000 / Math.max(bw, bh), W = Math.round(bw * k), H = Math.round(bh * k);
+    const s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${bx} ${by} ${bw} ${bh}" width="${W}" height="${H}"><rect x="${bx}" y="${by}" width="${bw}" height="${bh}" fill="#fffdf8"/>` +
       cuerpo.replace(/var\(--d-tinta\)/g, v('--d-tinta')).replace(/class="t0"/g, 'fill="none" stroke-width="0.012" stroke-linejoin="round" stroke="currentColor" class="t0"')
         .replace(/<g style="--d-tinta:([^"]+)">/g, '<g style="color:$1">').replace(/vector-effect="non-scaling-stroke"/g, '').replace(/stroke-width="1.5"/g, 'stroke-width="0.008"') + '</svg>';
     return new Promise((ok, mal) => {
-      const img = new Image(); img.onload = () => { const c = document.createElement('canvas'); c.width = c.height = 2000; const x = c.getContext('2d'); x.drawImage(img, 0, 0, 2000, 2000); c.toBlob(b => b ? ok(b) : mal(), 'image/png'); };
+      const img = new Image(); img.onload = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.drawImage(img, 0, 0, W, H); c.toBlob(b => b ? ok(b) : mal(), 'image/png'); };
       img.onerror = mal; img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
     });
   }
@@ -1677,13 +1784,20 @@ const PDFS = (function () {
   // ---------- 3 · En papel ----------
   const PAPELES = { A5: [14.8, 21], A4: [21, 29.7], A3: [29.7, 42] };
   const papelElegido = () => Object.assign({ p: 'A4', o: 'v', m: 2, w: 30, h: 30 }, EST.papel || {});
+  // Dónde va todo en el papel. En las estrellas, una circunferencia centrada; en las losetas, el teselado de Teselar
+  // (columnas × filas) con el radio más grande que cabe dentro de los márgenes. cs: centros de cada loseta en cm.
   function medidas(pat) {
     const P = papelElegido(); let [w, h] = P.p === 'medida' ? [+P.w || 30, +P.h || 30] : PAPELES[P.p];
     if (P.p !== 'medida' && P.o === 'h') [w, h] = [h, w];
-    const m = Math.max(0, +P.m || 0), R = Math.max(0, (Math.min(w, h) - 2 * m) / 2 / 1.1);
-    return { w, h, m, R, cx: w / 2, cy: h / 2, P };
+    const m = Math.max(0, +P.m || 0);
+    if (!esLoseta(pat)) { const R = Math.max(0, (Math.min(w, h) - 2 * m) / 2 / 1.1); return { w, h, m, R, cx: w / 2, cy: h / 2, P, cs: [{ x: w / 2, y: h / 2 }] }; }
+    const T = TES(pat), cs = centros(pat, T.c, T.r), k = caja(pat, cs, true), kb = caja(pat, cs, false);
+    const R = Math.max(0, Math.min((w - 2 * m) / k.w, (h - 2 * m) / k.h));
+    const ox = m + ((w - 2 * m) - k.w * R) / 2 - k.x0 * R, oy = m + ((h - 2 * m) - k.h * R) / 2 + k.y1 * R;
+    const C = cs.map(c => ({ x: ox + c.x * R, y: oy - c.y * R }));
+    return { w, h, m, R, cx: C[0].x, cy: C[0].y, P, cs: C, T, ancho: kb.w * R, alto: kb.h * R, izq: ox + kb.x0 * R, arr: oy - kb.y1 * R };
   }
-  // Aberturas del compás de cada paso (las circunferencias de los pasos, salvo la de partida)
+  // Aberturas del compás de cada paso (las circunferencias y arcos de los pasos, salvo la de partida)
   function compases(pat) {
     const o = [];
     pat.pasos.forEach((p, k) => { if (k === 0) return; const rs = [...new Set((p.cons || []).filter(e => e.t === 'c' || e.t === 'k').map(e => e.r.toFixed(6)))]; rs.forEach(r => o.push([k + 1, +r])); });
@@ -1692,12 +1806,40 @@ const PDFS = (function () {
   function medidasPaso(pat, k) {
     if (!EST.papel || k < 0) return '';
     const M = medidas(pat), p = pat.pasos[k];
-    if (k === 0) return `<li><span>Radio de la circunferencia</span><b>${cm(M.R)}</b></li><li><span>Centro: desde el borde izquierdo</span><b>${cm(M.cx)}</b></li><li><span>Centro: desde el borde de arriba</span><b>${cm(M.cy)}</b></li>`;
+    if (M.R <= 0.5) return '';
+    if (k === 0) return `<li><span>Radio de la circunferencia</span><b>${cm(M.R)}</b></li><li><span>Centro${esLoseta(pat) ? ' de la primera loseta' : ''}: desde el borde izquierdo</span><b>${cm(M.cx)}</b></li><li><span>Centro${esLoseta(pat) ? ' de la primera loseta' : ''}: desde el borde de arriba</span><b>${cm(M.cy)}</b></li>`;
     const rs = [...new Set((p.cons || []).filter(e => e.t === 'c' || e.t === 'k').map(e => e.r.toFixed(6)))];
     return rs.map(r => `<li><span>Abertura del compás</span><b>${cm(+r * M.R)}</b></li>`).join('');
   }
+  // ¿Cabe el papel en una hoja A4? Si no, la plantilla se puede trocear en hojas A4
+  const cabeEnA4 = M => (M.w <= 21.05 && M.h <= 29.75) || (M.w <= 29.75 && M.h <= 21.05);
+  // Dibuja la plantilla en el PDF (en cm del papel): cada loseta en su sitio, la red de losetas a rayas y el centro de cada una
+  function dibujarPlantilla(doc, pat, M, que) {
+    const ps = pat.pasos;
+    for (const C of M.cs) {
+      const X = p => C.x + p.x * M.R, Y = p => C.y - p.y * M.R;
+      const poner = (e, g, w, rayas) => {
+        if (e.t === 'l') doc.linea(X(e.a), Y(e.a), X(e.b), Y(e.b), g, w, rayas);
+        else if (e.t === 'c') doc.circulo(X(e.c), Y(e.c), e.r * M.R, g, w, rayas);
+        else if (e.t === 'k') { const n = 24; for (let i = 0; i < n; i++) { const a = GEO.add(e.c, GEO.pol(e.r, e.a1 + (e.a2 - e.a1) * i / n)), b = GEO.add(e.c, GEO.pol(e.r, e.a1 + (e.a2 - e.a1) * (i + 1) / n)); doc.linea(X(a), Y(a), X(b), Y(b), g, w); } }
+        else if (e.t === 'x') return;
+        else for (let i = 0; i < e.v.length - (e.z ? 0 : 1); i++) { const a = e.v[i], b = e.v[(i + 1) % e.v.length]; doc.linea(X(a), Y(a), X(b), Y(b), g, w, rayas); }
+      };
+      if (que === 'inicio') (ps[0].cons || []).forEach(e => poner(e, 0.45, 0.25));
+      else if (que === 'lapiz') ps.forEach(p => (p.cons || []).forEach(e => poner(e, 0.6, 0.2)));
+      else { (ps[0].cons || []).forEach(e => poner(e, 0.8, 0.15)); ps.forEach(p => (p.tinta || []).forEach(e => poner(e, 0.6, 0.35))); }
+      if (esLoseta(pat)) poner(poli(pat.borde, true), 0.35, 0.2, [2, 2]);
+      doc.linea(C.x - 0.3, C.y, C.x + 0.3, C.y, 0, 0.3); doc.linea(C.x, C.y - 0.3, C.x, C.y + 0.3, 0, 0.3);
+    }
+  }
+  const poli = (v, z) => GEO.poli(v, z);
+  function pieDePlantilla(doc, pat, M, x0, y0, w, h) {
+    const yb = y0 + h - Math.max(0.6, Math.min(M.m, 2) / 2);
+    doc.linea(x0 + 1, yb, x0 + 6, yb, 0, 0.4); doc.linea(x0 + 1, yb - 0.15, x0 + 1, yb + 0.15, 0, 0.4); doc.linea(x0 + 6, yb - 0.15, x0 + 6, yb + 0.15, 0, 0.4);
+    doc.texto(x0 + 6.3, yb + 0.12, '5 cm', 8);
+  }
   function papel(pat) {
-    const P = papelElegido(), st = PP(pat.id);
+    const P = papelElegido(), st = PP(pat.id), los = esLoseta(pat);
     $('etapa').innerHTML = `
       <div class="cz">
         <div class="panel" style="order:2">
@@ -1706,12 +1848,15 @@ const PDFS = (function () {
             <div class="campos mt" id="pmed"><label class="campo">Ancho (cm)<input type="number" id="pw" min="5" max="200" step="0.1" inputmode="decimal"></label><label class="campo">Alto (cm)<input type="number" id="ph" min="5" max="200" step="0.1" inputmode="decimal"></label></div>
             <div id="pori"><p class="mt" style="margin-bottom:4px">Orientación</p><div class="ops" role="group" aria-label="Orientación" id="po"><button data-v="v">Vertical</button><button data-v="h">Horizontal</button></div></div>
             <label class="campo mt">Margen alrededor (cm)<input type="number" id="pm" min="0" max="20" step="0.5" inputmode="decimal"></label>
+            ${los ? `<p class="mt" style="margin-bottom:4px" id="pt-t">Losetas</p><div class="contadores" id="pt">${contador('c', 'Columnas', 'columna')}${contador('r', 'Filas', 'fila')}</div><p class="muted" style="margin:6px 0 0">Son las mismas de Teselar. El radio se ajusta para que quepan todas dentro de los márgenes.</p>` : ''}
           </section>
-          <section class="tarj"><h2 style="margin-top:0">Medidas para dibujarla</h2><ul class="medidas" id="lista"></ul></section>
+          <section class="tarj"><h2 style="margin-top:0">Medidas para dibujarla</h2><ul class="medidas" id="lista"></ul>
+            ${los ? '<details class="mt" id="donde"><summary>Dónde pinchar el compás en cada loseta</summary><p class="muted" style="margin:6px 0">El centro de cada loseta, medido desde el borde izquierdo y el de arriba del papel.</p><ul class="medidas" id="lista-c"></ul></details>' : ''}</section>
           <section class="tarj"><h2 style="margin-top:0">Plantilla a tamaño real</h2>
-            <p class="muted" style="margin-top:0">Un PDF de tu papel para imprimir al 100 % (sin «ajustar a la página»). Lleva una raya de 5 cm para comprobar la escala.</p>
+            <p class="muted" style="margin-top:0">Un PDF de tu papel para imprimir al 100 % (sin «ajustar a la página»). Lleva una raya de 5 cm para comprobar la escala${los ? ', el borde de cada loseta a rayas y su centro con una cruz' : ''}.</p>
             <div class="ops" role="group" aria-label="Qué lleva la plantilla" id="pq"><button data-v="inicio">Circunferencia dividida (paso 1)</button><button data-v="lapiz">Todas las líneas de lápiz</button><button data-v="dibujo">Dibujo terminado en gris</button></div>
-            <div class="ops mt"><button class="prim" id="pdf">📄 Descargar el PDF</button></div>
+            <div class="ops mt"><button class="prim" id="pdf">📄 Descargar el PDF</button><button id="pdf-a4" hidden>🧩 En hojas A4 para pegar</button></div>
+            <p class="muted" id="a4-nota" hidden style="margin:6px 0 0"></p>
             <p class="msg" id="pdf-msg" role="status" aria-live="polite"></p>
             <label class="fila"><input type="checkbox" id="hecho"> Lo he dibujado en papel</label>
           </section>
@@ -1725,6 +1870,7 @@ const PDFS = (function () {
     $('pp').onclick = e => { const b = e.target.closest('button'); if (b) cambiar('p', b.dataset.v); };
     $('po').onclick = e => { const b = e.target.closest('button'); if (b) cambiar('o', b.dataset.v); };
     $('pq').onclick = e => { const b = e.target.closest('button'); if (b) { que = st.plantilla = b.dataset.v; guardar(); pintar(); } };
+    if (los) $('pt').onclick = e => { const b = e.target.closest('[data-tc]'); if (!b) return; const T = TES(pat); T[b.dataset.tc] = Math.max(1, Math.min(10, T[b.dataset.tc] + +b.dataset.d)); guardar(); pintar(); anunciar(`${T.c} × ${T.r} losetas`); };
     [['pw', 'w'], ['ph', 'h'], ['pm', 'm']].forEach(([id, k]) => $(id).oninput = e => { const v = parseFloat(String(e.target.value).replace(',', '.')); if (!isNaN(v)) cambiar(k, v); });
     function pintar() {
       const M = medidas(pat), Q = M.P;
@@ -1732,50 +1878,73 @@ const PDFS = (function () {
       $('po').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === Q.o));
       $('pq').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === que));
       $('pmed').hidden = Q.p !== 'medida'; $('pori').hidden = Q.p === 'medida';
-      const ok = M.R > 0.5;
-      $('lista').innerHTML = ok ? [
+      if (los) pintarContadores(pat);
+      const ok = M.R > 0.5, a4 = ok && !cabeEnA4(M);
+      const filas = !ok ? [] : los ? [
+        ['Papel', `${cm(M.w).replace(' cm', '')} × ${cm(M.h)}`],
+        ['Losetas', `${M.T.c} × ${M.T.r}`],
+        ['Radio de la circunferencia de partida', cm(M.R)],
+        pat.marco === 'cuadrado' ? ['Lado de cada loseta (el doble del radio)', cm(2 * M.R)] : ['Lado del hexágono de cada loseta (igual al radio)', cm(M.R)],
+        ...(pat.marco === 'cuadrado' ? [['Distancia entre centros (a lo ancho y a lo alto)', cm(2 * M.R)]] : [['Distancia entre centros de una fila', cm(Math.sqrt(3) * M.R)], ['Distancia entre filas', cm(1.5 * M.R)], ['Desplazamiento de las filas pares', cm(Math.sqrt(3) / 2 * M.R)]]),
+        ['Tamaño del teselado', `${cm(M.ancho).replace(' cm', '')} × ${cm(M.alto)}`],
+        ['Centro de la primera loseta (arriba a la izquierda): desde el borde izquierdo', cm(M.cx)],
+        ['Centro de la primera loseta: desde el borde de arriba', cm(M.cy)],
+        ...compases(pat).map(([k, r]) => [`Paso ${k}: abertura del compás`, cm(r * M.R)])
+      ] : [
         ['Papel', `${cm(M.w).replace(' cm', '')} × ${cm(M.h)}`],
         ['Radio de la circunferencia de partida', cm(M.R)],
         ['Centro: desde el borde izquierdo', cm(M.cx)],
         ['Centro: desde el borde de arriba', cm(M.cy)],
         ...(pat.marco === 'hexagono' ? [['Lado del hexágono del borde (igual al radio)', cm(M.R)]] : []),
-        ...(pat.marco === 'cuadrado' ? [['Lado del cuadrado (el doble del radio)', cm(2 * M.R)]] : []),
         ...compases(pat).map(([k, r]) => [`Paso ${k}: abertura del compás`, cm(r * M.R)])
-      ].map(([a, b]) => `<li><span>${a}</span><b>${b}</b></li>`).join('') : '<li>El margen es demasiado grande para este papel.</li>';
-      $('pdf').disabled = !ok;
+      ];
+      $('lista').innerHTML = ok ? filas.map(([a, b]) => `<li><span>${a}</span><b>${b}</b></li>`).join('') : '<li>El margen es demasiado grande para este papel.</li>';
+      if (los) { $('donde').hidden = !ok; if (ok) $('lista-c').innerHTML = M.cs.map((c, i) => `<li><span>Fila ${Math.floor(i / M.T.c) + 1}, columna ${i % M.T.c + 1}</span><b>${cm(c.x)} · ${cm(c.y)}</b></li>`).join(''); }
+      $('pdf').disabled = !ok; $('pdf-a4').hidden = !a4; $('a4-nota').hidden = !a4;
+      if (a4) { const H = hojasA4(M); $('a4-nota').textContent = `Tu papel no cabe en una hoja A4: la plantilla se puede imprimir en ${H.nx * H.ny} hojas A4 (${H.ny} ${H.ny === 1 ? 'fila' : 'filas'} × ${H.nx} ${H.nx === 1 ? 'columna' : 'columnas'}), con 1 cm de solape para pegarlas.`; }
       // Vista del papel a escala
       const s = 300 / Math.max(M.w, M.h), W = M.w * s, H = M.h * s, cx = M.cx * s, cy = M.cy * s, R = M.R * s;
       const g = ok ? capasPapel(pat, que) : '';
-      $('vista').innerHTML = `<svg viewBox="-4 -4 ${W + 8} ${H + 8}" width="${W + 8}" height="${H + 8}" role="img" aria-label="Vista del papel ${Q.p === 'medida' ? 'a medida' : Q.p}, con la circunferencia de radio ${cm(M.R)}">
+      $('vista').innerHTML = `<svg viewBox="-4 -4 ${W + 8} ${H + 8}" width="${W + 8}" height="${H + 8}" role="img" aria-label="Vista del papel ${Q.p === 'medida' ? 'a medida' : Q.p}${los ? `, con ${M.T.c} × ${M.T.r} losetas` : ''} y la circunferencia de partida de radio ${cm(M.R)}">
         <rect x="0" y="0" width="${W}" height="${H}" fill="#fff" stroke="#8a8478"/>
         <rect x="${M.m * s}" y="${M.m * s}" width="${Math.max(0, W - 2 * M.m * s)}" height="${Math.max(0, H - 2 * M.m * s)}" fill="none" stroke="#b9b2a5" stroke-dasharray="4 3"/>
-        ${ok ? `<g transform="translate(${cx} ${cy}) scale(${R})" style="--d-cons:#a39d91;--d-tinta:#1f1d1a" class="dib">${g}</g>
+        ${ok ? M.cs.map(c => `<g transform="translate(${c.x * s} ${c.y * s}) scale(${R})" style="--d-cons:#a39d91;--d-tinta:#1f1d1a" class="dib">${g}${los ? bordeSVG(pat, 'fill="none" stroke="#c98a1b" stroke-width="1" stroke-dasharray="3 2" vector-effect="non-scaling-stroke"') : ''}</g><path d="M${c.x * s - 4} ${c.y * s}h8M${c.x * s} ${c.y * s - 4}v8" stroke="#b3261e" stroke-width="1.2"/>`).join('') + `
         <line x1="${cx}" y1="${cy}" x2="${cx - R * 0.7071}" y2="${cy - R * 0.7071}" stroke="#b3261e" stroke-width="1.5"/>
-        <path d="M${cx - 6} ${cy}h12M${cx} ${cy - 6}v12" stroke="#b3261e" stroke-width="1.5"/>
         <text x="${cx - R * 0.36}" y="${cy - R * 0.36 - 8}" font-size="13" font-family="Inter,sans-serif" fill="#b3261e" text-anchor="middle" transform="rotate(45 ${cx - R * 0.36} ${cy - R * 0.36 - 8})" paint-order="stroke" stroke="#fff" stroke-width="4">R ${cm(M.R)}</text>` : ''}
       </svg>`;
     }
+    const titulo = M => `${pat.nombre}${esLoseta(pat) ? ` · ${M.T.c} × ${M.T.r} losetas` : ''} · radio ${cm(M.R)} · Estrellas (libro de Eric Broug)`;
     $('pdf').onclick = async () => {
-      const M = medidas(pat), doc = PDFS.pagina(M.w, M.h), X = p => M.cx + p.x * M.R, Y = p => M.cy - p.y * M.R;
-      const poner = (e, g, w) => {
-        if (e.t === 'l') doc.linea(X(e.a), Y(e.a), X(e.b), Y(e.b), g, w);
-        else if (e.t === 'c') doc.circulo(X(e.c), Y(e.c), e.r * M.R, g, w);
-        else if (e.t === 'k') { const n = 24; for (let i = 0; i < n; i++) { const a = GEO.add(e.c, GEO.pol(e.r, e.a1 + (e.a2 - e.a1) * i / n)), b = GEO.add(e.c, GEO.pol(e.r, e.a1 + (e.a2 - e.a1) * (i + 1) / n)); doc.linea(X(a), Y(a), X(b), Y(b), g, w); } }
-        else if (e.t === 'x') return;
-        else for (let i = 0; i < e.v.length - (e.z ? 0 : 1); i++) { const a = e.v[i], b = e.v[(i + 1) % e.v.length]; doc.linea(X(a), Y(a), X(b), Y(b), g, w); }
-      };
-      const ps = pat.pasos;
-      if (que === 'inicio') (ps[0].cons || []).forEach(e => poner(e, 0.45, 0.25));
-      else if (que === 'lapiz') ps.forEach(p => (p.cons || []).forEach(e => poner(e, 0.6, 0.2)));
-      else { (ps[0].cons || []).forEach(e => poner(e, 0.8, 0.15)); ps.forEach(p => (p.tinta || []).forEach(e => poner(e, 0.6, 0.35))); }
-      doc.linea(M.cx - 0.3, M.cy, M.cx + 0.3, M.cy, 0, 0.3); doc.linea(M.cx, M.cy - 0.3, M.cx, M.cy + 0.3, 0, 0.3);
-      const yb = M.h - Math.max(0.6, Math.min(M.m, 2) / 2);
-      doc.linea(1, yb, 6, yb, 0, 0.4); doc.linea(1, yb - 0.15, 1, yb + 0.15, 0, 0.4); doc.linea(6, yb - 0.15, 6, yb + 0.15, 0, 0.4);
-      doc.texto(6.3, yb + 0.12, '5 cm', 8);
-      doc.texto(1, Math.max(0.7, Math.min(M.m, 2) / 2 + 0.2), `${pat.nombre} · radio ${cm(M.R)} · Estrellas (libro de Eric Broug)`, 8);
+      const M = medidas(pat), doc = PDFS.pagina(M.w, M.h);
+      dibujarPlantilla(doc, pat, M, que); pieDePlantilla(doc, pat, M, 0, 0, M.w, M.h);
+      doc.texto(1, Math.max(0.7, Math.min(M.m, 2) / 2 + 0.2), titulo(M), 8);
       $('pdf-msg').textContent = await entregar(doc.blob(), `${obra(pat)}-${pat.id}-${M.P.p}.pdf`);
     };
+    // La misma plantilla troceada en hojas A4 (1 cm de margen en cada hoja y 1 cm de solape entre hojas)
+    $('pdf-a4').onclick = async () => {
+      const M = medidas(pat), H = hojasA4(M), doc = PDFS.pagina(H.sw, H.sh);
+      for (let j = 0; j < H.ny; j++) for (let i = 0; i < H.nx; i++) {
+        if (i || j) doc.nuevaPagina();
+        const X = i * H.px, Y = j * H.py, w = Math.min(H.uw, M.w - X), h = Math.min(H.uh, M.h - Y);
+        doc.recortar(1, 1, w, h, 1 - X, 1 - Y);
+        dibujarPlantilla(doc, pat, M, que);
+        // bordes del papel grande
+        doc.linea(0, 0, M.w, 0, 0.5, 0.2); doc.linea(0, M.h, M.w, M.h, 0.5, 0.2); doc.linea(0, 0, 0, M.h, 0.5, 0.2); doc.linea(M.w, 0, M.w, M.h, 0.5, 0.2);
+        if (i === 0 && j === H.ny - 1) pieDePlantilla(doc, pat, M, 0, 0, M.w, M.h);
+        doc.finRecorte();
+        doc.linea(1, 1, 1 + w, 1, 0.75, 0.15, [1, 1]); doc.linea(1, 1 + h, 1 + w, 1 + h, 0.75, 0.15, [1, 1]); doc.linea(1, 1, 1, 1 + h, 0.75, 0.15, [1, 1]); doc.linea(1 + w, 1, 1 + w, 1 + h, 0.75, 0.15, [1, 1]);
+        doc.texto(1, 0.7, `Hoja fila ${j + 1}, columna ${i + 1} (de ${H.ny} × ${H.nx}) · ${titulo(M)}`, 7);
+        doc.texto(1, H.sh - 0.4, i < H.nx - 1 || j < H.ny - 1 ? 'Recorta por la línea de puntos y pega cada hoja sobre el centímetro de solape de la siguiente (a la derecha y abajo).' : 'Última hoja.', 7);
+      }
+      $('pdf-msg').textContent = await entregar(doc.blob(), `${obra(pat)}-${pat.id}-${M.P.p}-hojas-A4.pdf`);
+    };
     pintar();
+  }
+  // Hojas A4 (en la orientación que necesite menos hojas): zona útil uw × uh y paso px, py (con 1 cm de solape)
+  function hojasA4(M) {
+    const prueba = (sw, sh) => { const uw = sw - 2, uh = sh - 2, px = uw - 1, py = uh - 1, nx = M.w <= uw ? 1 : Math.ceil((M.w - uw) / px) + 1, ny = M.h <= uh ? 1 : Math.ceil((M.h - uh) / py) + 1; return { sw, sh, uw, uh, px, py, nx, ny }; };
+    const a = prueba(21, 29.7), b = prueba(29.7, 21);
+    return a.nx * a.ny <= b.nx * b.ny ? a : b;
   }
   function capasPapel(pat, que) {
     const ps = pat.pasos, ch = s => s.replace(/class="t0"/g, 'class="t0" style="stroke-width:1.2"');
@@ -1796,6 +1965,7 @@ const PDFS = (function () {
   const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
   const VERSION=(q('meta[name="app-version"]')||{}).content||'dev';
   const NOVEDADES=[
+    ["2.0",["🧩 Losetas: nueva etapa «Teselar». Eliges cuántas losetas quieres (columnas × filas); la primera sale resaltada","🎨 Colorear el teselado: al tocar una pieza se pinta en todas las losetas, y la imagen sale con el teselado","📐 En papel: el radio se ajusta para que quepa el teselado en tu hoja, con dónde pinchar el compás en cada loseta; plantilla con la red de losetas","🗂️ Plantilla en hojas A4 para pegar, si el papel es mayor que A4 (1 cm de solape)","📄 En el objetivo de Trazar: «¿En qué papel vas a dibujar?» te da el radio con el que empezar","🔆 Trazar: casilla para mantener la pantalla encendida"]],
     ["1.9.1",["🩹 Rosetón de Kairuán: quitados ocho palitos sueltos que el rotulador marcaba dentro de los hexágonos"]],
     ["1.9",["📘 Segundo libro: «Islamic Geometric Patterns» de Eric Broug. En el inicio eliges el libro: «Estrellas» o «Patrones en loseta»","🧩 Los ocho patrones del nivel 1 (Córdoba, Kairuán, Ibn Tulun, Eşrefoğlu, Palermo, Ak Medrese, ʿAbd al-Samad y los Omeyas), en losetas cuadradas o hexagonales","🔁 «Ver el mosaico»: la loseta repetida, en el objetivo, al terminar y al colorear (se pinta en la del centro)"]],
     ["1.8",["🎨 Cuatro paletas más: Cobalto y turquesa, Alhambra, Terracota y arena, y Añil y oro, cada una con su consejo","💡 Nuevo consejo: fondo claro, un color dominante y un acento"]],

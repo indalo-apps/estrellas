@@ -32,16 +32,16 @@ const desborda = p => p.evaluate(() => document.documentElement.scrollWidth > in
         comprobar(r.lz <= h * 0.36 + 2, `${pat.id} paso ${k + 1}: el dibujo fijo ocupa ${Math.round(r.lz / h * 100)} % de la pantalla`);
         comprobar(r.t >= r.lzb - 2 && r.xb <= h, `${pat.id} paso ${k + 1}: el texto del paso no queda a la vista tras «Siguiente»`);
       }
-      if (pat.id === 'fez' || pat.id === 'bagdad' || pat.id === 'kairuan' || pat.id === 'omeyas') for (const et2 of ['trazar', 'colorear', 'papel']) {
+      if (pat.id === 'fez' || pat.id === 'bagdad' || pat.id === 'kairuan' || pat.id === 'omeyas') for (const et2 of pat.libro === 2 ? ['trazar', 'teselar', 'colorear', 'papel'] : ['trazar', 'colorear', 'papel']) {
         await p.goto(URL0 + `#e/${pat.id}/${et2}`); await p.waitForTimeout(150);
         const peq = await pequenos(p); comprobar(!peq.length, `${pat.id}/${et2}: botones de menos de 44 px: ${peq.join(', ')}`);
         comprobar(!(await desborda(p)), `${pat.id}/${et2}: algo se sale por la derecha`);
-        if (et2 === 'colorear') { const lz = await p.evaluate(() => document.getElementById('lz').getBoundingClientRect().height); comprobar(lz <= h * 0.36 + 2, `${pat.id}/colorear: el dibujo fijo ocupa ${Math.round(lz / h * 100)} %`); }
+        if (et2 === 'colorear' || et2 === 'teselar') { const lz = await p.evaluate(() => document.getElementById('lz').getBoundingClientRect().height); comprobar(lz <= h * 0.36 + 2, `${pat.id}/colorear: el dibujo fijo ocupa ${Math.round(lz / h * 100)} %`); }
       }
     }
     // Letra «Muy grande»: nada se sale
     await p.evaluate(() => { localStorage.setItem('estrellas-pref-v1', JSON.stringify({ letra: 'muy-grande' })); });
-    for (const r of ['#inicio', '#e/fez/trazar', '#e/fez/colorear', '#e/fez/papel', '#e/kairuan/trazar', '#e/kairuan/colorear', '#e/kairuan/papel']) { await p.goto(URL0 + r); await p.reload(); await p.waitForTimeout(200); comprobar(!(await desborda(p)), `letra muy grande ${r}: algo se sale por la derecha`); }
+    for (const r of ['#inicio', '#e/fez/trazar', '#e/fez/colorear', '#e/fez/papel', '#e/kairuan/trazar', '#e/kairuan/teselar', '#e/kairuan/colorear', '#e/kairuan/papel']) { await p.goto(URL0 + r); await p.reload(); await p.waitForTimeout(200); comprobar(!(await desborda(p)), `letra muy grande ${r}: algo se sale por la derecha`); }
     // La cabecera cabe en una fila
     const hc = await p.evaluate(() => document.getElementById('cab').offsetHeight); comprobar(hc < 70, `${w}: la cabecera no cabe en una fila (${hc} px)`);
     await ctx.close();
