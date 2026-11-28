@@ -4,6 +4,7 @@
   const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
   const VERSION=(q('meta[name="app-version"]')||{}).content||'dev';
   const NOVEDADES=[
+    ["1.9.1",["🩹 Rosetón de Kairuán: quitados ocho palitos sueltos que el rotulador marcaba dentro de los hexágonos"]],
     ["1.9",["📘 Segundo libro: «Islamic Geometric Patterns» de Eric Broug. En el inicio eliges el libro: «Estrellas» o «Patrones en loseta»","🧩 Los ocho patrones del nivel 1 (Córdoba, Kairuán, Ibn Tulun, Eşrefoğlu, Palermo, Ak Medrese, ʿAbd al-Samad y los Omeyas), en losetas cuadradas o hexagonales","🔁 «Ver el mosaico»: la loseta repetida, en el objetivo, al terminar y al colorear (se pinta en la del centro)"]],
     ["1.8",["🎨 Cuatro paletas más: Cobalto y turquesa, Alhambra, Terracota y arena, y Añil y oro, cada una con su consejo","💡 Nuevo consejo: fondo claro, un color dominante y un acento"]],
     ["1.7",["📍 El enlace al mapa pasa a ser el propio nombre del lugar, subrayado, debajo del título"]],

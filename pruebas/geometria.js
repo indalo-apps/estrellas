@@ -133,6 +133,13 @@ for (const pat of LOS) {
   let sueltos = 0;
   for (const q of extremos) { const v = vecs.find(w => enBorde(G.add(q, w))); if (!v && !B.some(b => G.dist(b, q) < 1e-7)) { sueltos++; continue; } if (v && !extremos.some(r => G.dist(r, G.add(q, v)) < 1e-6)) sueltos++; }
   comprobar(sueltos === 0, `${n}: ${sueltos} líneas llegan al borde y no siguen en la loseta de al lado`);
+  // Dentro de la loseta, ningún tramo de rotulador acaba en el aire (1.9.1: Kairuán tenía ocho «palitos» sueltos)
+  let colgando = 0;
+  for (const q of tinta.flatMap(s => s).filter(q => !enBorde(q))) {
+    const n2 = tinta.filter(s => G.dist(s[0], q) < 1e-6 || G.dist(s[1], q) < 1e-6).length;
+    if (n2 < 2 && !tinta.some(s => G.dist(s[0], q) > 1e-6 && G.dist(s[1], q) > 1e-6 && enSeg(s, q))) colgando++;
+  }
+  comprobar(colgando === 0, `${n}: ${colgando} tramos de rotulador acaban en el aire dentro de la loseta`);
   // Piezas para colorear: cubren justo la loseta
   const { caras, ngrupos } = CARAS.calcular(pat), A = caras.reduce((s, c) => s + c.A, 0);
   const esperada = pat.marco === 'cuadrado' ? 4 : 3 * Math.sqrt(3) / 2;
