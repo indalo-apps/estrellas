@@ -168,6 +168,7 @@ label.fila{cursor:pointer}
 .consejos{margin:6px 0 0;padding-left:1.3em;font-size:calc(14px * var(--esc))}
 .consejos li{margin:2px 0}
 details summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
-.ficha-izq{display:flex;flex-direction:column;align-items:center;gap:4px}
-.ficha .mapa{display:flex;align-items:center;justify-content:center;gap:2px;width:64px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--btn);color:var(--ink);text-decoration:none;font-size:calc(13px * var(--esc));line-height:1}
-.ficha .mapa small{font-size:inherit}
+.ficha .mapa{display:flex;align-items:flex-start;gap:4px;min-height:44px;padding:2px 0;align-items:center;color:var(--muted);text-decoration:none}
+.ficha .mapa u{text-decoration-thickness:1px;text-underline-offset:3px}
+.ficha .mapa:hover u{text-decoration-thickness:2px}
+.ficha .mapa .pin{flex:none;font-size:.9em;line-height:1.5}

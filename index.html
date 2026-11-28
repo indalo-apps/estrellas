@@ -7,7 +7,7 @@
   Estrellas · Estrellas islámicas con regla y compás (a partir del libro de Eric Broug)
   © 2026 Carlos Moreno Otto. Todos los derechos reservados.
 -->
-<meta name="app-version" content="1.6">
+<meta name="app-version" content="1.7">
 <meta name="theme-color" content="#24466e" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#13171d" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -204,9 +204,10 @@ label.fila{cursor:pointer}
 .consejos{margin:6px 0 0;padding-left:1.3em;font-size:calc(14px * var(--esc))}
 .consejos li{margin:2px 0}
 details summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
-.ficha-izq{display:flex;flex-direction:column;align-items:center;gap:4px}
-.ficha .mapa{display:flex;align-items:center;justify-content:center;gap:2px;width:64px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--btn);color:var(--ink);text-decoration:none;font-size:calc(13px * var(--esc));line-height:1}
-.ficha .mapa small{font-size:inherit}
+.ficha .mapa{display:flex;align-items:flex-start;gap:4px;min-height:44px;padding:2px 0;align-items:center;color:var(--muted);text-decoration:none}
+.ficha .mapa u{text-decoration-thickness:1px;text-underline-offset:3px}
+.ficha .mapa:hover u{text-decoration-thickness:2px}
+.ficha .mapa .pin{flex:none;font-size:.9em;line-height:1.5}
 </style>
 <style>:root{--ik-accent:#24466e}</style>
 <style>
@@ -1116,7 +1117,7 @@ const PDFS = (function () {
     EST.ultimo = { id: pat.id, etapa }; guardar();
     const ET = [['trazar', 'Trazar'], ['colorear', 'Colorear'], ['papel', 'En papel']];
     main.innerHTML = `
-      <div class="ficha"><div class="ficha-izq">${mini(pat)}<a class="mapa" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(pat.lugar + ', ' + pat.ciudad)}" target="_blank" rel="noopener"><span aria-hidden="true">📍</span><small>Mapa</small><span class="sr-only"> en Google Maps: ${esc(pat.lugar)}, ${esc(pat.ciudad)} (se abre aparte)</span></a></div><div><h1>${esc(pat.nombre)}</h1><p>${esc(pat.lugar)}, ${esc(pat.ciudad)} · ${esc(pat.fecha)}</p></div></div>
+      <div class="ficha">${mini(pat)}<div><h1>${esc(pat.nombre)}</h1><a class="mapa" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(pat.lugar + ', ' + pat.ciudad)}" target="_blank" rel="noopener"><span class="pin" aria-hidden="true">📍</span><span><u>${esc(pat.lugar)}, ${esc(pat.ciudad)}</u> · ${esc(pat.fecha)}<span class="sr-only"> (ver en Google Maps)</span></span></a></div></div>
       ${etapa === 'trazar' ? `<p class="intro">${esc(pat.intro)}</p>` : ''}
       <div class="etapas" role="tablist" aria-label="Etapas">${ET.map(([k, t], i) => `<button role="tab" aria-selected="${k === etapa}" data-et="${k}"><span class="n">${i + 1}</span>${t}</button>`).join('')}</div>
       <div id="etapa" role="tabpanel"></div>`;
@@ -1499,6 +1500,7 @@ const PDFS = (function () {
   const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
   const VERSION=(q('meta[name="app-version"]')||{}).content||'dev';
   const NOVEDADES=[
+    ["1.7",["📍 El enlace al mapa pasa a ser el propio nombre del lugar, subrayado, debajo del título"]],
     ["1.6",["📍 Cada estrella tiene un enlace «Ver en Google Maps» al edificio de donde es"]],
     ["1.5",["🎨 Colorear: quedan solo las seis paletas históricas (Nazarí, Otomana, Persa, Marroquí, Manuscrito y Tierra), con los nombres de sus colores"]],
     ["1.4",["🕌 Seis paletas históricas nuevas: Nazarí (Alhambra), Otomana (İznik), Persa, Marroquí (zellige de Fez), Manuscrito y Yesería, con una nota de cuándo usar cada una","💡 Colorear: «Consejos para elegir los colores»"]],
