@@ -7,7 +7,7 @@ const URL0 = 'http://127.0.0.1:8765/';
 global.GEO = require('../src/js/geometria.js'); global.TRAZOS = require('../src/js/trazos.js');
 global.TRAZOS2 = require('../src/js/trazos2.js');
 const TODOS_N = require('../src/js/patrones.js').concat(require('../src/js/losetas.js'));
-const IDS = TODOS_N.map(p => p.id), LOS_IDS = TODOS_N.filter(p => p.libro === 2).map(p => p.id);
+const IDS = TODOS_N.map(p => p.id), LOS_IDS = TODOS_N.filter(p => p.libro === 2 && p.marco !== 'circulo').map(p => p.id);
 const PATRONES_LUGAR = Object.fromEntries(TODOS_N.map(p => [p.id, p.lugar]));
 let ok = 0, mal = 0; const fallo = m => { mal++; console.log('✗ ' + m); };
 async function axe(p, donde) {
@@ -33,10 +33,10 @@ async function axe(p, donde) {
       });
       if (r.mal.length || r.faces < 2) fallo(`faltan letras en los tipos de la app: ${r.mal.join(', ')} (${r.faces} tipos latin-ext cargados)`); else ok++;
     }
-    // Selector de libro: el segundo libro enseña sus ocho losetas; se recuerda
+    // Selector de libro: el segundo libro enseña sus doce patrones; se recuerda
     await p.click('[data-libro="2"]'); await p.waitForTimeout(150);
     const nl = await p.evaluate(() => document.querySelectorAll('.galeria .tarjeta').length);
-    if (nl !== LOS_IDS.length) fallo(`inicio: el segundo libro enseña ${nl} patrones`); else ok++;
+    if (nl !== TODOS_N.filter(p => p.libro === 2).length) fallo(`inicio: el segundo libro enseña ${nl} patrones`); else ok++;
     await axe(p, `inicio, segundo libro (${nombre}, ${tema})`);
     await p.click('[data-libro="1"]'); await p.waitForTimeout(100);
     if (await p.evaluate(() => document.querySelectorAll('.galeria .tarjeta').length) !== 7) fallo('inicio: el primer libro no enseña las siete estrellas'); else ok++;

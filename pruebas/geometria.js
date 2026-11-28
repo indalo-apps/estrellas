@@ -38,7 +38,7 @@ for (const pat of PAT) {
         const nl = lineas.filter(l => enSeg(l, q)).length + circs.filter(c => enCirc(c, q)).length;
         comprobar(nl >= 2, `${n} paso ${k + 1}: el tramo empieza o acaba fuera de un cruce (${q.x.toFixed(4)}, ${q.y.toFixed(4)})`);
       }
-      if (!p.libre) comprobar(lineas.some(l => enRecta(l, s[0]) && enRecta(l, s[1])), `${n} paso ${k + 1}: un tramo de rotulador no va por ninguna línea de lápiz`);
+      if (!p.libre && e.t !== 'k') comprobar(lineas.some(l => enRecta(l, s[0]) && enRecta(l, s[1])), `${n} paso ${k + 1}: un tramo de rotulador no va por ninguna línea de lápiz`);
     }
     (p.tinta || []).forEach(e => lineas.push(...segsDe(e)));
   });
@@ -84,15 +84,19 @@ comprobar(Math.abs(P('cairo-hasan').pasos[3].cons[0].r - Math.SQRT1_2) < 1e-9, '
 global.TRAZOS2 = require('../src/js/trazos2.js');
 const LOS = require('../src/js/losetas.js');
 // Pasos del libro; la app junta en uno los dos últimos («terminado en rojo» y «sin las líneas de construcción») cuando el libro los tiene
-const PASOS_LIBRO2 = { cordoba: [7, 1], kairuan: [11, 1], 'ibn-tulun': [8, 0], esrefoglu: [11, 1], palatina: [4, 0], 'ak-medrese': [10, 1], 'abd-al-samad': [8, 1], omeyas: [9, 1] };
-comprobar(LOS.length === 8 && LOS.every(p => p.nivel === 1 && p.libro === 2), 'Segundo libro: los ocho patrones del nivel 1');
-comprobar(LOS.map(p => p.n).join() === '1,2,3,4,5,6,7,8', 'Segundo libro: en el orden del libro');
+const PASOS_LIBRO2 = { cordoba: [7, 1], kairuan: [11, 1], 'ibn-tulun': [8, 0], esrefoglu: [11, 1], palatina: [4, 0], 'ak-medrese': [10, 1], 'abd-al-samad': [8, 1], omeyas: [9, 1], herat: [8, 1], chella: [11, 1], alhambra: [8, 1], jarraqan: [11, 1] };
+// Arcos de rotulador (la Alhambra): en tramos cortos, como en caras.js
+const segsT = e => { if (e.t !== 'k') return segsDe(e); const n = 24, q = i => G.add(e.c, G.pol(e.r, e.a1 + (e.a2 - e.a1) * i / n)); return [...Array(n)].map((_, i) => [q(i), q(i + 1)]); };
+const extremosDe = e => e.t === 'k' ? [[G.add(e.c, G.pol(e.r, e.a1)), G.add(e.c, G.pol(e.r, e.a2))]] : segsDe(e);
+comprobar(LOS.length === 12 && LOS.every(p => p.libro === 2 && p.nivel === (p.n <= 8 ? 1 : 2)), 'Segundo libro: los ocho patrones del nivel 1 y los cuatro del nivel 2');
+comprobar(LOS.map(p => p.n).join() === '1,2,3,4,5,6,7,8,9,10,11,12', 'Segundo libro: en el orden del libro');
 for (const pat of LOS) {
   const n = pat.id, [lib, junta] = PASOS_LIBRO2[n] || [0, 0];
   comprobar(pat.pasos.length === lib - junta, `${n}: el libro tiene ${lib} pasos y la app ${pat.pasos.length}`);
   comprobar(pat.pasos[pat.pasos.length - 1].fin && pat.pasos[0].inicio, `${n}: empieza dividiendo la circunferencia y acaba en «terminado»`);
-  const B = pat.borde, bordes = B.map((q, i) => [q, B[(i + 1) % B.length]]);
-  const enBorde = q => bordes.some(s => enSeg(s, q));
+  // Chella no es loseta: su marco es la circunferencia (un polígono que la rodea para «dentro»)
+  const circulo = pat.marco === 'circulo', B = pat.borde || [...Array(360)].map((_, i) => G.pol(1 / Math.cos(Math.PI / 360) + 1e-9, i)), bordes = B.map((q, i) => [q, B[(i + 1) % B.length]]);
+  const enBorde = q => circulo ? Math.abs(G.len(q) - 1) < 1e-7 : bordes.some(s => enSeg(s, q));
   let lineas = [], circs = [];
   pat.pasos.forEach((p, k) => {
     comprobar(p.txt && p.txt.length > 10, `${n} paso ${k + 1}: falta el texto`);
@@ -103,7 +107,7 @@ for (const pat of LOS) {
       for (const q of pts) if (!(Math.abs(q.x) <= 1.16 && Math.abs(q.y) <= 1.16) || !isFinite(q.x)) { fallo(`${n} paso ${k + 1}: se sale del dibujo (${q.x.toFixed(3)}, ${q.y.toFixed(3)})`); break; }
     }
     // Lo de rotulador queda dentro de la loseta
-    for (const e of p.tinta || []) for (const sg of segsDe(e)) for (const q of [...sg, G.mul(G.add(sg[0], sg[1]), .5)]) {
+    for (const e of p.tinta || []) for (const sg of segsT(e)) for (const q of [...sg, G.mul(G.add(sg[0], sg[1]), .5)]) {
       const dentro = B.every((v, i) => G.crs(G.sub(B[(i + 1) % B.length], v), G.sub(q, v)) > -1e-7);
       if (!dentro) { fallo(`${n} paso ${k + 1}: un tramo de rotulador se sale de la loseta`); break; }
     }
@@ -112,26 +116,26 @@ for (const pat of LOS) {
       const nl = lineas.filter(s => enSeg(s, q)).length + circs.filter(c => enCirc(c, q)).length + (G.len(q) < 1e-9 ? 2 : 0);
       comprobar(nl >= 2, `${n} paso ${k + 1}: el punto marcado (${q.x.toFixed(3)}, ${q.y.toFixed(3)}) no es un cruce`);
     }
-    for (const e of p.tinta || []) for (const sg of segsDe(e)) {
+    for (const e of p.tinta || []) for (const sg of extremosDe(e)) {
       for (const q of sg) {
         const nl = lineas.filter(l => enSeg(l, q)).length + circs.filter(c => enCirc(c, q)).length;
         comprobar(nl >= 2, `${n} paso ${k + 1}: el tramo empieza o acaba fuera de un cruce (${q.x.toFixed(4)}, ${q.y.toFixed(4)})`);
       }
-      if (!p.libre) comprobar(lineas.some(l => enRecta(l, sg[0]) && enRecta(l, sg[1]) && enSeg(l, G.mul(G.add(sg[0], sg[1]), .5))), `${n} paso ${k + 1}: un tramo de rotulador no va por ninguna línea de lápiz`);
+      if (!p.libre && e.t !== 'k') comprobar(lineas.some(l => enRecta(l, sg[0]) && enRecta(l, sg[1]) && enSeg(l, G.mul(G.add(sg[0], sg[1]), .5))), `${n} paso ${k + 1}: un tramo de rotulador no va por ninguna línea de lápiz`);
     }
     (p.tinta || []).forEach(e => lineas.push(...segsDe(e)));
   });
-  const tinta = pat.pasos.flatMap(p => (p.tinta || []).flatMap(segsDe));
+  const tinta = pat.pasos.flatMap(p => (p.tinta || []).flatMap(segsT));
   comprobar(tinta.length >= 4, `${n}: no hay rotulador`);
   let fuera = 0;
   for (const [a, b] of tinta) for (const t of [0.13, 0.5, 0.87]) { const q = G.rotP(G.add(a, G.mul(G.sub(b, a), t)), pat.giro); if (!tinta.some(s => enSeg(s, q, 1e-5))) fuera++; }
   comprobar(fuera === 0, `${n}: el dibujo no se repite al girarlo ${pat.giro}° (${fuera} puntos fuera)`);
   // Al repetir la loseta, cada línea que llega al borde sigue en la loseta de al lado
-  const red = pat.marco === 'cuadrado' ? [G.P(2, 0), G.P(0, 2)] : [G.pol(Math.sqrt(3), pat.hex0 - 30), G.pol(Math.sqrt(3), pat.hex0 + 30)];
-  const vecs = [red[0], red[1], G.sub(red[1], red[0])].flatMap(v => [v, G.mul(v, -1)]);
+  const red = circulo ? [] : pat.marco === 'cuadrado' ? [G.P(2, 0), G.P(0, 2)] : [G.pol(Math.sqrt(3), pat.hex0 - 30), G.pol(Math.sqrt(3), pat.hex0 + 30)];
+  const vecs = circulo ? [] : [red[0], red[1], G.sub(red[1], red[0])].flatMap(v => [v, G.mul(v, -1)]);
   const extremos = tinta.flatMap(s => s).filter(enBorde);
   let sueltos = 0;
-  for (const q of extremos) { const v = vecs.find(w => enBorde(G.add(q, w))); if (!v && !B.some(b => G.dist(b, q) < 1e-7)) { sueltos++; continue; } if (v && !extremos.some(r => G.dist(r, G.add(q, v)) < 1e-6)) sueltos++; }
+  if (!circulo) for (const q of extremos) { const v = vecs.find(w => enBorde(G.add(q, w))); if (!v && !B.some(b => G.dist(b, q) < 1e-7)) { sueltos++; continue; } if (v && !extremos.some(r => G.dist(r, G.add(q, v)) < 1e-6)) sueltos++; }
   comprobar(sueltos === 0, `${n}: ${sueltos} líneas llegan al borde y no siguen en la loseta de al lado`);
   // Dentro de la loseta, ningún tramo de rotulador acaba en el aire (1.9.1: Kairuán tenía ocho «palitos» sueltos)
   let colgando = 0;
@@ -142,7 +146,7 @@ for (const pat of LOS) {
   comprobar(colgando === 0, `${n}: ${colgando} tramos de rotulador acaban en el aire dentro de la loseta`);
   // Piezas para colorear: cubren justo la loseta
   const { caras, ngrupos } = CARAS.calcular(pat), A = caras.reduce((s, c) => s + c.A, 0);
-  const esperada = pat.marco === 'cuadrado' ? 4 : 3 * Math.sqrt(3) / 2;
+  const esperada = circulo ? 360 * Math.sin(2 * Math.PI / 720) : pat.marco === 'cuadrado' ? 4 : 3 * Math.sqrt(3) / 2;
   comprobar(Math.abs(A - esperada) < 1e-6, `${n}: las piezas no cubren la loseta (${A.toFixed(6)} frente a ${esperada.toFixed(6)})`);
   comprobar(caras.length >= 5 && ngrupos >= 2, `${n}: pocas piezas para colorear (${caras.length}, ${ngrupos} tipos)`);
   // División de la circunferencia (las de doce partes)

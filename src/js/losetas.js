@@ -207,7 +207,90 @@ const LOSETAS = (function () {
     });
   })();
 
-  L.forEach(p => { p.borde = p.marco === 'cuadrado' ? CUADRADO : hexBorde(p.hex0 || 0); });
+  // ================= Nivel 2 · Intermedio =================
+
+  // ---------- 9 · Gran Mezquita de Herat ----------
+  (function () {
+    const B = hexBorde(30), M = a => pol(Math.sqrt(3) / 2, a), cuerda = (a, b) => recorte(a, b, B);
+    const tri = (a, b, c) => cadena([M(a), M(b), M(c)], true);
+    const largo = (a, b, c) => [cuerda(M(a), M(b)), cuerda(M(b), M(c)), cuerda(M(c), M(a))];
+    L.push({ id: 'herat', libro: 2, n: 9, nivel: 2, nombre: 'Estrella de doce de Herat', lugar: 'Gran Mezquita', ciudad: 'Herat, Afganistán', fecha: '1200', div: 12, giro: 60, marco: 'hexagono', hex0: 30, paginas: '54-56',
+      intro: 'Dos estrellas de seis puntas que se cruzan y forman una de doce. Todo sale de dos hexágonos y cuatro triángulos.',
+      pasos: [
+        inicioDoce(0),
+        { txt: 'Dibuja dos hexágonos dentro de la circunferencia, uniendo los puntos de dos en dos: uno con un vértice arriba (será el borde de la loseta) y otro con un vértice a la derecha.', cons: [poli(B, true), poli(hexBorde(0), true)] },
+        { txt: 'Dibuja dos triángulos que encajen en el hexágono con el vértice arriba: sus vértices son los cruces marcados, en la mitad de sus lados. Uno tiene una punta a la derecha y el otro a la izquierda. Fíjate en que no tocan la circunferencia.', cons: [...tri(0, 120, 240), ...tri(60, 180, 300)], cuadros: [0, 60, 120, 180, 240, 300].map(M) },
+        { txt: 'Dibuja otros dos triángulos, ahora con los vértices en la mitad de los lados del otro hexágono (los cruces marcados): uno con la punta arriba y otro con la punta abajo. Esta vez prolonga las líneas más allá de los vértices, hasta el borde de la loseta.', cons: [...largo(90, 210, 330), ...largo(270, 30, 150)], cuadros: [30, 90, 150, 210, 270, 330].map(M) },
+        { txt: 'Ya están todas las líneas de construcción. Con el rotulador, repasa los tramos marcados: forman una estrella de seis puntas. Vas repasando trozos de las líneas de lápiz.', tinta: tinta('herat', 0) },
+        { txt: 'Repasa los tramos marcados para formar otra estrella de seis puntas, girada respecto a la primera.', tinta: tinta('herat', 1) },
+        { fin: true, txt: 'La loseta está terminada. Repetida, cubre la superficie que quieras.' }]
+    });
+  })();
+
+  // ---------- 10 · Necrópolis de Chella ----------
+  (function () {
+    const sq = (r, a0) => poli([0, 1, 2, 3].map(k => pol(r, a0 + 90 * k)), true);
+    const C = circ(P(0, 0), 1), cuerda = l => { const [a, b] = XC(l, C); return seg(a, b); };
+    const v = Math.SQRT1_2 / 2 / Math.cos(22.5 * G.R), d = v * Math.cos(67.5 * G.R);   // octógono más pequeño
+    const par = a => [d, -d].map(o => cuerda(G.recta(a, o)));
+    const oct = [...Array(8)].map((_, k) => pol(v, 22.5 + 45 * k));
+    L.push({ id: 'chella', libro: 2, n: 10, nivel: 2, nombre: 'Rosetón de Chella', lugar: 'Necrópolis de Chella', ciudad: 'Rabat, Marruecos', fecha: '1310-1339', div: 8, giro: 90, marco: 'circulo', paginas: '57-60',
+      intro: 'Una estrella de ocho puntas entre ocho cuadrados. No es una loseta: va sola.',
+      pasos: [
+        { txt: 'Traza una circunferencia y divídela en ocho partes iguales con cuatro diámetros: uno horizontal, uno vertical y dos en diagonal.', cons: [C, ...G.diametros(8, 0)], inicio: true },
+        { txt: 'Dibuja dos cuadrados dentro de la circunferencia: uno con los vértices arriba, abajo y a los lados, y otro con los vértices en las diagonales. Fíjate en el octógono que forman.', cons: [sq(1, 0), sq(1, 45)] },
+        { txt: 'Dibuja dos cuadrados más que encajen en ese octógono: sus vértices son los puntos donde los diámetros cortan los lados del octógono. Se forma un octógono más pequeño.', cons: [sq(Math.SQRT1_2, 0), sq(Math.SQRT1_2, 45)] },
+        { txt: 'Repite lo mismo dentro del octógono nuevo: dos cuadrados con los vértices donde los diámetros cortan sus lados. Se forma un octógono aún más pequeño.', cons: [sq(0.5, 0), sq(0.5, 45)] },
+        { txt: 'Con los vértices del octógono más pequeño (los cruces marcados), traza dos parejas de paralelas, una vertical y otra horizontal, de lado a lado de la circunferencia.', cons: [...par(90), ...par(0)], cuadros: oct },
+        { txt: 'Con los mismos cruces, traza otras dos parejas de paralelas, ahora en diagonal.', cons: [...par(45), ...par(135)], cuadros: oct },
+        { txt: 'Ya están todas las líneas de construcción. Con el rotulador, repasa la estrella de ocho puntas que forman los dos cuadrados medianos del paso 3.', tinta: tinta('chella', 0) },
+        { txt: 'Dibuja con el rotulador los cuatro cuadrados marcados, uno en cada esquina, siguiendo las líneas de lápiz.', tinta: tinta('chella', 1) },
+        { txt: 'Dibuja otros cuatro cuadrados, ahora girados, con una punta arriba, abajo y a cada lado.', tinta: tinta('chella', 2) },
+        { fin: true, txt: 'El rosetón está terminado. Este no se repite como una loseta: es una figura que va sola.' }]
+    });
+  })();
+
+  // ---------- 11 · La Alhambra ----------
+  (function () {
+    const B = hexBorde(30), M = a => pol(Math.sqrt(3) / 2, a);
+    const tri = (a, b, c) => cadena([M(a), M(b), M(c)], true);
+    // Arco k: centro en el cruce de los triángulos a 210° + 60°·k (radio 0,5), del centro de la loseta a la mitad de un lado
+    const C = k => pol(0.5, 210 + 60 * k), A = k => arco(C(k), 0.5, 30 + 60 * k, 150 + 60 * k);
+    const paso = (ks, txt) => ({ libre: true, txt, tinta: ks.map(A), compas: ks.map(C), cuadros: ks.map(k => M(180 + 60 * k)) });
+    L.push({ id: 'alhambra', libro: 2, n: 11, nivel: 2, nombre: 'Molinillo de la Alhambra', lugar: 'La Alhambra', ciudad: 'Granada, España', fecha: '1302-1391', div: 12, giro: 60, marco: 'hexagono', hex0: 30, paginas: '61-63', colores: 3,
+      intro: 'Seis arcos que giran alrededor del centro como un molinillo. Es el único patrón del libro en el que el rotulador va con el compás.',
+      pasos: [
+        inicioDoce(0),
+        { txt: 'Dibuja un hexágono dentro de la circunferencia, con un vértice arriba y otro abajo: une los puntos de dos en dos. Será el borde de la loseta.', cons: [poli(B, true)] },
+        { txt: 'Dibuja dos triángulos que encajen en el hexágono: sus vértices son los cruces marcados, en la mitad de sus lados. Uno tiene una punta a la derecha y el otro a la izquierda.', cons: [...tri(0, 120, 240), ...tri(60, 180, 300)], cuadros: [0, 60, 120, 180, 240, 300].map(M) },
+        paso([0, 3], 'Ya están todas las líneas de construcción. Ahora el rotulador va con el compás. Pincha en el cruce de los triángulos marcado con un círculo, abajo a la izquierda, y ábrelo hasta el centro del dibujo. Traza el arco por encima de la línea horizontal, del centro hasta el lado izquierdo del hexágono. Luego pincha en el otro cruce marcado (arriba a la derecha) y traza, con la misma abertura, el arco por debajo de la línea horizontal.'),
+        paso([5, 2], 'Pincha en los dos cruces marcados, uno después del otro, y traza con la misma abertura un arco a cada lado de la diagonal: del centro hasta la mitad de un lado del hexágono.'),
+        paso([4, 1], 'Haz lo mismo con los dos últimos cruces marcados. Ya tienes los seis arcos del molinillo.'),
+        { fin: true, txt: 'La loseta está terminada. Repetida, los arcos de losetas vecinas se unen en curvas en forma de «S».' }]
+    });
+  })();
+
+  // ---------- 12 · Torre este de Jarraqán ----------
+  (function () {
+    const s = Math.SQRT1_2, t = 1 - s, sq = (r, a0) => poli([0, 1, 2, 3].map(k => pol(r, a0 + 90 * k)), true);
+    const m = [P(-t, s), P(t, s), P(t, -s), P(-t, -s)];   // cruces de los pasos 4 y 5
+    L.push({ id: 'jarraqan', libro: 2, n: 12, nivel: 2, nombre: 'Torre de Jarraqán', lugar: 'Torre este', ciudad: 'Jarraqán, Irán', fecha: '1067', div: 8, giro: 180, marco: 'cuadrado', paginas: '64-67',
+      intro: 'Dos figuras en zigzag que se cruzan en el centro. Al repetir la loseta aparecen estrellas de ocho puntas alargadas, como en los ladrillos de la torre.',
+      pasos: [
+        inicioCuadro(8),
+        { txt: 'Dibuja dos cuadrados dentro de la circunferencia: uno con los vértices arriba, abajo y a los lados, y otro con los vértices en las diagonales.', cons: [sq(1, 0), sq(1, 45)] },
+        { txt: 'Traza cuatro líneas, dos verticales y dos horizontales, que pasen por los cruces marcados (donde las diagonales cortan el cuadrado con las puntas arriba y abajo). Llévalas de lado a lado de la loseta.', cons: [seg(P(-0.5, -1), P(-0.5, 1)), seg(P(0.5, -1), P(0.5, 1)), seg(P(-1, 0.5), P(1, 0.5)), seg(P(-1, -0.5), P(1, -0.5))], cuadros: [P(-0.5, 0.5), P(0.5, 0.5), P(0.5, -0.5), P(-0.5, -0.5)] },
+        { txt: 'Traza dos líneas que unan los cuatro cruces marcados, en cruz por el centro: cada una va de un cruce de arriba al de abajo del lado contrario.', cons: [seg(m[0], m[2]), seg(m[1], m[3])], cuadros: m },
+        { txt: 'Traza cuatro líneas que salgan de las esquinas de la loseta y lleguen a los cruces del paso anterior: de la esquina de arriba a la izquierda al cruce de abajo a la izquierda, de la de abajo a la izquierda al de arriba a la izquierda, y lo mismo a la derecha.', cons: [seg(P(-1, 1), m[3]), seg(P(-1, -1), m[0]), seg(P(1, 1), m[2]), seg(P(1, -1), m[1])], cuadros: m },
+        { txt: 'Traza cuatro líneas desde los puntos donde la circunferencia toca los lados izquierdo y derecho hasta los vértices marcados del otro lado del cuadrado con los lados horizontales y verticales.', cons: [seg(P(-1, 0), pol(1, 45)), seg(P(-1, 0), pol(1, -45)), seg(P(1, 0), pol(1, 135)), seg(P(1, 0), pol(1, 225))], cuadros: [P(-1, 0), P(1, 0), pol(1, 45), pol(1, -45), pol(1, 135), pol(1, 225)] },
+        { txt: 'Traza cuatro líneas más: desde el punto donde la circunferencia toca el lado de arriba hasta los dos vértices de arriba del cuadrado con los lados horizontales y verticales, y lo mismo abajo.', cons: [seg(P(0, 1), pol(1, 45)), seg(P(0, 1), pol(1, 135)), seg(P(0, -1), pol(1, 225)), seg(P(0, -1), pol(1, 315))], cuadros: [P(0, 1), P(0, -1), pol(1, 45), pol(1, 135), pol(1, 225), pol(1, 315)] },
+        { txt: 'Ya están todas las líneas de construcción. Con el rotulador, repasa los tramos marcados: una cruz en el centro y cuatro tramos que llegan a las esquinas. Vas repasando trozos de las líneas de lápiz.', tinta: tinta('jarraqan', 0) },
+        { txt: 'Repasa los tramos marcados: dos figuras en zigzag, una arriba y otra abajo, que tocan los lados de la loseta.', tinta: tinta('jarraqan', 1) },
+        { fin: true, txt: 'La loseta está terminada. Repetida, cubre la superficie que quieras.' }]
+    });
+  })();
+
+  L.forEach(p => { if (p.marco !== 'circulo') p.borde = p.marco === 'cuadrado' ? CUADRADO : hexBorde(p.hex0 || 0); });
   return L;
 })();
 if (typeof module !== 'undefined') module.exports = LOSETAS;

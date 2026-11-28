@@ -8,7 +8,7 @@
   // Los dos libros: las siete estrellas (PATRONES) y los patrones en loseta (LOSETAS)
   const TODOS = PATRONES.concat(LOSETAS);
   const porId = id => TODOS.find(p => p.id === id);
-  const esLoseta = p => p.libro === 2;
+  const esLoseta = p => p.libro === 2 && p.marco !== 'circulo';   // Chella (nivel 2) es un rosetón suelto, no una loseta
   const obra = p => esLoseta(p) ? 'loseta' : 'estrella';
   LOSETAS.forEach(p => { if (p.div === 12) p.division = PATRONES.division(12, 0); });
   const LIBROS = {
@@ -97,8 +97,9 @@
     let m = '';
     // Dónde empieza y acaba cada tramo de rotulador de este paso (extremos que no siguen en otro tramo del mismo paso)
     const ext = [];
-    (cur.tinta || []).forEach(e => { if (e.t === 'l') ext.push(e.a, e.b); else if (e.t === 'p' && !e.z) ext.push(e.v[0], e.v[e.v.length - 1]); });
-    const usos = q => (cur.tinta || []).reduce((n, e) => n + (e.t === 'l' ? [e.a, e.b] : e.t === 'p' ? (e.z ? e.v.concat(e.v) : e.v.slice(1, -1).concat(e.v.slice(1, -1), [e.v[0], e.v[e.v.length - 1]])) : []).filter(p => GEO.dist(p, q) < 1e-4).length, 0);
+    const extK = e => [GEO.add(e.c, GEO.pol(e.r, e.a1)), GEO.add(e.c, GEO.pol(e.r, e.a2))];
+    (cur.tinta || []).forEach(e => { if (e.t === 'l') ext.push(e.a, e.b); else if (e.t === 'k') ext.push(...extK(e)); else if (e.t === 'p' && !e.z) ext.push(e.v[0], e.v[e.v.length - 1]); });
+    const usos = q => (cur.tinta || []).reduce((n, e) => n + (e.t === 'l' ? [e.a, e.b] : e.t === 'k' ? extK(e) : e.t === 'p' ? (e.z ? e.v.concat(e.v) : e.v.slice(1, -1).concat(e.v.slice(1, -1), [e.v[0], e.v[e.v.length - 1]])) : []).filter(p => GEO.dist(p, q) < 1e-4).length, 0);
     const vistos = [];
     ext.forEach(q => { if (vistos.some(v => GEO.dist(v, q) < 1e-4)) return; vistos.push(q); if (usos(q) === 1) m += `<rect class="mt" x="${f(q.x - .02)}" y="${f(-q.y - .02)}" width=".04" height=".04"/>`; });
     (cur.cuadros || []).forEach(q => m += `<rect class="mc" x="${f(q.x - .028)}" y="${f(-q.y - .028)}" width=".056" height=".056"/>`);
@@ -145,15 +146,15 @@
       <div class="libros-sel mt" role="group" aria-label="Libro">${[1, 2].map(k => `<button data-libro="${k}" aria-pressed="${k === libro}"><span class="lb-n">${LIBROS[k].boton}</span><span class="lb-c">${TODOS.filter(p => (p.libro || 1) === k).length} dibujos</span></button>`).join('')}</div>
       <h2>${LB.h2}</h2>
       <ul class="galeria">${lista.map(p => `<li><a class="tarjeta" href="#e/${p.id}/trazar">${mini(p)}<span><b><span class="num">${p.n}</span>${esc(p.nombre)}</b><span class="lugar">${esc(p.lugar)}, ${esc(p.ciudad)} · ${esc(p.fecha)}</span>
-        <span class="datos"><span>${p.pasos.length} pasos</span>${esLoseta(p) ? `<span>Loseta ${p.marco === 'cuadrado' ? 'cuadrada' : 'hexagonal'}</span><span><span aria-hidden="true">${PUN[p.nivel]}</span> Nivel ${p.nivel} · ${DIF[p.nivel]}</span>` : `<span>Círculo en ${p.div} partes</span><span><span aria-hidden="true">${PUN[p.dificultad]}</span> ${DIF[p.dificultad]}</span>`}</span>${hechos(p.id)}</span></a></li>`).join('')}</ul>
-      ${libro === 2 ? '<p class="muted mt">De momento están los ocho patrones del nivel 1. Los del nivel 2 (medio) y 3 (difícil), quince más, llegarán en las próximas versiones.</p>' : ''}
+        <span class="datos"><span>${p.pasos.length} pasos</span>${esLoseta(p) ? `<span>Loseta ${p.marco === 'cuadrado' ? 'cuadrada' : 'hexagonal'}</span><span><span aria-hidden="true">${PUN[p.nivel]}</span> Nivel ${p.nivel} · ${DIF[p.nivel]}</span>` : `<span>${p.libro === 2 ? 'Rosetón suelto' : `Círculo en ${p.div} partes`}</span><span><span aria-hidden="true">${PUN[p.nivel || p.dificultad]}</span> ${p.nivel ? `Nivel ${p.nivel} · ` : ''}${DIF[p.nivel || p.dificultad]}</span>`}</span>${hechos(p.id)}</span></a></li>`).join('')}</ul>
+      ${libro === 2 ? '<p class="muted mt">Están los ocho patrones del nivel 1 (fácil) y los cuatro del nivel 2 (medio). Los once del nivel 3 (difícil) llegarán en las próximas versiones.</p>' : ''}
       <section class="consejos"><h2>Antes de empezar</h2>
         <ul><li><b>Qué necesitas:</b> compás, regla, lápiz, goma y un rotulador o lápiz de color para el dibujo final.</li>
         <li><b>Cada dibujo tiene tres etapas</b> (cuatro en las losetas, con Teselar): trazarlo paso a paso, colorearlo en la pantalla y pasarlo al papel con las medidas de tu hoja.</li>
         <li><b>Líneas de lápiz y de rotulador:</b> primero se hacen las líneas de construcción, finas y a lápiz; luego se repasan con rotulador los tramos que forman el dibujo.</li>
         <li><b>Todo se hace uniendo cruces:</b> ninguna línea va «a ojo»; siempre va de un cruce a otro. Los cuadraditos marcan los cruces importantes y el círculo con punto, dónde pinchar el compás.</li>
         <li><b>Si no quieres dividir la circunferencia a mano,</b> imprime la plantilla del paso 1 desde «En papel».</li>
-        ${libro === 2 ? '<li><b>Las losetas se repiten:</b> cada patrón se dibuja en un cuadrado o un hexágono que, repetido, cubre una pared entera. En «Teselar» eliges cuántas losetas quieres, y «En papel» ajusta la medida para que te quepan en la hoja.</li>' : ''}</ul></section>`;
+        ${libro === 2 ? '<li><b>Las losetas se repiten:</b> cada patrón se dibuja en un cuadrado o un hexágono que, repetido, cubre una pared entera (salvo el rosetón de Chella, que va solo). En «Teselar» eliges cuántas losetas quieres, y «En papel» ajusta la medida para que te quepan en la hoja.</li>' : ''}</ul></section>`;
     main.querySelectorAll('[data-libro]').forEach(b => b.onclick = () => { EST.libro = +b.dataset.libro; guardar(); verInicio(); main.querySelector(`[data-libro="${EST.libro}"]`).focus(); });
   }
 
@@ -542,10 +543,10 @@
     const C = cs.map(c => ({ x: ox + c.x * R, y: oy - c.y * R }));
     return { w, h, m, R, cx: C[0].x, cy: C[0].y, P, cs: C, T, ancho: kb.w * R, alto: kb.h * R, izq: ox + kb.x0 * R, arr: oy - kb.y1 * R };
   }
-  // Aberturas del compás de cada paso (las circunferencias y arcos de los pasos, salvo la de partida)
+  // Aberturas del compás de cada paso (las circunferencias y arcos de los pasos, salvo la de partida; también los arcos de rotulador de la Alhambra)
   function compases(pat) {
     const o = [];
-    pat.pasos.forEach((p, k) => { if (k === 0) return; const rs = [...new Set((p.cons || []).filter(e => e.t === 'c' || e.t === 'k').map(e => e.r.toFixed(6)))]; rs.forEach(r => o.push([k + 1, +r])); });
+    pat.pasos.forEach((p, k) => { if (k === 0) return; const rs = [...new Set((p.cons || []).concat(p.tinta || []).filter(e => e.t === 'c' || e.t === 'k').map(e => e.r.toFixed(6)))]; rs.forEach(r => o.push([k + 1, +r])); });
     return o;
   }
   function medidasPaso(pat, k) {
@@ -553,7 +554,7 @@
     const M = medidas(pat), p = pat.pasos[k];
     if (M.R <= 0.5) return '';
     if (k === 0) return `<li><span>Radio de la circunferencia</span><b>${cm(M.R)}</b></li><li><span>Centro${esLoseta(pat) ? ' de la primera loseta' : ''}: desde el borde izquierdo</span><b>${cm(M.cx)}</b></li><li><span>Centro${esLoseta(pat) ? ' de la primera loseta' : ''}: desde el borde de arriba</span><b>${cm(M.cy)}</b></li>`;
-    const rs = [...new Set((p.cons || []).filter(e => e.t === 'c' || e.t === 'k').map(e => e.r.toFixed(6)))];
+    const rs = [...new Set((p.cons || []).concat(p.tinta || []).filter(e => e.t === 'c' || e.t === 'k').map(e => e.r.toFixed(6)))];
     return rs.map(r => `<li><span>Abertura del compás</span><b>${cm(+r * M.R)}</b></li>`).join('');
   }
   // ¿Cabe el papel en una hoja A4? Si no, la plantilla se puede trocear en hojas A4

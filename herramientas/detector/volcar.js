@@ -16,4 +16,4 @@ for (const s of S) {
   ts.sort((x, y) => x - y);
   for (let i = 0; i < ts.length - 1; i++) if (ts[i + 1] - ts[i] > 1e-7) { const p = G.add(a, G.mul(d, ts[i])), q = G.add(a, G.mul(d, ts[i + 1])); tr.push([p.x, p.y, q.x, q.y]); }
 }
-console.log(JSON.stringify({ pasos, tramos: tr, borde: pat.borde.map(p => [p.x, p.y]) }));
+console.log(JSON.stringify({ pasos, tramos: tr, borde: (pat.borde || []).map(p => [p.x, p.y]) }));

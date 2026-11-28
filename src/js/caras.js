@@ -7,6 +7,7 @@ const CARAS = (function () {
     const S = [], add = (a, b) => { if (G.dist(a, b) > 1e-9) S.push([a, b]); };
     pat.pasos.forEach(p => (p.tinta || []).forEach(e => {
       if (e.t === 'l') add(e.a, e.b);
+      else if (e.t === 'k') { const n = 24, q = i => G.add(e.c, G.pol(e.r, e.a1 + (e.a2 - e.a1) * i / n)); for (let i = 0; i < n; i++) add(q(i), q(i + 1)); }
       else if (e.t === 'p') for (let i = 0; i < e.v.length - (e.z ? 0 : 1); i++) add(e.v[i], e.v[(i + 1) % e.v.length]);
     }));
     if (pat.borde) pat.borde.forEach((q, i) => add(q, pat.borde[(i + 1) % pat.borde.length]));
@@ -71,7 +72,10 @@ const CARAS = (function () {
     // Orden para el teclado: del centro hacia fuera y en el sentido de las agujas del reloj desde arriba
     caras.forEach(c => { c.r = G.len(c.c); c.th = (Math.PI / 2 - Math.atan2(c.c.y, c.c.x) + 4 * Math.PI) % (2 * Math.PI); });
     caras.sort((a, b) => Math.round(a.r * 40) - Math.round(b.r * 40) || a.th - b.th);
-    const res = { caras, ngrupos: grupos.size };
+    // Piezas todas iguales y colores por vueltas (la Alhambra: tres colores, las piezas opuestas iguales, como los alicatados nazaríes)
+    let ng = grupos.size;
+    if (pat.colores && ng === 1) { caras.forEach((c, i) => c.g = i % pat.colores); ng = pat.colores; }
+    const res = { caras, ngrupos: ng };
     cache[pat.id] = res; return res;
   }
   return { calcular };
