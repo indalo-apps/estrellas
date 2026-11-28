@@ -4,6 +4,7 @@
   const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
   const VERSION=(q('meta[name="app-version"]')||{}).content||'dev';
   const NOVEDADES=[
+    ["1.8",["🎨 Cuatro paletas más: Cobalto y turquesa, Alhambra, Terracota y arena, y Añil y oro, cada una con su consejo","💡 Nuevo consejo: fondo claro, un color dominante y un acento"]],
     ["1.7",["📍 El enlace al mapa pasa a ser el propio nombre del lugar, subrayado, debajo del título"]],
     ["1.6",["📍 Cada estrella tiene un enlace «Ver en Google Maps» al edificio de donde es"]],
     ["1.5",["🎨 Colorear: quedan solo las seis paletas históricas (Nazarí, Otomana, Persa, Marroquí, Manuscrito y Tierra), con los nombres de sus colores"]],
