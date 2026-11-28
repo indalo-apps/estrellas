@@ -4,6 +4,7 @@
   const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
   const VERSION=(q('meta[name="app-version"]')||{}).content||'dev';
   const NOVEDADES=[
+    ["1.4",["🕌 Seis paletas históricas nuevas: Nazarí (Alhambra), Otomana (İznik), Persa, Marroquí (zellige de Fez), Manuscrito y Yesería, con una nota de cuándo usar cada una","💡 Colorear: «Consejos para elegir los colores»"]],
     ["1.3",["🎨 Colorear: cada paleta muestra sus colores y, al tocarla, pinta toda la estrella (alternando claros y oscuros)","🖌️ Carta de acuarela: Van Gogh, Daniel Smith o Cotman (W&N); los colores pasan a sus pinturas, el pincel muestra la carta con nombre y referencia, y «Con qué pintar» dice qué pinturas usas","🎲 «Probar colores» pasa a llamarse «Otra combinación»"]],
     ["1.2",["📍 Trazar: un cuadrado relleno marca dónde empieza y dónde acaba cada tramo de rotulador","🧭 Más cruces marcados (parejas de Konya, dodecágono, estrellas y uves del sultán Hasán) y en cada polígono se dice de cuántos en cuántos se unen los puntos","📏 Fez, paso 12: cómo coger la abertura del compás para las circunferencias pequeñas"]],
     ["1.1",["📐 Paso 1: nuevo botón «Cómo dividir la circunferencia» en doce partes (con el radio) o en diez (con el lado del pentágono), paso a paso y con las letras de cada punto"]],

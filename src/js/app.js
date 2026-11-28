@@ -206,7 +206,14 @@
   let teclas = null; addEventListener('keydown', e => teclas && teclas(e));
 
   // ---------- 2 · Colorear ----------
+  // Paletas históricas (del PDF «Paletas de color para patrones geométricos islámicos», 1.4) y las de la 1.0
   const PALETAS = [
+    { n: 'Nazarí', d: 'Alicatados de la Alhambra. La que más encaja con la lacería andalusí: cinta en blanco y huecos en verde, azul, melado y negro.', c: [['Blanco cal', '#f2ebdd'], ['Negro manganeso', '#2b1e2a'], ['Verde', '#2e6e4e'], ['Azul cobalto', '#24418f'], ['Melado', '#c08a2e']] },
+    { n: 'Otomana', d: 'Azulejo de İznik. Va mejor si el dibujo tiene también motivos vegetales; el rojo coral levanta cualquier composición.', c: [['Blanco', '#f7f5ef'], ['Cobalto', '#1f3f95'], ['Turquesa', '#2a9da0'], ['Rojo coral', '#b8322a'], ['Verde esmeralda', '#2f7a4a']] },
+    { n: 'Persa', d: 'Isfahán y Mashhad. Luce en estrellas grandes y rosetones: fondo lapislázuli y la estrella central en turquesa u ocre.', c: [['Lapislázuli', '#1b2f6b'], ['Turquesa persa', '#2e8fa6'], ['Ocre amarillo', '#d9b15a'], ['Blanco persa', '#f1ecdf'], ['Verde persa', '#5e8c47']] },
+    { n: 'Marroquí', d: 'Zellige de Fez.', c: [['Verde Fez', '#1f6b4f'], ['Azul Fez', '#22408a'], ['Terracota Fez', '#b6573a'], ['Amarillo', '#e0b53f'], ['Blanco Fez', '#f2eee4'], ['Negro Fez', '#1c1c1c']] },
+    { n: 'Manuscrito', d: 'Corán mameluco iluminado. Oro sobre azul y negro; muy bien para piezas pequeñas y preciosistas, como un medallón.', c: [['Oro', '#c9a24a'], ['Lapislázuli oscuro', '#21367d'], ['Bermellón', '#a8322d'], ['Tinta negra', '#161616'], ['Pergamino', '#efe4c8']] },
+    { n: 'Yesería', d: 'Yesería y taracea. La más fácil de dominar: elegante casi en monocromo y útil para estudiar claros y oscuros antes de meter color.', c: [['Estuco', '#eadbc0'], ['Ocre', '#c9a26b'], ['Siena tostada', '#9a5b34'], ['Nogal', '#5a3a26'], ['Ébano', '#2c2420']] },
     { n: 'Azulejo', c: [['Blanco hueso', '#f4eddc'], ['Azul cobalto', '#1f4e9c'], ['Turquesa', '#2a9d8f'], ['Ocre', '#d9a441'], ['Verde', '#3f7d3a'], ['Negro', '#222120']] },
     { n: 'Tierra', c: [['Marfil', '#f2e8d0'], ['Arena', '#d8b98a'], ['Terracota', '#b85a35'], ['Oliva', '#7a7a3a'], ['Marrón', '#5b3a24'], ['Granate', '#7d2330']] },
     { n: 'Noche', c: [['Crema', '#efe3c2'], ['Oro', '#c9a13b'], ['Azul noche', '#1b2a4a'], ['Pizarra', '#4a5866'], ['Azul cielo', '#7fa7d6'], ['Granate', '#8a2a3a']] },
@@ -235,6 +242,14 @@
           <section class="tarj"><h2 style="margin-top:0">Paletas</h2>
             <p class="muted" style="margin:0 0 8px">Toca una paleta y se pinta toda la estrella. Los colores van de claro a oscuro.</p>
             <div class="paletas" role="group" aria-label="Paletas" id="paletas">${PALETAS.map((p, i) => `<button data-p="${i}"><span class="pal-n">${p.n}</span><span class="pal-tira" aria-hidden="true">${ordenarClaros(p.c).map(c => `<i style="background:${c[1]}"></i>`).join('')}</span></button>`).join('')}</div>
+            <p class="muted mt" id="pal-nota" aria-live="polite" style="margin-bottom:0"></p>
+            <details class="mt"><summary>Consejos para elegir los colores</summary><ol class="consejos">
+              <li>Usa de 3 a 5 colores: la riqueza la pone la geometría.</li>
+              <li>Que el color siga la simetría: cada familia de piezas, siempre del mismo color.</li>
+              <li>Dos piezas que se tocan no van del mismo color (la regla del alicatado).</li>
+              <li>Deja la cinta del lazo en blanco o muy clara.</li>
+              <li>Mejor contraste de claro y oscuro que de color: si se lee en blanco y negro, funciona.</li>
+              <li>Con acuarela, pinta primero los huecos más oscuros y reserva la cinta con el blanco del papel (o con líquido de enmascarar si es muy fina). El oro, al final.</li></ol></details>
             <div class="ops mt"><button id="probar">🎲 Otra combinación</button><button id="borrar">Borrar colores</button></div>
           </section>
           <section class="tarj"><h3 style="margin-top:0">Retocar pieza a pieza</h3>
@@ -269,6 +284,7 @@
     }
     function muestras() {
       $('paletas').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.p === pal && Object.keys(st.colores).length > 0));
+      $('pal-nota').textContent = PALETAS[pal].d ? `${PALETAS[pal].n}: ${PALETAS[pal].d}` : '';
       const P = pincel(); if (!P.some(x => x[1] === col)) col = st.color = P[Math.min(1, P.length - 1)][1];
       const caja = $('muestras'), sc = caja.scrollTop;
       caja.classList.toggle('carta', !!carta());

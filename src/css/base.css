@@ -165,3 +165,6 @@ label.fila{cursor:pointer}
 .pinturas{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:4px}
 .pinturas li{display:flex;align-items:center;gap:8px;font-size:calc(14px * var(--esc))}
 .pinturas i{width:22px;height:22px;border-radius:5px;border:1px solid rgba(0,0,0,.25);flex:none}
+.consejos{margin:6px 0 0;padding-left:1.3em;font-size:calc(14px * var(--esc))}
+.consejos li{margin:2px 0}
+details summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
