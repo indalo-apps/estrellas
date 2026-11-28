@@ -6,6 +6,7 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 const URL0 = 'http://127.0.0.1:8765/';
 global.GEO = require('../src/js/geometria.js'); global.TRAZOS = require('../src/js/trazos.js');
 const IDS = require('../src/js/patrones.js').map(p => p.id);
+const PATRONES_LUGAR = Object.fromEntries(require('../src/js/patrones.js').map(p => [p.id, p.lugar]));
 let ok = 0, mal = 0; const fallo = m => { mal++; console.log('✗ ' + m); };
 async function axe(p, donde) {
   await p.addScriptTag({ content: AXE });
@@ -35,6 +36,10 @@ async function axe(p, donde) {
         for (let k = 0; k < n; k++) await p.click('#sig');
         const t = await p.textContent('#paso-t'), s = await p.textContent('#sig');
         if (!/Terminado/.test(t) || !/colorear/.test(s)) fallo(`${id}: al final de Trazar no sale «Terminado» y «Siguiente: colorear»`); else ok++;
+      }
+      if (et === 'trazar' && tema === 'light') {
+        const h = await p.getAttribute('.ficha a.mapa', 'href');
+        if (!h || !h.startsWith('https://www.google.com/maps/search/?api=1&query=') || !decodeURIComponent(h).includes(PATRONES_LUGAR[id])) fallo(`${id}: falta el enlace a Google Maps del lugar (${h})`); else ok++;
       }
       if (et === 'colorear' && tema === 'light') {
         const antes = await p.getAttribute('#dib path.cara', 'fill');

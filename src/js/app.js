@@ -100,7 +100,7 @@
     EST.ultimo = { id: pat.id, etapa }; guardar();
     const ET = [['trazar', 'Trazar'], ['colorear', 'Colorear'], ['papel', 'En papel']];
     main.innerHTML = `
-      <div class="ficha">${mini(pat)}<div><h1>${esc(pat.nombre)}</h1><p>${esc(pat.lugar)}, ${esc(pat.ciudad)} · ${esc(pat.fecha)}</p></div></div>
+      <div class="ficha"><div class="ficha-izq">${mini(pat)}<a class="mapa" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(pat.lugar + ', ' + pat.ciudad)}" target="_blank" rel="noopener"><span aria-hidden="true">📍</span><small>Mapa</small><span class="sr-only"> en Google Maps: ${esc(pat.lugar)}, ${esc(pat.ciudad)} (se abre aparte)</span></a></div><div><h1>${esc(pat.nombre)}</h1><p>${esc(pat.lugar)}, ${esc(pat.ciudad)} · ${esc(pat.fecha)}</p></div></div>
       ${etapa === 'trazar' ? `<p class="intro">${esc(pat.intro)}</p>` : ''}
       <div class="etapas" role="tablist" aria-label="Etapas">${ET.map(([k, t], i) => `<button role="tab" aria-selected="${k === etapa}" data-et="${k}"><span class="n">${i + 1}</span>${t}</button>`).join('')}</div>
       <div id="etapa" role="tabpanel"></div>`;

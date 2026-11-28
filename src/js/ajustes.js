@@ -4,6 +4,7 @@
   const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
   const VERSION=(q('meta[name="app-version"]')||{}).content||'dev';
   const NOVEDADES=[
+    ["1.6",["📍 Cada estrella tiene un enlace «Ver en Google Maps» al edificio de donde es"]],
     ["1.5",["🎨 Colorear: quedan solo las seis paletas históricas (Nazarí, Otomana, Persa, Marroquí, Manuscrito y Tierra), con los nombres de sus colores"]],
     ["1.4",["🕌 Seis paletas históricas nuevas: Nazarí (Alhambra), Otomana (İznik), Persa, Marroquí (zellige de Fez), Manuscrito y Yesería, con una nota de cuándo usar cada una","💡 Colorear: «Consejos para elegir los colores»"]],
     ["1.3",["🎨 Colorear: cada paleta muestra sus colores y, al tocarla, pinta toda la estrella (alternando claros y oscuros)","🖌️ Carta de acuarela: Van Gogh, Daniel Smith o Cotman (W&N); los colores pasan a sus pinturas, el pincel muestra la carta con nombre y referencia, y «Con qué pintar» dice qué pinturas usas","🎲 «Probar colores» pasa a llamarse «Otra combinación»"]],
