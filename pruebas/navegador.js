@@ -23,6 +23,16 @@ async function axe(p, donde) {
     p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
     await p.goto(URL0 + '#inicio'); await p.waitForTimeout(300);
     await axe(p, `inicio (${nombre}, ${tema})`);
+    // 2.1.1: todas las letras de nombres y lugares (ş, ğ, ʿ…) las tienen la Cormorant y la Inter de la app (antes la ş y la ğ salían con otra letra)
+    if (tema === 'light' && w < 700) {
+      const r = await p.evaluate(async () => {
+        const texto = [...new Set(PATRONES.concat(LOSETAS).map(x => [x.nombre, x.lugar, x.ciudad].join('')).join(''))].join(''), mal = [];
+        for (const fam of ['600 32px "Cormorant Garamond"', '500 16px "Inter"']) { await document.fonts.load(fam, texto); if (!document.fonts.check(fam, texto)) mal.push(fam); }
+        const faces = [...document.fonts].filter(f => f.status === 'loaded' && /latin-ext|0?100-/i.test(f.unicodeRange)).length;
+        return { mal, faces };
+      });
+      if (r.mal.length || r.faces < 2) fallo(`faltan letras en los tipos de la app: ${r.mal.join(', ')} (${r.faces} tipos latin-ext cargados)`); else ok++;
+    }
     // Selector de libro: el segundo libro enseña sus ocho losetas; se recuerda
     await p.click('[data-libro="2"]'); await p.waitForTimeout(150);
     const nl = await p.evaluate(() => document.querySelectorAll('.galeria .tarjeta').length);
