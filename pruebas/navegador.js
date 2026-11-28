@@ -42,6 +42,15 @@ async function axe(p, donde) {
         const despues = await p.getAttribute('#dib path.cara', 'fill');
         if (antes === despues) fallo(`${id}: al tocar una pieza no se pinta`); else ok++;
         await p.click('#desh'); if (await p.getAttribute('#dib path.cara', 'fill') !== antes) fallo(`${id}: Deshacer no devuelve el color`); else ok++;
+        // 1.3: tocar una paleta pinta toda la estrella; con una carta, todo pasa a sus pinturas
+        await p.click('#paletas button[data-p="1"]');
+        const r = await p.evaluate(() => { const f = [...document.querySelectorAll('#dib path.cara')].map(x => x.getAttribute('fill')); return { sin: f.filter(x => x === '#fffdf8').length, n: new Set(f).size }; });
+        if (r.sin || r.n < 2) fallo(`${id}: la paleta no pinta toda la estrella (${r.sin} sin pintar, ${r.n} colores)`); else ok++;
+        await p.click('#cartas button[data-cv="vg"]');
+        const c = await p.evaluate(() => { const V = new Set(CARTAS.vg.colores.map(x => x[3])), f = [...document.querySelectorAll('#dib path.cara')].map(x => x.getAttribute('fill')); return { fuera: f.filter(x => !V.has(x)).length, lista: document.querySelectorAll('#lista-pint li b').length, pincel: document.querySelectorAll('#muestras button').length }; });
+        if (c.fuera || !c.lista || c.pincel !== 60) fallo(`${id}: la carta Van Gogh no se aplica (${c.fuera} colores fuera, ${c.lista} en la lista, ${c.pincel} en el pincel)`); else ok++;
+        if (id === IDS[0]) await axe(p, `${id}/colorear con la carta (${nombre})`);
+        await p.click('#cartas button[data-cv=""]'); await p.click('#borrar');
       }
       if (et === 'papel' && tema === 'light' && nombre === 'ordenador') {
         const tam = await p.evaluate(() => new Promise(ok => { const o = URL.createObjectURL; URL.createObjectURL = b => { ok(b.size); URL.createObjectURL = o; return o.call(URL, b); }; document.getElementById('pdf').click(); }));
