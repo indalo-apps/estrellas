@@ -1,6 +1,6 @@
-/* ===== Geometría de las estrellas (Estrellas · © 2026 Carlos Moreno Otto) =====
+/* ===== Kit de dibujo · geometría con regla y compás (© 2026 Carlos Moreno Otto) =====
    Todo se calcula con regla y compás: cada punto es el corte de dos líneas o de una línea y una circunferencia,
-   como en el libro de Eric Broug. Coordenadas matemáticas (y hacia arriba), circunferencia de partida de radio 1.
+   como en los libros y los packs que siguen las apps. Coordenadas matemáticas (y hacia arriba), circunferencia de partida de radio 1.
    Sirve en la página y en node (pruebas).                                                                        */
 const GEO = (function () {
   const R = Math.PI / 180, EPS = 1e-9;
@@ -23,7 +23,7 @@ const GEO = (function () {
   const marca = (c, r, q, h) => { const a = Math.atan2(q.y - c.y, q.x - c.x) / R; h = h || 14; return arco(c, r, a - h, a + h); };
   // Rótulo (una letra junto a un punto): {t:'x', p, s, d} con d = dirección hacia donde se aparta el texto
   const rotulo = (p, s, d) => ({ t: 'x', p, s, d: d === undefined ? Math.atan2(p.y, p.x) / R : d });
-  const rotE = (e, a) => e.t === 'x' ? rotulo(rotP(e.p, a), e.s, e.d + a) : e.t === 'k' ? arco(rotP(e.c, a), e.r, e.a1 + a, e.a2 + a) : mapE(e, p => rotP(p, a));
+  const rotE = (e, a) => !e.t ? rotP(e, a) : e.t === 'x' ? rotulo(rotP(e.p, a), e.s, e.d + a) : e.t === 'k' ? arco(rotP(e.c, a), e.r, e.a1 + a, e.a2 + a) : mapE(e, p => rotP(p, a));
   const espE = (e, a) => mapE(e, p => espP(p, a));
   const giros = (els, n, paso, desde) => { const o = []; for (let k = desde || 0; k < n; k++) for (const e of [].concat(els)) o.push(rotE(e, k * paso)); return o; };
   // Recta por el punto p con dirección d (grados), a una distancia «off» del centro (normal = d+90)

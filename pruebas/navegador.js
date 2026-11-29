@@ -4,7 +4,7 @@
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
 const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 const URL0 = 'http://127.0.0.1:8765/';
-global.GEO = require('../src/js/geometria.js'); global.TRAZOS = require('../src/js/trazos.js');
+global.GEO = require('../src/dibujo/geometria.js'); global.TRAZOS = require('../src/js/trazos.js');
 global.TRAZOS2 = require('../src/js/trazos2.js');
 const TODOS_N = require('../src/js/patrones.js').concat(require('../src/js/losetas.js'));
 const IDS = TODOS_N.map(p => p.id), LOS_IDS = TODOS_N.filter(p => p.libro === 2 && p.marco !== 'circulo').map(p => p.id);
@@ -92,6 +92,15 @@ async function axe(p, donde) {
         const h = await p.getAttribute('.ficha a.mapa', 'href');
         if (!h || !h.startsWith('https://www.google.com/maps/search/?api=1&query=') || !decodeURIComponent(h).includes(PATRONES_LUGAR[id])) fallo(`${id}: falta el enlace a Google Maps del lugar (${h})`); else ok++;
       }
+      // 2.5 · Kit de dibujo: zoom en Trazar, Teselar y Colorear (botones +, − y «Tamaño normal»)
+      if (tema === 'light' && (id === IDS[0] || id === LOS_IDS[0]) && et !== 'papel') {
+        await p.click('#lz [data-z="mas"]'); await p.waitForTimeout(50);
+        const z1 = await p.evaluate(() => ({ a: document.getElementById('lz').classList.contains('ampliado'), t: getComputedStyle(document.getElementById('dib')).transform, n: !document.querySelector('#lz [data-z="normal"]').hidden }));
+        await p.click('#lz [data-z="normal"]'); await p.waitForTimeout(50);
+        const z2 = await p.evaluate(() => ({ a: document.getElementById('lz').classList.contains('ampliado'), t: getComputedStyle(document.getElementById('dib')).transform }));
+        if (!(z1.a && z1.n && z1.t !== 'none' && !z2.a && z2.t === 'none')) fallo(`${id}/${et}: el zoom no amplía o no vuelve al tamaño normal (${JSON.stringify([z1, z2])})`); else ok++;
+        if (et === 'trazar' && (await p.$$('#fila-enc')).length !== 1) fallo(`${id}: falta «Mantener la pantalla encendida»`); else if (et === 'trazar') ok++;
+      }
       if (et === 'colorear' && tema === 'light') {
         const antes = await p.getAttribute('#dib path.cara', 'fill');
         await p.evaluate(() => document.querySelector('#dib path.cara').dispatchEvent(new MouseEvent('click', { bubbles: true })));
@@ -115,6 +124,9 @@ async function axe(p, donde) {
         const c = await p.evaluate(() => { const V = new Set(CARTAS.vg.colores.map(x => x[3])), f = [...document.querySelectorAll('#dib path.cara')].map(x => x.getAttribute('fill')); return { fuera: f.filter(x => !V.has(x)).length, lista: document.querySelectorAll('#lista-pint li b').length, pincel: document.querySelectorAll('#muestras button').length }; });
         if (c.fuera || !c.lista || c.pincel !== 60) fallo(`${id}: la carta Van Gogh no se aplica (${c.fuera} colores fuera, ${c.lista} en la lista, ${c.pincel} en el pincel)`); else ok++;
         if (id === IDS[0]) await axe(p, `${id}/colorear con la carta (${nombre})`);
+        // 2.5 · Kit de dibujo: paletas en tres grupos, «Lista de la compra» y sin «Otro color» (descartado en Estrellas)
+        const kd = await p.evaluate(() => ({ g: document.querySelectorAll('#paletas .grupo-pal').length, t: [...document.querySelectorAll('#paletas button')].every(b => b.querySelectorAll('.pal-tira i').length >= 4), compra: !!document.getElementById('compra') && !document.getElementById('compra').disabled, otro: !!document.getElementById('otro') }));
+        if (kd.g !== 3 || !kd.t || !kd.compra || kd.otro) fallo(`${id}: colorear del kit (${JSON.stringify(kd)})`); else ok++;
         await p.click('#cartas button[data-cv=""]');
         if (LOS_IDS.includes(id)) {
           await p.check('#col-mos');

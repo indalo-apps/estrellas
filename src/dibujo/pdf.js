@@ -1,5 +1,5 @@
-/* ===== PDF vectorial de una página, sin librerías (funciona sin conexión) =====
-   PDFS.pagina(anchoCm, altoCm) devuelve un lienzo con linea(), circulo(), texto() y blob(). Unidades en cm, origen arriba a la izquierda. */
+/* ===== Kit de dibujo · PDF vectorial sin librerías (funciona sin conexión) =====
+   PDFS.pagina(anchoCm, altoCm) devuelve un lienzo con linea(), circulo(), texto(), nuevaPagina(), recortar() y blob(). Unidades en cm, origen arriba a la izquierda. */
 const PDFS = (function () {
   const PT = 72 / 2.54;
   // Varias páginas del mismo tamaño (nuevaPagina) y un desplazamiento y un recorte (para trocear en hojas A4)

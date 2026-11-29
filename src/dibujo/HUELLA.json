@@ -1,0 +1,16 @@
+{
+ "version": "1.0",
+ "fuente": "estrellas",
+ "archivos": {
+  "LEEME.md": "a4f0029c5a42e88e",
+  "acuarela.js": "817050c69e87d50b",
+  "colorear.js": "6b26fd0d2bef38b8",
+  "dialogos.html": "623f433c100d180f",
+  "dibujo.css": "86e42251ca60a25b",
+  "dibujo.js": "38c50579d654431c",
+  "geometria.js": "15710333e7457ec1",
+  "paletas.js": "39b860b61ccf0e6e",
+  "pdf.js": "97e246b953467dbe",
+  "kit-dibujo.js": "3185da951db50931"
+ }
+}

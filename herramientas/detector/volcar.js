@@ -1,6 +1,6 @@
 // Vuelca las líneas de construcción de un patrón: por paso y los tramos entre cruces
 const path = require('path'), RUTA = f => path.join(__dirname, '../../src/js', f);
-global.GEO = require(RUTA('geometria.js'));
+global.GEO = require(path.join(__dirname, '../../src/dibujo/geometria.js'));
 global.TRAZOS2 = require(RUTA('trazos2.js'));
 const L = require(RUTA('losetas.js')), G = GEO;
 const id = process.argv[2], pat = L.find(p => p.id === id);

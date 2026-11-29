@@ -5,8 +5,9 @@
   "scripts": {
     "construir": "node herramientas/construir.js",
     "geometria": "node pruebas/geometria.js",
-    "test": "node herramientas/construir.js --ver && node pruebas/geometria.js && node pruebas/con-servidor.js pruebas/navegador.js pruebas/usabilidad.js",
-    "version": "node herramientas/version.js"
+    "test": "node herramientas/kit-dibujo.js --ver && node herramientas/construir.js --ver && node pruebas/geometria.js && node pruebas/con-servidor.js pruebas/navegador.js pruebas/usabilidad.js",
+    "version": "node herramientas/version.js",
+    "kit": "node herramientas/kit-dibujo.js"
   },
   "devDependencies": {
     "axe-core": "^4.10.0",

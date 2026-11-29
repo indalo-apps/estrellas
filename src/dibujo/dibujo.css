@@ -1,0 +1,52 @@
+/* ===== Kit de dibujo · estilos comunes (© 2026 Carlos Moreno Otto) ===== */
+/* Colorear: piezas, pincel, paletas en grupos, cartas de acuarela y «Con qué pintar» */
+.dib .cara{stroke:none;cursor:pointer}
+.dib .cara.sel{stroke:var(--d-act);stroke-width:3;stroke-dasharray:4 3;vector-effect:non-scaling-stroke}
+.dib .cara.sel.aqui{stroke-width:5;stroke-dasharray:none}
+.muestras{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:6px}
+.muestras button{display:flex;align-items:center;gap:8px;text-align:left;padding:6px 8px;font-size:calc(13px * var(--esc))}
+.muestras i{width:26px;height:26px;border-radius:6px;border:1px solid rgba(0,0,0,.25);flex:none}
+.muestras button[aria-pressed="true"]{outline:3px solid var(--accent);outline-offset:1px;background:var(--btn);color:var(--ink)}
+.muestras button[aria-pressed="true"]::after{content:"✓";margin-left:auto;font-weight:700}
+.muestras.carta{max-height:min(320px,45vh);overflow-y:auto;padding:4px;border:1px solid var(--line);border-radius:10px}
+.sobre{position:absolute;right:12px;top:12px;display:flex;gap:6px;z-index:2}
+.sobre button{background:var(--card)}
+.grupo-pal{margin:10px 0 4px;font-size:calc(13px * var(--esc));color:var(--muted)}
+.grupo-pal:first-child{margin-top:0}
+.paletas{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.paletas button{display:flex;flex-direction:column;align-items:stretch;gap:6px;text-align:left;padding:8px 10px}
+.pal-tira{display:flex;height:22px;border-radius:6px;overflow:hidden;border:1px solid rgba(0,0,0,.3)}
+.pal-tira i{flex:1}
+.paletas button[aria-pressed="true"] .pal-n::after{content:" ✓"}
+.pinturas{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:4px}
+.pinturas li{display:flex;align-items:center;gap:8px;font-size:calc(14px * var(--esc))}
+.pinturas i{width:22px;height:22px;border-radius:5px;border:1px solid rgba(0,0,0,.25);flex:none}
+.consejos-color{margin:6px 0 0;padding-left:1.3em;font-size:calc(14px * var(--esc))}
+.consejos-color li{margin:2px 0}
+details summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
+/* Otro color: el mismo dibujo con varios repartos de color */
+.hoja-ancha{max-width:760px}
+.cmp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.cmp-op{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:6px}
+.cmp-op svg{width:100%;aspect-ratio:1;border-radius:8px;background:#fffdf8;--d-tinta:#1f1d1a}
+.cmp-op svg .t0{fill:none;stroke:var(--d-tinta);stroke-width:1.2;vector-effect:non-scaling-stroke}
+.cmp-op small{font-size:calc(13px * var(--esc))}
+.cmp-op[aria-pressed="true"]{outline:3px solid var(--accent);outline-offset:1px;background:var(--btn);color:var(--ink)}
+.cmp-op[aria-pressed="true"] small::after{content:" ✓";font-weight:700}
+/* Zoom del dibujo (de Mosaicos): botones en la esquina de abajo del lienzo */
+.lienzo{overflow:hidden}
+.lienzo.ampliado{touch-action:none;cursor:grab}
+.lienzo.ampliado svg.dib{will-change:transform}
+.zoom-ui{position:absolute;right:10px;bottom:10px;display:flex;gap:6px;z-index:2;pointer-events:none}
+.zoom-ui button{pointer-events:auto;min-width:44px;height:44px;padding:0 12px;border-radius:22px;font:600 calc(15px * var(--esc,1)) Inter,system-ui,sans-serif;background:var(--card);border:1px solid var(--line);box-shadow:0 2px 6px rgba(0,0,0,.15);color:var(--ink)}
+.zoom-ui button[data-z=mas],.zoom-ui button[data-z=menos]{font-size:20px;padding:0;width:44px}
+/* En papel */
+.papel-vista{display:flex;justify-content:center;background:var(--suave);border-radius:12px;padding:12px}
+.papel-vista svg{max-width:100%;max-height:60vh;height:auto}
+.medidas{margin:6px 0 0;padding:0;list-style:none}
+.medidas li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.medidas li:first-child{border-top:0}
+.medidas b{white-space:nowrap;text-align:right}
+.medidas b.largo{white-space:normal}
+.aviso{margin:8px 0 0;padding:10px 12px;border-radius:10px;border:2px solid var(--line);border-left-width:6px;background:var(--suave);color:var(--ink)}
+.msg{min-height:1.4em;color:var(--muted)}

@@ -34,12 +34,11 @@ La app junta en un solo paso final los dos últimos del libro («terminado en ro
 
 ## Cómo está hecha
 
-- `src/js/geometria.js`: el motor (`GEO`): rectas, circunferencias y sus cruces; todo con la circunferencia de partida de radio 1.
+- `src/dibujo/` (desde la 2.5): el **kit de dibujo**, común con Rosetas: geometría (`GEO`), cartas de acuarela, PDF (también en hojas A4), dibujar los pasos en SVG, zoom, pantalla encendida, «Tu papel», las paletas en grupos y toda la etapa Colorear. La fuente buena está en `estrellas/src/dibujo` y las otras apps llevan una copia exacta (se copia con `node herramientas/kit-dibujo.js copiar ../rosetas`); ver `src/dibujo/LEEME.md`.
 - `src/js/patrones.js`: las siete estrellas (`PATRONES`). Cada paso tiene su texto, sus líneas de lápiz (`cons`), sus tramos de rotulador (`tinta`), los cruces marcados (`cuadros`) y dónde pinchar el compás (`compas`). Cada punto es el corte de dos líneas ya trazadas, como en el libro.
 - `src/js/trazos.js`: en las estrellas 6 y 7, los tramos de rotulador de los últimos pasos, sacados de las figuras del libro y ajustados a los cruces exactos de la construcción (la prueba comprueba que cada extremo es un cruce). En Fez se guarda un sexto y se gira.
 - `src/js/losetas.js` (desde la 1.9): los patrones en loseta del segundo libro (`LOSETAS`), con el borde de la loseta (`borde`), el tipo (`marco`: cuadrado o hexágono) y el nivel. `src/js/trazos2.js`: sus tramos de rotulador, sacados de las fotos de las figuras del libro con un detector (ajuste de la construcción sobre la foto y tramos rojos entre cruces) y comprobados en las pruebas. En Ibn Tulun, la Capilla Palatina y la Alhambra el rotulador está escrito a mano (en la Alhambra son seis arcos de compás). Chella (`marco: 'circulo'`) no es una loseta: es un rosetón suelto, con las etapas de las estrellas (sin Teselar).
 - `src/js/caras.js`: las piezas para colorear (grafo plano de las líneas de rotulador) y los grupos de piezas iguales.
-- `src/js/pdf.js`: PDF vectorial de una página, sin librerías.
 - `src/js/app.js`: pantallas; `src/js/ajustes.js`: ajustes, novedades y actualización automática; `src/js/kit.js`: ayuda para instalar (pieza común).
 
 `index.html` se construye desde `src/` con `node herramientas/construir.js` y se sube siempre construido.
@@ -49,7 +48,7 @@ Enlace para instalarla en el móvil: https://indalo-apps.github.io/estrellas/?in
 
 ## Pruebas
 
-`npm test`: comprueba que `index.html` está al día, la geometría (`pruebas/geometria.js`: unas 2.450 comprobaciones: número de pasos del libro, que todo cabe, que cada punto marcado y cada extremo de rotulador es un cruce, que cada tramo va por una línea de lápiz, la simetría de cada dibujo, que las piezas cubren la figura y, en las losetas, que lo que llega al borde sigue en la loseta de al lado), el navegador (`pruebas/navegador.js`: axe en todas las pantallas en claro y oscuro, recorrer los pasos, pintar y deshacer, plantilla en PDF) y la usabilidad en el móvil (`pruebas/usabilidad.js`: dibujo fijo como mucho un tercio, texto del paso a la vista, nada de menos de 44 px, nada que se salga, aviso de instalar).
+`npm test`: comprueba que el kit de dibujo no se ha tocado a mano (`node herramientas/kit-dibujo.js --ver`), que `index.html` está al día, la geometría (`pruebas/geometria.js`: unas 2.450 comprobaciones: número de pasos del libro, que todo cabe, que cada punto marcado y cada extremo de rotulador es un cruce, que cada tramo va por una línea de lápiz, la simetría de cada dibujo, que las piezas cubren la figura y, en las losetas, que lo que llega al borde sigue en la loseta de al lado), el navegador (`pruebas/navegador.js`: axe en todas las pantallas en claro y oscuro, recorrer los pasos, pintar y deshacer, plantilla en PDF) y la usabilidad en el móvil (`pruebas/usabilidad.js`: dibujo fijo como mucho un tercio, texto del paso a la vista, nada de menos de 44 px, nada que se salga, aviso de instalar).
 
 ## Cómo sacar una versión nueva
 
