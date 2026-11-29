@@ -2,7 +2,7 @@
 
 © 2026 **Carlos Moreno Otto**. Todos los derechos reservados (ver [LICENSE](LICENSE)).
 
-App para aprender a dibujar con regla y compás las siete estrellas del libro *Draw Islamic Geometric Star Patterns* y los patrones en loseta del libro *Islamic Geometric Patterns*, los dos de Eric Broug (desde la 1.9; de momento, los ocho del nivel 1 y, desde la 2.3, los cuatro del nivel 2). Es hermana de [Mosaicos](https://indalo-apps.github.io/mosaicos/) y sigue su esquema de «aprender por etapas».
+App para aprender a dibujar con regla y compás las siete estrellas del libro *Draw Islamic Geometric Star Patterns* y los patrones en loseta del libro *Islamic Geometric Patterns*, los dos de Eric Broug (desde la 1.9: los ocho del nivel 1, desde la 2.3 los cuatro del nivel 2 y, desde la 2.4, los primeros seis del nivel 3). Es hermana de [Mosaicos](https://indalo-apps.github.io/mosaicos/) y sigue su esquema de «aprender por etapas».
 
 - **Inicio** (`#inicio`): seguir donde se dejó, el selector de libro («Estrellas» o «Patrones en loseta») y los dibujos del libro elegido, en el orden del libro, con pasos, división de la circunferencia, dificultad y lo hecho (trazada, coloreada, en papel).
 - **Cada estrella** (`#e/<id>/<etapa>`), en tres etapas: **1 Trazar** (primero el objetivo; en cada paso, lo nuevo en azul y más grueso, cruces importantes y dónde pinchar el compás), **2 Colorear** (toca las piezas; las iguales se pintan a la vez; cuatro paletas con nombre) y **3 En papel** (A5, A4, A3 o a medida, medidas en cm y plantilla en PDF vectorial a tamaño real).

@@ -75,6 +75,8 @@ async function axe(p, donde) {
         await p.click('#sig');
         const nd = await p.evaluate(i => (PATRONES.concat(LOSETAS).find(x => x.id === i).division || []).length, id);
         if (nd) {
+          const dv = await p.evaluate(i => PATRONES.concat(LOSETAS).find(x => x.id === i).div, id), bt = await p.textContent('#como-div');
+          if (!bt.includes({ 8: 'ocho', 10: 'diez', 12: 'doce' }[dv] + ' partes')) fallo(`${id}: el botón de dividir no dice en cuántas partes (${bt.trim()})`); else ok++;   // 2.4: las de ocho partes decían «diez»
           await p.click('#como-div');
           await axe(p, `${id}/dividir (${nombre})`);
           for (let k = 0; k < nd; k++) await p.click('#sig');

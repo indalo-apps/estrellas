@@ -4,6 +4,7 @@
   const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
   const VERSION=(q('meta[name="app-version"]')||{}).content||'dev';
   const NOVEDADES=[
+    ["2.4",["🧩 Nivel 3 (difícil) del segundo libro, primera parte: Shah Jahan, Al Fahidi, Mustansiriya, Ben Yusuf, Itimad ud-Daula y el Alcázar de Sevilla","📐 «Cómo dividir la circunferencia» también en las losetas cuadradas (en ocho y en doce partes, dentro del cuadrado, como en el libro) y en Chella","📚 La lista del segundo libro, agrupada por niveles"]],
     ["2.3",["🧩 Nivel 2 (medio) del segundo libro: Herat, Chella, la Alhambra y Jarraqán","🌀 La Alhambra: el rotulador va con el compás (seis arcos) y al colorear salen las «pajaritas» nazaríes en tres colores","🌸 Chella es un rosetón suelto: se traza, se colorea y se pasa al papel, sin teselar"]],
     ["2.2",["🎨 Colorear las losetas: casilla «Colorear el mosaico en filas y columnas», con los botones de columnas y filas ahí mismo (de 1 a 10); al tocar una pieza se pinta en todas las losetas"]],
     ["2.1.1",["🔤 Los nombres con letras turcas o árabes (Eşrefoğlu, Beyşehir, ʿAbd al-Samad…) salen ya con la misma letra que el resto"]],

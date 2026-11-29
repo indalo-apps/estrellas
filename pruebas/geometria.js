@@ -84,12 +84,13 @@ comprobar(Math.abs(P('cairo-hasan').pasos[3].cons[0].r - Math.SQRT1_2) < 1e-9, '
 global.TRAZOS2 = require('../src/js/trazos2.js');
 const LOS = require('../src/js/losetas.js');
 // Pasos del libro; la app junta en uno los dos últimos («terminado en rojo» y «sin las líneas de construcción») cuando el libro los tiene
-const PASOS_LIBRO2 = { cordoba: [7, 1], kairuan: [11, 1], 'ibn-tulun': [8, 0], esrefoglu: [11, 1], palatina: [4, 0], 'ak-medrese': [10, 1], 'abd-al-samad': [8, 1], omeyas: [9, 1], herat: [8, 1], chella: [11, 1], alhambra: [8, 1], jarraqan: [11, 1] };
+const PASOS_LIBRO2 = { cordoba: [7, 1], kairuan: [11, 1], 'ibn-tulun': [8, 0], esrefoglu: [11, 1], palatina: [4, 0], 'ak-medrese': [10, 1], 'abd-al-samad': [8, 1], omeyas: [9, 1], herat: [8, 1], chella: [11, 1], alhambra: [8, 1], jarraqan: [11, 1],
+  'shah-jahan': [12, 1], 'al-fahidi': [11, 2], mustansiriya: [15, 1], 'ben-yusuf': [16, 1], itimad: [12, 1], alcazar: [14, 1] };   // Al Fahidi: la app junta también los pasos 5 y 6 del libro
 // Arcos de rotulador (la Alhambra): en tramos cortos, como en caras.js
 const segsT = e => { if (e.t !== 'k') return segsDe(e); const n = 24, q = i => G.add(e.c, G.pol(e.r, e.a1 + (e.a2 - e.a1) * i / n)); return [...Array(n)].map((_, i) => [q(i), q(i + 1)]); };
 const extremosDe = e => e.t === 'k' ? [[G.add(e.c, G.pol(e.r, e.a1)), G.add(e.c, G.pol(e.r, e.a2))]] : segsDe(e);
-comprobar(LOS.length === 12 && LOS.every(p => p.libro === 2 && p.nivel === (p.n <= 8 ? 1 : 2)), 'Segundo libro: los ocho patrones del nivel 1 y los cuatro del nivel 2');
-comprobar(LOS.map(p => p.n).join() === '1,2,3,4,5,6,7,8,9,10,11,12', 'Segundo libro: en el orden del libro');
+comprobar(LOS.length >= 18 && LOS.every(p => p.libro === 2 && p.nivel === (p.n <= 8 ? 1 : p.n <= 12 ? 2 : 3)), 'Segundo libro: ocho patrones del nivel 1, cuatro del nivel 2 y los del nivel 3');
+comprobar(LOS.map(p => p.n).join() === LOS.map((_, i) => i + 1).join(), 'Segundo libro: en el orden del libro');
 for (const pat of LOS) {
   const n = pat.id, [lib, junta] = PASOS_LIBRO2[n] || [0, 0];
   comprobar(pat.pasos.length === lib - junta, `${n}: el libro tiene ${lib} pasos y la app ${pat.pasos.length}`);
@@ -149,9 +150,11 @@ for (const pat of LOS) {
   const esperada = circulo ? 360 * Math.sin(2 * Math.PI / 720) : pat.marco === 'cuadrado' ? 4 : 3 * Math.sqrt(3) / 2;
   comprobar(Math.abs(A - esperada) < 1e-6, `${n}: las piezas no cubren la loseta (${A.toFixed(6)} frente a ${esperada.toFixed(6)})`);
   comprobar(caras.length >= 5 && ngrupos >= 2, `${n}: pocas piezas para colorear (${caras.length}, ${ngrupos} tipos)`);
-  // División de la circunferencia (las de doce partes)
-  if (pat.div === 12) {
-    const D = PAT.division(12, 0), fin = D[D.length - 1].cons.filter(e => e.t === 'l'), p1 = pat.pasos[0].cons.filter(e => e.t === 'l');
+  // División de la circunferencia: las hexagonales, como en el primer libro; las cuadradas y Chella, dentro del cuadrado (2.4)
+  {
+    const D = pat.division || (pat.marco === 'hexagono' ? PAT.division(12, 0) : []);
+    comprobar(D.length >= 4, `${n}: falta cómo dividir la circunferencia`);
+    const fin = D[D.length - 1].cons.filter(e => e.t === 'l'), p1 = pat.pasos[0].cons.filter(e => e.t === 'l');
     const iguales = (s, r) => (G.dist(s.a, r.a) < 1e-9 && G.dist(s.b, r.b) < 1e-9) || (G.dist(s.a, r.b) < 1e-9 && G.dist(s.b, r.a) < 1e-9);
     comprobar(fin.length === p1.length && fin.every(s => p1.some(r => iguales(s, r))), `${n}: la división no acaba en los diámetros del paso 1`);
   }

@@ -10,10 +10,10 @@
   const porId = id => TODOS.find(p => p.id === id);
   const esLoseta = p => p.libro === 2 && p.marco !== 'circulo';   // Chella (nivel 2) es un rosetón suelto, no una loseta
   const obra = p => esLoseta(p) ? 'loseta' : 'estrella';
-  LOSETAS.forEach(p => { if (p.div === 12) p.division = PATRONES.division(12, 0); });
+  LOSETAS.forEach(p => { if (p.marco === 'hexagono') p.division = PATRONES.division(12, 0); });   // las cuadradas y Chella la traen de losetas.js
   const LIBROS = {
     1: { boton: 'Estrellas', h2: 'Las siete estrellas', texto: 'Siete estrellas islámicas de Bagdad, El Cairo, Konya, Delhi, Damasco y Fez, paso a paso, con regla y compás. Del libro «Draw Islamic Geometric Star Patterns» de Eric Broug.' },
-    2: { boton: 'Patrones en loseta', h2: 'Nivel 1 · Fácil', texto: 'Patrones de Córdoba, Kairuán, El Cairo, Turquía, Palermo, Irán y Damasco en losetas que se repiten, paso a paso, con regla y compás. Del libro «Islamic Geometric Patterns» de Eric Broug.' }
+    2: { boton: 'Patrones en loseta', h2: 'Patrones en loseta', texto: 'Patrones de al-Ándalus, el Magreb, Egipto, Siria, Turquía, Irán, Irak, la India y Pakistán en losetas que se repiten, paso a paso, con regla y compás, en tres niveles. Del libro «Islamic Geometric Patterns» de Eric Broug.' }
   };
   const DIF = ['', 'Fácil', 'Media', 'Difícil'], PUN = ['', '●○○', '●●○', '●●●'];
   const REDUCIR = matchMedia('(prefers-reduced-motion: reduce)');
@@ -144,10 +144,10 @@
       <section class="banda"><div><h1>Estrellas</h1><p>${esc(LB.texto)}</p></div>${mini(lista[0]).replace('class="dib"', 'class="dib" style="--d-tinta:var(--accent-t);color:var(--accent-t)"')}</section>
       ${u ? `<a class="seguir" href="#e/${u.id}/${EST.ultimo.etapa}">${mini(u)}<span><small>Seguir donde lo dejaste</small><b>${esc(u.nombre)}</b> · ${ETAPA[EST.ultimo.etapa] || 'Trazar'}${EST.ultimo.etapa === 'trazar' && PP(u.id).paso ? `, paso ${PP(u.id).paso} de ${u.pasos.length}` : ''}</span></a>` : ''}
       <div class="libros-sel mt" role="group" aria-label="Libro">${[1, 2].map(k => `<button data-libro="${k}" aria-pressed="${k === libro}"><span class="lb-n">${LIBROS[k].boton}</span><span class="lb-c">${TODOS.filter(p => (p.libro || 1) === k).length} dibujos</span></button>`).join('')}</div>
-      <h2>${LB.h2}</h2>
-      <ul class="galeria">${lista.map(p => `<li><a class="tarjeta" href="#e/${p.id}/trazar">${mini(p)}<span><b><span class="num">${p.n}</span>${esc(p.nombre)}</b><span class="lugar">${esc(p.lugar)}, ${esc(p.ciudad)} · ${esc(p.fecha)}</span>
-        <span class="datos"><span>${p.pasos.length} pasos</span>${esLoseta(p) ? `<span>Loseta ${p.marco === 'cuadrado' ? 'cuadrada' : 'hexagonal'}</span><span><span aria-hidden="true">${PUN[p.nivel]}</span> Nivel ${p.nivel} · ${DIF[p.nivel]}</span>` : `<span>${p.libro === 2 ? 'Rosetón suelto' : `Círculo en ${p.div} partes`}</span><span><span aria-hidden="true">${PUN[p.nivel || p.dificultad]}</span> ${p.nivel ? `Nivel ${p.nivel} · ` : ''}${DIF[p.nivel || p.dificultad]}</span>`}</span>${hechos(p.id)}</span></a></li>`).join('')}</ul>
-      ${libro === 2 ? '<p class="muted mt">Están los ocho patrones del nivel 1 (fácil) y los cuatro del nivel 2 (medio). Los once del nivel 3 (difícil) llegarán en las próximas versiones.</p>' : ''}
+      ${(libro === 2 ? [1, 2, 3].map(nv => [`Nivel ${nv} · ${DIF[nv]}`, lista.filter(p => p.nivel === nv)]).filter(g => g[1].length) : [[LB.h2, lista]]).map(([tit, gr]) => `<h2>${tit}</h2>
+      <ul class="galeria">${gr.map(p => `<li><a class="tarjeta" href="#e/${p.id}/trazar">${mini(p)}<span><b><span class="num">${p.n}</span>${esc(p.nombre)}</b><span class="lugar">${esc(p.lugar)}, ${esc(p.ciudad)} · ${esc(p.fecha)}</span>
+        <span class="datos"><span>${p.pasos.length} pasos</span>${esLoseta(p) ? `<span>Loseta ${p.marco === 'cuadrado' ? 'cuadrada' : 'hexagonal'}</span><span><span aria-hidden="true">${PUN[p.nivel]}</span> Nivel ${p.nivel} · ${DIF[p.nivel]}</span>` : `<span>${p.libro === 2 ? 'Rosetón suelto' : `Círculo en ${p.div} partes`}</span><span><span aria-hidden="true">${PUN[p.nivel || p.dificultad]}</span> ${p.nivel ? `Nivel ${p.nivel} · ` : ''}${DIF[p.nivel || p.dificultad]}</span>`}</span>${hechos(p.id)}</span></a></li>`).join('')}</ul>`).join('')}
+      ${libro === 2 && lista.length < 23 ? `<p class="muted mt">Del nivel 3 (difícil) están ${lista.filter(p => p.nivel === 3).length} de los once patrones del libro. Los demás llegarán en las próximas versiones.</p>` : ''}
       <section class="consejos"><h2>Antes de empezar</h2>
         <ul><li><b>Qué necesitas:</b> compás, regla, lápiz, goma y un rotulador o lápiz de color para el dibujo final.</li>
         <li><b>Cada dibujo tiene tres etapas</b> (cuatro en las losetas, con Teselar): trazarlo paso a paso, colorearlo en la pantalla y pasarlo al papel con las medidas de tu hoja.</li>
@@ -194,7 +194,7 @@
             <div class="puntos" id="puntos" aria-hidden="true">${'<i></i>'.repeat(N + 1)}</div>
             <p class="texto-paso" id="paso-txt" aria-live="polite"></p>
             <div class="nav"><button id="ant">‹ Anterior</button><button class="prim" id="sig">Siguiente ›</button></div>
-            <button id="como-div" class="mt" style="width:100%" hidden>📐 Cómo dividir la circunferencia en ${pat.div === 12 ? 'doce' : 'diez'} partes</button>
+            <button id="como-div" class="mt" style="width:100%" hidden>📐 Cómo dividir la circunferencia en ${{ 8: 'ocho', 10: 'diez', 12: 'doce' }[pat.div]} partes</button>
             ${TACTIL ? '<p class="muted" style="margin:8px 0 0">También puedes deslizar el dibujo a un lado o al otro.</p>' : ''}
           </section>
           <section class="tarj" id="pap-rap" hidden aria-labelledby="pr-t"><h3 style="margin-top:0" id="pr-t">¿En qué papel vas a dibujar?</h3>
