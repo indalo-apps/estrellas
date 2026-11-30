@@ -163,3 +163,4 @@ label.fila{cursor:pointer}
 .contador button{font-size:1.2em;font-weight:700;padding:4px 0;width:44px}
 .dib .ts-borde{fill:none;stroke:var(--d-marca);stroke-width:1.2;stroke-dasharray:.07 .05;vector-effect:non-scaling-stroke}
 .dib .ts-primera{fill:var(--d-act);fill-opacity:.08;stroke:var(--d-act);stroke-width:3;vector-effect:non-scaling-stroke}
+.mudanza{margin:12px 16px 0;padding:12px 14px;border:2px solid var(--accent);border-radius:12px;background:var(--card,transparent)}.mudanza p{margin:0 0 8px}.btn-mudanza{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;background:var(--accent);color:var(--accent-t);font-weight:600;text-decoration:none}

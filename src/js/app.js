@@ -75,7 +75,7 @@
   const cab = $('cab');
   try { new ResizeObserver(() => document.documentElement.style.setProperty('--cab', cab.offsetHeight + 'px')).observe(cab); } catch (e) { }
   function cabecera(volver) {
-    $('volver').hidden = !volver; $('marca').hidden = !!volver;
+    $('volver').hidden = !volver; $('marca').hidden = !!volver; $('mudanza').hidden = !!volver;
     if (volver) { $('volver-t').textContent = volver.t; $('volver-sr').textContent = ''; $('volver').setAttribute('aria-label', 'Volver a ' + volver.t); $('volver').onclick = () => { location.hash = volver.h; }; }
   }
   function ruta() {

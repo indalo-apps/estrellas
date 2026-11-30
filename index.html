@@ -7,7 +7,7 @@
   Estrellas · Estrellas islámicas con regla y compás (a partir del libro de Eric Broug)
   © 2026 Carlos Moreno Otto. Todos los derechos reservados.
 -->
-<meta name="app-version" content="2.5">
+<meta name="app-version" content="2.6">
 <meta name="theme-color" content="#24466e" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#13171d" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -199,6 +199,7 @@ label.fila{cursor:pointer}
 .contador button{font-size:1.2em;font-weight:700;padding:4px 0;width:44px}
 .dib .ts-borde{fill:none;stroke:var(--d-marca);stroke-width:1.2;stroke-dasharray:.07 .05;vector-effect:non-scaling-stroke}
 .dib .ts-primera{fill:var(--d-act);fill-opacity:.08;stroke:var(--d-act);stroke-width:3;vector-effect:non-scaling-stroke}
+.mudanza{margin:12px 16px 0;padding:12px 14px;border:2px solid var(--accent);border-radius:12px;background:var(--card,transparent)}.mudanza p{margin:0 0 8px}.btn-mudanza{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;background:var(--accent);color:var(--accent-t);font-weight:600;text-decoration:none}
 </style>
 <style>
 /* ===== Kit de dibujo · estilos comunes (© 2026 Carlos Moreno Otto) ===== */
@@ -494,6 +495,7 @@ const IK = (function(){
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
  <g id="ic-estrella" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M0-10 2.9-4 9.5-3.1 4.8 1.5 5.9 8.1 0 5 -5.9 8.1 -4.8 1.5 -9.5-3.1 -2.9-4Z"/><circle r="2.6"/></g>
 </defs></svg>
+<div class="mudanza" id="mudanza" role="note"><p><b>Estrellas ya está dentro de Mosaicos</b>, con el Alcázar, la Alhambra y las demás colecciones. Esta app ya no se actualiza: tus colores y tu progreso siguen allí.</p><a class="btn-mudanza" href="https://indalo-apps.github.io/mosaicos/estrellas.html">Abrir Estrellas en Mosaicos</a></div>
 <main id="principal" tabindex="-1"></main>
 <footer class="pie"><button class="enlace" id="btn-version">Ajustes · Versión</button></footer>
 
@@ -2244,7 +2246,7 @@ DIBUJO.colorear = function (o) {
   const cab = $('cab');
   try { new ResizeObserver(() => document.documentElement.style.setProperty('--cab', cab.offsetHeight + 'px')).observe(cab); } catch (e) { }
   function cabecera(volver) {
-    $('volver').hidden = !volver; $('marca').hidden = !!volver;
+    $('volver').hidden = !volver; $('marca').hidden = !!volver; $('mudanza').hidden = !!volver;
     if (volver) { $('volver-t').textContent = volver.t; $('volver-sr').textContent = ''; $('volver').setAttribute('aria-label', 'Volver a ' + volver.t); $('volver').onclick = () => { location.hash = volver.h; }; }
   }
   function ruta() {
@@ -2598,6 +2600,7 @@ DIBUJO.colorear = function (o) {
   const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
   const VERSION=(q('meta[name="app-version"]')||{}).content||'dev';
   const NOVEDADES=[
+    ["2.6",["🏛️ Estrellas ya está dentro de Mosaicos, con el Alcázar, la Alhambra y las Rosetas de Samira Mian: indalo-apps.github.io/mosaicos. Esta app ya no se actualiza; tus colores y tu progreso siguen allí"]],
     ["2.5",["🎨 Colorear, igual que en Rosetas (kit de dibujo común): las paletas van en tres grupos con su tira de colores (históricas, de Mosaicos y sencillas); el primer color va a las piezas más grandes y dos piezas que se tocan no llevan el mismo color. Volver a tocar la paleta sigue cambiando los colores de sitio","🛒 «Con qué pintar»: lista de la compra de acuarelas, para compartir o copiar, con casillas para ir marcando","🔍 Zoom en Trazar, Teselar y Colorear: con dos dedos, con Ctrl y la rueda o con los botones + y −; «Tamaño normal» lo deja como estaba"]],
     ["2.4",["🧩 Nivel 3 (difícil) del segundo libro, primera parte: Shah Jahan, Al Fahidi, Mustansiriya, Ben Yusuf, Itimad ud-Daula y el Alcázar de Sevilla","📐 «Cómo dividir la circunferencia» también en las losetas cuadradas (en ocho y en doce partes, dentro del cuadrado, como en el libro) y en Chella","📚 La lista del segundo libro, agrupada por niveles"]],
     ["2.3",["🧩 Nivel 2 (medio) del segundo libro: Herat, Chella, la Alhambra y Jarraqán","🌀 La Alhambra: el rotulador va con el compás (seis arcos) y al colorear salen las «pajaritas» nazaríes en tres colores","🌸 Chella es un rosetón suelto: se traza, se colorea y se pasa al papel, sin teselar"]],
